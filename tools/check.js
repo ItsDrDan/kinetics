@@ -29,10 +29,10 @@ if (!fs.existsSync(cpPath)) { console.error('chemparse.v2.js not found next to t
 vm.runInNewContext(fs.readFileSync(cpPath, 'utf8'), sandbox);
 const CP = sandbox.window.ChemParse || sandbox.ChemParse;
 sandbox.fmt = (x, s = 3) => CP.fmt(x, s);
-vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,spU,eqStr});', sandbox);
+vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,simModel,sfAmbigOK,spU,eqStr});', sandbox);
 const G = sandbox;
 
-let fails = 0, checks = 0; const seen = new Set();
+let fails = 0, checks = 0, ambigN = 0; const seen = new Set();
 function ok(cond, msg) { checks++; if (!cond) { fails++; if (!seen.has(msg) && seen.size < 60) { seen.add(msg); console.log('FAIL  ' + msg); } } }
 const close = (a, b, rel = 0.005) => Math.abs(a - b) <= Math.abs(b) * rel + 1e-12;
 const strip = s => String(s).replace(/<[^>]+>/g, ' ');
@@ -52,6 +52,13 @@ function generic(q, tag) {
     ok(Number.isFinite(q.answer), tag + ': non-finite answer');
     if (q.sf) { const sh = CP.fmt(q.answer, q.sf); ok(CP.sfCount(sh) === q.sf && close(CP.parseValue(sh), q.answer, q.tol ?? 0.01), tag + ': shown answer ' + sh + ' would not pass'); }
     else ok(Number.isInteger(q.answer), tag + ': answer without sig figs should be a whole number');
+    if (q.sf && q.answer !== 0) {   /* v1.2 trailing zeros: a plain round number equal to the rounded answer counts */
+      const r = Number(q.answer.toPrecision(q.sf)), plain = String(r);
+      if (Number.isInteger(r) && /0$/.test(plain) && plain.replace(/^-/, '').length >= q.sf && Math.abs(r) < 1e21) { ambigN++;   /* 50 for 3 sf is not ambiguous: 50.0 shows them */
+        ok(CP.sfCount(plain) === q.sf || G.sfAmbigOK(plain, q.sf, q.answer, CP.sfCount), tag + ': round answer ' + plain + ' typed plainly is not accepted (' + q.sf + ' sf)');
+        ok(!G.sfAmbigOK(String(r + 10 ** Math.max(1, Math.floor(Math.log10(Math.abs(r))) - 1) * (r > 0 ? 1 : -1)), q.sf, q.answer, CP.sfCount), tag + ': a different round number was accepted');
+        ok(!G.sfAmbigOK(plain + '.0', q.sf, q.answer, CP.sfCount), tag + ': too many sig figs was accepted'); }
+    }
     (q.traps || []).forEach(([v]) => ok(!close(v, q.answer, (q.tol ?? 0.01) * 1.5), tag + ': a trap value equals the answer'));
   } else if (q.type === 'tap') {
     ok(q.answerSet.length && q.answerSet.every(a => q.chips.includes(a)), tag + ': tap answers not among chips');
@@ -182,7 +189,8 @@ G.MECH.forEach(M => {
 function checkMech(q) {
   const c = q.chk, M = G.MECH.find(m => m.id === c.id);
   if (c.kind === 'overall') ok(q.answer === sandbox.eqStr(eq(M.overall)), 'mech overall keyed ' + q.answer);
-  if (!M) { if (c.kind === 'slowhill') { ok(q.answer === 'Step ' + (c.peaks.indexOf(Math.max(...c.peaks)) + 1), 'slow hill keyed ' + q.answer); ok(c.peaks.filter(p => p === Math.max(...c.peaks)).length === 1, 'slow hill: tie'); }
+  if (!M) { if (c.kind === 'slowhill') { ok(q.answer === 'Step ' + (c.peaks.indexOf(Math.max(...c.peaks)) + 1), 'slow hill keyed ' + q.answer); ok(c.peaks.filter(p => p === Math.max(...c.peaks)).length === 1, 'slow hill: tie');
+      const top = Math.max(...c.peaks), rest = c.peaks.filter((p, i) => i !== c.slow); ok(c.peaks[c.slow] === top && Math.max(...rest) <= top - 20, 'slow hill: slow peak not at least 20 above the others ' + c.peaks); }
     if (c.kind === 'valleys') ok(q.answer === String(c.n - 1), 'valleys'); return; }
   const A = analyze(M);
   if (c.kind === 'inter') ok(JSON.stringify(q.answerSet.slice().sort()) === JSON.stringify(A.inter.map(sandbox.spU).sort()), 'mech intermediates keyed ' + q.answerSet);
@@ -210,6 +218,17 @@ function simSuite() {
   ok(Math.abs(r(both, base) - 4) < 0.6, 'sim: doubling both should give ×4'); ok(r(hot, base) > 1.3, 'sim: hotter should be clearly faster'); ok(r(cold, base) < 0.9, 'sim: colder should be slower');
   ok(r(cat, base) > 2, 'sim: catalyst should be much faster'); ok(hot.c / base.c < 1.3, 'sim: collisions should rise only a little with T'); ok(hot.h > base.h * 1.2, 'sim: the ⚡ fraction should rise with T');
   ok(Math.abs(cat.c / base.c - 1) < 0.15, 'sim: a catalyst should not change the collision count much');
+  ok(r(hot, base) > 1.8, 'sim: 300 → 400 K should give a clearly large rise (×' + r(hot, base).toFixed(2) + ')'); ok(hot.h > base.h * 1.6, 'sim: ⚡ should rise a lot from 300 to 400 K');
+  /* the meter's long-run model should match what the box really does (within 40%: it uses the ideal e^(−Ea/kT)) */
+  [[{ nA: 12, nB: 12, T: 300 }, base], [{ nA: 24, nB: 12, T: 300 }, twoA], [{ nA: 12, nB: 12, T: 400 }, hot], [{ nA: 12, nB: 12, T: 300, cat: true }, cat]].forEach(([cfg, m]) => {
+    const st = G.simNew(cfg, 1), M = G.simModel(st); ok(Math.abs(M.c / m.c - 1) < 0.15, 'meter model collisions off: ' + JSON.stringify(cfg)); ok(M.x / m.x > 0.7 && M.x / m.x < 1.6, 'meter model rate off: ' + JSON.stringify(cfg) + ' ' + (M.x / m.x).toFixed(2)); });
+  /* meter "× vs last setting": run 4 s, change one setting, run 3 s, read the ratio; must land on the right side every time */
+  const reads = { A2: [], both2: [], hot: [], halfB: [] }, cases = { A2: [{ nA: 12, nB: 12, T: 300 }, { nA: 24 }], both2: [{ nA: 10, nB: 10, T: 300 }, { nA: 20, nB: 20 }], hot: [{ nA: 12, nB: 12, T: 300 }, { T: 400 }], halfB: [{ nA: 12, nB: 20, T: 300 }, { nB: 10 }] };
+  for (let k = 0; k < 300; k++) for (const [n, [c0, c1]] of Object.entries(cases)) { const st = G.simNew(c0, 100 + k); for (let t = 0; t < 4; t += 1 / 60) G.simStep(st, 1 / 60); G.simSet(st, c1); for (let t = 0; t < 3; t += 1 / 60) G.simStep(st, 1 / 60);
+    ok(st.prev && st.cur, 'meter: no last setting saved'); if (st.prev) reads[n].push(+(st.cur.x * st.cur.j / (st.prev.x * st.prev.j)).toFixed(1)); }
+  const rng = a => '×' + Math.min(...a) + '–×' + Math.max(...a); console.log(`meter reads (300 runs each): [A]×2 ${rng(reads.A2)} · both×2 ${rng(reads.both2)} · 300→400 K ${rng(reads.hot)} · [B]×½ ${rng(reads.halfB)}`);
+  ok(reads.A2.every(x => x >= 1.9 && x <= 2.1), 'meter: doubling A should read ×1.9–×2.1'); ok(reads.both2.every(x => x >= 3.8 && x <= 4.2), 'meter: doubling both should read ×3.8–×4.2');
+  ok(reads.halfB.every(x => x >= 0.45 && x <= 0.55), 'meter: halving B should read ×0.5'); ok(reads.hot.every(x => x >= 1.8), 'meter: 300 → 400 K should read at least ×1.8');
   ok(Math.abs(base.h - Math.exp(-G.SIM.eps)) < 0.05, 'sim: energetic fraction should match e^(−Ea/kT) (' + base.h.toFixed(3) + ' vs ' + Math.exp(-G.SIM.eps).toFixed(3) + ')');
 }
 
@@ -217,5 +236,6 @@ function simSuite() {
 const per = { track: checkTrack, rates: q => (q.chk.kind === 'units' || q.chk.kind === 'overall') ? checkRatesSimple(q) : checkRates(q), plots: checkPlots, arr: checkArr, mech: checkMech };
 for (const m of Object.keys(G.GEN)) for (let i = 0; i < N; i++) { let q; try { q = G.GEN[m](); } catch (e) { ok(false, m + ': throws ' + e.stack.split('\n').slice(0, 2).join(' ')); continue; } generic(q, m + '/' + (q.topic || '?')); try { per[m](q); } catch (e) { ok(false, m + ' check throws ' + e.message); } }
 simSuite();
+console.log(`trailing-zero answers checked: ${ambigN}`);
 console.log(`${fails ? '❌' : '✅'} ${checks} checks, ${fails} failed (${N} questions per mode)`);
 process.exit(fails ? 1 : 0);

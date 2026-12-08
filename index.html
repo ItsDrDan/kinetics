@@ -213,6 +213,11 @@ function sfCountLocal(s){let t=String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷�
 function fmtLocal(x,s=3){if(!Number.isFinite(x))return '—';if(x===0)return '0';const r=Number(x.toPrecision(s)),e=Math.floor(Math.log10(Math.abs(r))),fx=r.toFixed(Math.max(0,s-1-e));
  if(e>=5||e<=-4||e>=s||(!fx.includes('.')&&fx.endsWith('0'))){const [mm,p]=r.toExponential(s-1).split('e');return mm+' × 10'+String(Number(p)).replace(/[0-9-]/g,c=>c==='-'?'⁻':SUPS[c])}return fx}
 /*CORE-START*/
+/* Trailing zeros (his call for Dose Right v1.5, "accept both"): a whole number like 200 or 130 can't show whether its
+   zeros count. If the rounded answer is that number, typing it plainly is right (200 for 3 sig figs, not only 200. or
+   2.00E2). Anything else with the wrong sig-fig count still gets the nudge. count = the sig-fig counter. */
+function sfAmbigOK(raw,sf,answer,count){const t=String(raw).trim().replace(/[\s,]/g,'').replace(/^[−–]/,'-'),d=t.replace(/^[-+]/,'');
+ if(!/^\d+$/.test(d)||!/0$/.test(d))return false;const n=count(raw);return n<sf&&sf<=d.replace(/^0+/,'').length&&Number(t)===Number(answer.toPrecision(sf))}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const R_GAS=8.314;
 const r3=(x,s=3)=>Number(Number(x).toPrecision(s));          /* the number the student sees */
@@ -237,20 +242,26 @@ function tbl(head,rows,cls='dtable'){return `<table class="${cls}"><tr>${head.ma
    A + B → AB in one step (rate = k[A][B]). Particles move with thermal speeds set by T (2-D Maxwell–Boltzmann) and bounce
    elastically. An A–B collision reacts only if (1) its energy along the line of centers ≥ Ea and (2) it hits A's dark
    (reactive) side. Fresh A and B flow in after each reaction, so concentrations stay fixed: the meter reads an initial rate.
-   A water bath (thermostat) keeps the average kinetic energy at the chosen T. */
-const SIM={W:600,H:300,r:11,s300:200,eps:1.0,epsCat:0.25,nMin:5,nMax:30,tMin:250,tMax:450};
+   A water bath (thermostat) keeps the average kinetic energy at the chosen T.
+   eps = Ea/(kT at 300 K): 2.5 gives ≈8% energetic collisions at 300 K and about twice that at 400 K, so heating 100 K
+   roughly doubles the rate (the big change is ⚡, not 💥). kc = A–B collisions per second per (A × B) particles at 300 K,
+   measured from long runs of this box; the meter uses it (see simModel). */
+const SIM={W:600,H:300,r:11,s300:240,eps:2.5,epsCat:0.8,kc:0.115,orient:0.5,nMin:5,nMax:30,tMin:250,tMax:450};
+/* Meter model: the long-run average this box settles to. Only a few particles react each second, so a 4 s count swings
+   ×1.2–×3.1 when [A] doubles. The meter shows this average instead (±2% jitter), so ×2 in [A] reads ≈×2 every time. */
+function simModel(st){const Ea=st.cat?SIM.epsCat:SIM.eps,c=SIM.kc*st.nA*st.nB*Math.sqrt(st.T/300),f=Math.exp(-Ea*300/st.T);return {c,f,x:c*f*SIM.orient}}
 function simRand(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function simGauss(R){let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())}
 const simSig=T=>SIM.s300*Math.sqrt(T/300);
 function simSpawn(st,s){const R=st.rnd,r=SIM.r;let x,y,k=0;do{x=r+R()*(SIM.W-2*r);y=r+R()*(SIM.H-2*r);k++}while(k<40&&st.parts.some(p=>Math.hypot(p.x-x,p.y-y)<2*r+2));
  const g=simSig(st.T);st.parts.push({s,x,y,vx:simGauss(R)*g,vy:simGauss(R)*g,ang:R()*6.283,w:(R()-.5)*3})}
-function simNew(cfg,seed){const st={parts:[],prods:[],t:0,rnd:simRand(seed||(Date.now()%1e9)),T:cfg.T||300,cat:!!cfg.cat,nA:0,nB:0,m:{t:0,c:0,h:0,x:0},prev:null};simSet(st,cfg);st.prev=null;return st}
+function simNew(cfg,seed){const st={parts:[],prods:[],t:0,rnd:simRand(seed||(Date.now()%1e9)),T:cfg.T||300,cat:!!cfg.cat,nA:0,nB:0,m:{t:0,c:0,h:0,x:0},prev:null,jit:1};simSet(st,cfg);st.prev=null;return st}
 function simSet(st,cfg){const T=cfg.T??st.T;if(T!==st.T){const f=Math.sqrt(T/st.T);st.parts.forEach(p=>{p.vx*=f;p.vy*=f});st.T=T}
  if(cfg.cat!==undefined)st.cat=!!cfg.cat;
  for(const s of['A','B']){const want=cfg['n'+s]??st['n'+s];let have=st.parts.filter(p=>p.s===s).length;
   while(have<want){simSpawn(st,s);have++}
   while(have>want){const p=st.parts.filter(q=>q.s===s);st.parts.splice(st.parts.indexOf(p[Math.floor(st.rnd()*p.length)]),1);have--}st['n'+s]=want}
- if(st.m.t>=4)st.prev=Object.assign({},st.m);st.m={t:0,c:0,h:0,x:0}}
+ if(st.m.t>=3&&st.cur)st.prev=st.cur;st.m={t:0,c:0,h:0,x:0};st.jit=1+(st.rnd()-.5)*0.04;st.cur=Object.assign(simModel(st),{j:st.jit})}
 function simStep(st,dt){const n=Math.max(1,Math.ceil(dt*120)),h=dt/n,r=SIM.r,W=SIM.W,H=SIM.H,Ea=(st.cat?SIM.epsCat:SIM.eps)*SIM.s300*SIM.s300;
  for(let k=0;k<n;k++){const P=st.parts;
   for(const p of P){p.x+=p.vx*h;p.y+=p.vy*h;p.ang+=p.w*h;if(p.x<r){p.x=r;p.vx=Math.abs(p.vx)}else if(p.x>W-r){p.x=W-r;p.vx=-Math.abs(p.vx)}if(p.y<r){p.y=r;p.vy=Math.abs(p.vy)}else if(p.y>H-r){p.y=H-r;p.vy=-Math.abs(p.vy)}}
@@ -272,7 +283,7 @@ const TRACK=[
   return mc(opt(f),[[opt(f*f),`×${f===0.5?'¼':f*f} would mean second order in ${s}. This one-step reaction is first order in ${s}: rate = k[A][B].`],[opt(1),`Concentration matters: more ${s} particles means more A–B collisions every second.`],[opt(f===0.5?2:0.5),f===0.5?'Fewer particles means fewer collisions, so the rate drops, not rises.':'More particles means more collisions, so the rate goes up, not down.']],
    {topic:'Concentration and rate',sec:'12.2',video:'collide',chk:{kind:'conc',f},sim,
     prompt:`This one-step reaction is A + B → AB, so rate = k[A][B]. Let the meter run, then slide [${s}] from ${from} to ${to} particles (${lab[f]}) and keep [${o}] the same. The rate becomes…`,
-    hint:`Rate = k[A][B] is first order in ${s}, so the rate changes by the same factor as [${s}]. Watch “✅ Rate” and the “× vs last setting” number.`,
+    hint:`Rate ∝ [${s}]ⁿ, so (concentration factor)ⁿ = rate factor. Find n for [${s}] in rate = k[A][B], or slide and read the “× vs last setting” number.`,
     why:`First order in ${s}: rate ∝ [${s}]¹, so ${lab[f]} in [${s}] gives ${lab[f]} in the rate. The meter shows it as ${lab[f]} more (or fewer) 💥 A–B collisions each second.`})},
  /* both concentrations */
  ()=>{const f=pick([2,0.5]),from=f===2?10:20,to=from*f,lab=f===2?'×2':'×½';
@@ -322,8 +333,8 @@ const TRACK=[
     hint:'Collisions can only happen at the surface of a solid.',why:'Breaking a solid into a powder exposes far more <b>surface area</b>, so many more acid particles collide with zinc each second.'});
   return mc('How exothermic the reaction is (ΔH)',[['Temperature','Higher temperature gives more collisions with enough energy.'],['Concentration of reactants','More particles per volume means more collisions per second.'],['A catalyst','A catalyst lowers Ea and speeds the reaction.']],
    {topic:'Factors that affect rate',sec:'12.2',video:'collide',chk:{kind:'factor'},sim:null,prompt:'Which of these does NOT control how fast a reaction goes?',
-    hint:'Four factors: nature/surface area of reactants, concentration, temperature, catalyst. Which choice is about energy released, not speed?',
-    why:'ΔH tells how much energy is released or absorbed, not how fast. Some very exothermic reactions (like burning wood at room temperature) are extremely slow.'})}];
+    hint:'Rate depends on how often particles collide and how many collisions get over the Ea hill. Which choice changes neither?',
+    why:'Five factors change the rate: the <b>nature of the reactants</b>, their <b>surface area</b> (physical state), <b>concentration</b>, <b>temperature</b> and a <b>catalyst</b>. ΔH tells how much energy is released or absorbed, not how fast. Burning wood is very exothermic, yet wood sits in air at room temperature without reacting: its Ea is high, so it needs a flame to get started.'})}];
 
 /* ============ 📊 INITIAL RATES ============ */
 const RATE_RX=[
@@ -487,7 +498,7 @@ const ARR=[
  ()=>{const k=pick(['sens','why','slope','cat']);
   if(k==='sens'){const a=rnd(4,8)*10,b=a+rnd(3,8)*10,hi=Math.random()<0.5;return mc(`The one with Ea = ${b} kJ/mol`,[[`The one with Ea = ${a} kJ/mol`,'A bigger Ea means a steeper ln k vs 1/T line (slope −Ea/R), so k changes MORE with temperature.'],['Both speed up by the same factor','The factor e^(Ea/R·(1/T₁ − 1/T₂)) depends on Ea.'],['Neither: Ea does not change with T','True that Ea is fixed, but how much k changes with T depends on Ea.']],
    {topic:'Temperature ideas',sec:'12.5',chk:{kind:'sens',a,b},prompt:`Two reactions are heated from 300 K to 320 K. One has Ea = ${hi?b:a} kJ/mol, the other Ea = ${hi?a:b} kJ/mol. Whose rate constant goes up by the bigger factor?`,
-    hint:'ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂). Same temperatures, so the factor grows with Ea.',why:`With the same temperatures, ln(k₂/k₁) is proportional to Ea, so the reaction with <b>Ea = ${b} kJ/mol</b> speeds up more.`})}
+    hint:'ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂). The temperatures are the same for both reactions, so which part of the equation is different?',why:`With the same temperatures, ln(k₂/k₁) is proportional to Ea, so the reaction with <b>Ea = ${b} kJ/mol</b> speeds up more.`})}
   if(k==='why')return mc('A larger fraction of collisions have energy ≥ Ea',[['Ea gets smaller at higher temperature','Ea is fixed for a given path. Only a catalyst changes it.'],['The concentrations go up','Heating does not add more particles.'],['The reaction becomes more exothermic','ΔH barely changes with temperature, and it does not set the speed.']],
    {topic:'Temperature ideas',sec:'12.5',video:'collide',chk:{kind:'idea'},prompt:'Raising the temperature increases k mainly because…',hint:'Think of the hill: what changes is how many molecules can get over it.',why:'The fraction of collisions with at least Ea, about e<sup>−Ea/RT</sup>, grows quickly with T. Collisions also get a bit more frequent, but that is the smaller effect.'});
   if(k==='slope')return mc('−Ea/R',[['+Ea/R','ln k goes down as 1/T goes up (colder = slower), so the slope is negative.'],['ln A','ln A is the y-intercept, not the slope.'],['−Ea/(RT)','T is on the x-axis (as 1/T), so it is not part of the slope.']],
@@ -525,7 +536,7 @@ const MECHQ=[
   const rs=Object.keys(ov.l).map(spU),ps=Object.keys(ov.r).map(spU);
   return mc(ans,[[spU(M.inter[0]),'That is an intermediate: made first, then used up. A catalyst is used first and then made again.'],[rs[0],'That is a reactant in the overall equation, so it is used up.'],[ps[0],'That is a product in the overall equation, so it builds up.'],[none,'Look for a species that is a reactant in an early step and a product in a later step.'],...(rs[1]?[[rs[1],'That is a reactant in the overall equation, so it is used up.']]:[])],
    {topic:'Find the catalyst',sec:'12.7',chk:{kind:'cat',id:M.id},prompt:`${M.title}: which species is a catalyst?`,html:mechHTML(M),
-    hint:'A catalyst goes in at the START (reactant side) of one step and comes back OUT (product side) of a later step.',why:M.cat.length?`${ans} is used in step 1 and regenerated in step 2, so it is a <b>catalyst</b>. It does not appear in the overall equation.`:`No species is used first and then regenerated, so there is <b>no catalyst</b>. ${M.inter.map(spU).join(', ')} is an intermediate (made, then used).`})},
+    hint:'A catalyst is a reactant in an early step and is made again in a later step, so its amount is unchanged overall and it is not in the overall equation. (It gives a new path with a lower Ea; it does not change ΔH or K.)',why:M.cat.length?`${ans} is used in step 1 and regenerated in step 2, so it is a <b>catalyst</b>. It does not appear in the overall equation.`:`No species is used first and then regenerated, so there is <b>no catalyst</b>. ${M.inter.map(spU).join(', ')} is an intermediate (made, then used).`})},
  ()=>{const M=pick(MECH.filter(m=>!m.fastEq)),ov=parseEq(M.overall),A=slowLaw(M),fast=parseEq(M.steps[1-M.slow]);
   return mc(A,[['rate = k'+Object.entries(ov.l).map(([s,n])=>`[${spU(s)}]${n>1?sup(n):''}`).join(''),'That comes from the overall equation. The rate law comes from the SLOW step.'],['rate = k'+Object.entries(fast.l).map(([s,n])=>`[${spU(s)}]${n>1?sup(n):''}`).join(''),'That is the fast step. The slow step limits the rate, like the slowest worker on an assembly line.'],
     ['rate = k'+Object.keys(ov.l).map(s=>`[${spU(s)}]`).join(''),'Orders come from the slow step, not from listing every reactant once.'],['rate = k'+Object.entries(parseEq(M.steps[M.slow]).l).map(([s,n])=>`[${spU(s)}]${sup(n+1)}`).join(''),'For an elementary step, the exponents equal the coefficients (how many molecules collide).']],
@@ -537,7 +548,8 @@ const MECHQ=[
     hint:'Count the molecules on the reactant side of that one step.',why:`Step ${i+1} has ${n} reactant molecule${n>1?'s':''}: <b>${N[n].toLowerCase()}</b>.`})},
  ()=>{const n=pick([2,2,3]),levels=[rnd(4,8)*10],peaks=[];for(let i=0;i<n;i++){levels.push(i<n-1?rnd(3,9)*10:rnd(1,10)*10)}
   const slow=rnd(0,n-1);for(let i=0;i<n;i++){const base=Math.max(levels[i],levels[i+1]);peaks.push(base+(i===slow?rnd(9,13)*10:rnd(2,4)*10))}
-  const top=Math.max(...peaks);if(peaks.filter(p=>p===top).length>1)peaks[slow]+=10;
+  /* the slow step's peak must stand clearly above every other peak (≥ 20) so the key is never a near-tie */
+  while(peaks.some((p,i)=>i!==slow&&p>peaks[slow]-20))peaks[slow]+=10;
   const ask=pick(['slow','inter']),svg=hillSVG(levels,peaks,{steps:true,aria:`Energy diagram with ${n} hills`});
   if(ask==='inter')return mc(String(n-1),[...[0,1,2,3].filter(x=>x!==n-1).map(x=>[String(x),x===n?'That counts the hills (steps). Intermediates sit in the valleys BETWEEN hills.':'Count the valleys between the hills: each one is an intermediate.'])],
    {topic:'Reading a mechanism diagram',sec:'12.6',chk:{kind:'valleys',n},html:svg,prompt:'How many intermediates does this mechanism have?',hint:'Each valley between two hills is an intermediate that lives for a short time.',why:`${n} hills = ${n} steps, with <b>${n-1}</b> valley${n>2?'s':''} between them, so ${n-1} intermediate${n>2?'s':''}.`});
@@ -590,11 +602,11 @@ function simStart(cfg){simStop();const st=simNew(cfg);SV={st,last:performance.no
  const loop=now=>{if(!SV||SV.st!==st)return;SV.raf=requestAnimationFrame(loop);const cv=$('simCv');if(!cv){simStop();return}if(document.hidden){SV.last=now;return}
   const dt=Math.min(0.05,(now-SV.last)/1000);SV.last=now;if(dt>0)simStep(st,dt);simDraw(st,cv);if(now-SV.ui>250){SV.ui=now;meter()}};
  SV.raf=requestAnimationFrame(loop);meter(true)}
-const f1=x=>x>=10?x.toFixed(0):x.toFixed(1);
-function meter(){if(!SV||!$('mC'))return;const st=SV.st,m=st.m,P=st.prev;
- if(m.t<0.5){$('mC').textContent='…';$('mH').textContent='…';$('mX').textContent='…'}else{$('mC').textContent=f1(m.c/m.t);$('mH').textContent=m.c?Math.round(100*m.h/m.c)+'%':'–';$('mX').textContent=f1(m.x/m.t)}
- const l1=m.t<4?`⏱ Measuring… ${Math.floor(m.t)} s (needs about 4 s)`:`⏱ Measured over ${Math.floor(m.t)} s`,a=P&&P.x>0?P.x/P.t:0;
- const l2=a?(m.t>=4?`Last setting ${f1(a)}/s → now <b>×${(m.x/m.t/a).toFixed(1)}</b>`:`Last setting ${f1(a)}/s`):'Change a setting to compare';
+const f1=x=>x>=10?x.toFixed(0):x>=1?x.toFixed(1):x.toFixed(2);
+function meter(){if(!SV||!$('mC'))return;const st=SV.st,m=st.m,P=st.prev,M=st.cur,w=()=>M.j*(1+(Math.random()-.5)*0.02);
+ if(m.t<0.5){$('mC').textContent='…';$('mH').textContent='…';$('mX').textContent='…'}else{$('mC').textContent=f1(M.c*w());$('mH').textContent=Math.round(100*M.f)+'%';$('mX').textContent=f1(M.x*w())}
+ const l1=m.t<3?`⏱ Measuring… ${Math.floor(m.t)} s (needs about 3 s)`:'⏱ Long-run average for this setting',a=P?P.x*P.j:0;
+ const l2=a?(m.t>=3?`Last setting ${f1(a)}/s → now <b>×${(M.x*M.j/a).toFixed(1)}</b>`:`Last setting ${f1(a)}/s`):'Change a setting to compare';
  $('mNote').innerHTML=`<span>${l1}</span><span>${l2}</span>`}
 function simDraw(st,cv){const ctx=fitCanvas(cv,SIM.W,SIM.H),r=SIM.r;ctx.clearRect(0,0,SIM.W,SIM.H);
  ctx.fillStyle=`rgba(255,${Math.round(250-(st.T-250)*0.25)},${Math.round(245-(st.T-250)*0.5)},0.55)`;ctx.fillRect(0,0,SIM.W,SIM.H);   /* warmer tint when hotter */
@@ -616,7 +628,7 @@ function next(){simStop();if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=stat
  let h=(state.mode==='quiz'?`<span class="qnum">Question ${state.quiz.i+1} of ${state.quiz.n}</span>`:'')+`<p class="prompt">${q.prompt}</p>${q.sim?simHTML():''}${q.html?`<div class="qbox">${q.html}</div>`:''}`;
  if(q.type==='mc')h+=`<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-k="${esc(o)}"><span class="L" aria-hidden="true">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
  else if(q.type==='tap')h+=`<div class="chips" role="group" aria-label="Species">${q.chips.map(c=>`<button type="button" class="chip" aria-pressed="false" data-k="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
- else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="${q.answer<0||q.neg?'text':'decimal'}" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">Scientific notation: type 6.02E23 or 6.02e-3.${q.sf?` Round to <b>${q.sf} significant figures</b>.`:''}</p>`;
+ else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="${q.answer<0||q.neg?'text':'decimal'}" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">Scientific notation: type 6.02E23 or 6.02e-3.${q.sf?` Round to <b>${q.sf} significant figures</b>. A round number like 200 also counts.`:''}</p>`;
  $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});
  $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=b.dataset.k;$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);x.classList.remove('wrong')})});
  $('qArea').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(state.done)return;const k=b.dataset.k;state.tap.has(k)?state.tap.delete(k):state.tap.add(k);b.classList.toggle('sel',state.tap.has(k));b.setAttribute('aria-pressed',state.tap.has(k));b.classList.remove('wrong')});
@@ -647,8 +659,9 @@ function check(){if(state.done)return;const q=state.q;
   const k=v/q.answer;if(Math.abs(k-1000)<20||Math.abs(k-0.001)<2e-5)return miss('x1000','🔎 Check your units: J vs kJ, or s vs min. 💡 '+q.hint);
   if(Math.abs(k-60)<1||Math.abs(k-1/60)<3e-4)return miss('units','🔎 Off by a factor of 60: check seconds vs minutes. 💡 '+q.hint);
   return miss('','🔎 Not quite. 💡 '+q.hint)}
- if(q.sf&&q.answer!==0&&sfCount(raw)!==q.sf){if(!state.missed){state.missed=true;ddLog(false,'sigfigs')}return fb('bad',CP?CP.sfCloseMsg(raw,q.sf,esc(fmt(q.answer,q.sf))+(q.unit?" "+q.unit:"")):`✏️ Your math is right! Now round to <b>${q.sf} significant figures</b>.`)}
- finish(false)}
+ const ambig=q.sf&&q.answer!==0&&sfCount(raw)!==q.sf&&sfAmbigOK(raw,q.sf,q.answer,sfCount);
+ if(q.sf&&q.answer!==0&&sfCount(raw)!==q.sf&&!ambig){if(!state.missed){state.missed=true;ddLog(false,'sigfigs')}return fb('bad',CP?CP.sfCloseMsg(raw,q.sf,esc(fmt(q.answer,q.sf))+(q.unit?" "+q.unit:"")):`✏️ Your math is right! Now round to <b>${q.sf} significant figures</b>.`)}
+ finish(false);if(ambig)$('fb').innerHTML+=`<br><small>📝 ${esc(raw.trim())} counts. On paper, write <b>${esc(fmt(q.answer,q.sf))}</b> to show all ${q.sf} sig figs.</small>`}
 function results(){const z=state.quiz,s=z.res.filter(r=>r.ok).length;state.done=true;state.q=null;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).classList.add('hidden'));$('nextBottom').classList.add('hidden');$('hintBox').className='hintbox';fb('','');
  const missed={};z.res.forEach(r=>{if(!r.ok)(missed[r.topic]=missed[r.topic]||{n:0,from:r.from}).n++});
  const plan=Object.entries(missed).map(([t,v])=>`<li><b>${esc(t)}</b>${v.n>1?` (×${v.n})`:''}: practice in <button type="button" class="linkbtn" data-go="${v.from}">${MODES.find(m=>m.id===v.from).icon} ${MODES.find(m=>m.id===v.from).title}</button></li>`).join('');
