@@ -1,0 +1,26 @@
+{
+  "title": "Rate Race! — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 1B",
+  "description": "Chemical kinetics for CHEM 1B (OpenStax Chemistry 2e, Chapter 12). Five modes: Collision Track (a live collision simulation of A + B → AB: slide [A], [B] and temperature or switch on a catalyst, and a rate meter counts collisions, the fraction with enough energy, and reactions per second; questions on concentration and rate, temperature, catalysts, orientation, what changes k, and the factors that affect rate), Initial Rates (orders, rate laws, k with units, predicted rates and overall order from tables of real reactions with their experimental orders), Straight-Line Plots (pick the straight plot of [A], ln[A] or 1/[A] vs t, k from the slope, half-lives, concentration after time t, time to reach a concentration, half-life ideas), Arrhenius Hill (read energy diagrams for Ea, ΔH, reverse Ea and the catalyzed path; Ea from two temperatures, k at a new temperature, Ea from the slope of ln k vs 1/T) and Mechanism Builder (overall equation from the steps, tap the intermediates, find the catalyst, rate law from the slow step, molecularity, slow step and intermediates from a multi-step energy diagram), plus a 10-question Skill Check with a study plan. Every question has a hint, an explanation and a reason for each wrong choice.",
+  "tags": ["chemistry", "CHEM 1B", "kinetics", "reaction rates", "rate law", "method of initial rates", "reaction order", "rate constant", "units of k", "integrated rate laws", "half-life", "zero order", "first order", "second order", "collision theory", "activation energy", "Arrhenius equation", "energy diagram", "catalyst", "reaction mechanisms", "rate-determining step", "intermediates", "molecularity", "simulation", "skill check"],
+  "version": "1.0",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Collision simulation with real kinetics: thermal (Maxwell–Boltzmann) speeds, elastic collisions, an energy threshold (Ea) and an orientation rule; a catalyst lowers Ea; reactants are topped up so the meter reads an initial rate (×2 [A] → ×2 rate, catalyst and temperature behave as theory says)",
+      "where": "index.html (simNew/simSet/simStep in the CORE block; simHTML/simStart/simDraw/meter for the view)",
+      "use": "Copy the SIM constants and the three sim functions (no DOM); tools/check.js shows how to run it headless and measure rates"
+    },
+    {
+      "what": "Energy-diagram SVG drawer: any number of steps (hills and intermediate valleys), optional catalyzed path, labeled energies",
+      "where": "index.html (hillSVG in the CORE block)",
+      "use": "hillSVG([reactants, intermediates…, products], [peak per step], {labels, cat, steps}) returns an SVG string"
+    },
+    {
+      "what": "Kinetics data: 9 reactions with their experimental rate laws, 8 integrated-rate-law reactions, 10 multi-step mechanisms (slow step, intermediates, catalysts) and a checker that balances atoms and charge and adds the steps",
+      "where": "index.html (RATE_RX, PLOT_RX, MECH) + tools/check.js (atoms/balanced/analyze)",
+      "use": "Copy the arrays; tools/check.js has an independent formula parser and mechanism analyzer"
+    }
+  ]
+}

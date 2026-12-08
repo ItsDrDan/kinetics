@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+/* Rate Race! answer check.
+   Usage: ~/.local/node/bin/node tools/check.js [questionsPerMode]
+   Loads the CORE block of index.html (data, collision simulation, question makers) in Node, then re-derives every keyed
+   answer with independent code written here, not the game's own helpers:
+     · Initial Rates: reads the numbers off the table the student sees, finds each order from log(rate ratio)/log(conc ratio),
+       k from every trial, and the predicted rate.
+     · Straight-Line Plots: reads the data table, fits [A], ln[A] and 1/[A] vs t by least squares, picks the straightest,
+       and checks half-lives, concentrations and times with its own integrated rate laws.
+     · Arrhenius Hill: its own two-point Arrhenius equation, slope × R, and energy-diagram arithmetic (it also checks every
+       energy the question uses is printed on the diagram).
+     · Mechanism Builder: its own equation parser; adds the steps, cancels, finds intermediates (made then used) and
+       catalysts (used then made), the slow-step rate law and molecularity. Also checks each step and each overall
+       equation balances atoms and charge, and that the hand-written overall equation equals the sum of the steps.
+     · Collision Track: the keyed factor (×2, ×4, …) from rate = k[A][B]; then runs the simulation itself and checks it
+       agrees (×2 in [A] → ≈ ×2 rate, ×2 both → ≈ ×4, hotter → faster, catalyst → faster, collisions change little with T).
+   Plus every question: answer among the options, no duplicate options, a why-not for every wrong option, a hint, a why,
+   a known video or OpenStax section, and a numeric answer whose displayed form passes the sig-fig rule. Exit code 1 on failure. */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const core = html.slice(html.indexOf('/*CORE-START*/'), html.indexOf('/*CORE-END*/'));
+const settings = html.slice(html.indexOf('const READ='), html.indexOf('const REFERENCE='));
+const N = +process.argv[2] || 1500;
+
+const sandbox = { console, Math, Number, String, Object, Array, Set, Map, JSON, isNaN, window: {} };
+const cpPath = path.join(ROOT, '..', 'games', 'brand', 'chemparse.v2.js');
+if (!fs.existsSync(cpPath)) { console.error('chemparse.v2.js not found next to this repo (../games/brand)'); process.exit(1); }
+vm.runInNewContext(fs.readFileSync(cpPath, 'utf8'), sandbox);
+const CP = sandbox.window.ChemParse || sandbox.ChemParse;
+sandbox.fmt = (x, s = 3) => CP.fmt(x, s);
+vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,spU,eqStr});', sandbox);
+const G = sandbox;
+
+let fails = 0, checks = 0; const seen = new Set();
+function ok(cond, msg) { checks++; if (!cond) { fails++; if (!seen.has(msg) && seen.size < 60) { seen.add(msg); console.log('FAIL  ' + msg); } } }
+const close = (a, b, rel = 0.005) => Math.abs(a - b) <= Math.abs(b) * rel + 1e-12;
+const strip = s => String(s).replace(/<[^>]+>/g, ' ');
+const num = s => CP.parseValue(String(s).trim());
+
+/* ---------- generic question checks ---------- */
+function generic(q, tag) {
+  ok(q.prompt && q.hint && q.why, tag + ': missing prompt/hint/why');
+  ok(G.READ[q.sec], tag + ': unknown section ' + q.sec);
+  if (q.video) ok(G.VIDEO_FOR[q.video], tag + ': unknown video ' + q.video);
+  if (q.type === 'mc') {
+    ok(q.options.includes(q.answer), tag + ': answer not among options: ' + q.answer);
+    ok(new Set(q.options).size === q.options.length, tag + ': duplicate options');
+    ok(q.options.length >= 3, tag + ': fewer than 3 options');
+    q.options.forEach(o => { if (o !== q.answer) ok(q.whyNot && q.whyNot[o], tag + ': no why-not for "' + o + '"'); });
+  } else if (q.type === 'num') {
+    ok(Number.isFinite(q.answer), tag + ': non-finite answer');
+    if (q.sf) { const sh = CP.fmt(q.answer, q.sf); ok(CP.sfCount(sh) === q.sf && close(CP.parseValue(sh), q.answer, q.tol ?? 0.01), tag + ': shown answer ' + sh + ' would not pass'); }
+    else ok(Number.isInteger(q.answer), tag + ': answer without sig figs should be a whole number');
+    (q.traps || []).forEach(([v]) => ok(!close(v, q.answer, (q.tol ?? 0.01) * 1.5), tag + ': a trap value equals the answer'));
+  } else if (q.type === 'tap') {
+    ok(q.answerSet.length && q.answerSet.every(a => q.chips.includes(a)), tag + ': tap answers not among chips');
+    q.chips.forEach(c => ok(q.roles && q.roles[c], tag + ': no role text for chip ' + c));
+  } else ok(false, tag + ': unknown type ' + q.type);
+}
+
+/* ---------- 📊 Initial Rates: read the table the student sees ---------- */
+function readTable(h) {
+  return [...h.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m => [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map(c => c[1]))
+    .filter(r => r[3] !== '?').map(r => [num(r[1]), num(r[2]), num(r[3])]);
+}
+function orders(T) {
+  const o = [null, null];
+  for (let i = 0; i < T.length; i++) for (let j = 0; j < T.length; j++) {
+    if (i === j) continue;
+    for (const w of [0, 1]) { const other = 1 - w;
+      if (close(T[i][other], T[j][other], 1e-9) && !close(T[i][w], T[j][w], 1e-9)) {
+        const n = Math.log(T[j][2] / T[i][2]) / Math.log(T[j][w] / T[i][w]); ok(Math.abs(n - Math.round(n)) < 0.05, 'rates: non-integer order ' + n.toFixed(3));
+        o[w] = Math.round(n); } } }
+  return o;
+}
+const ORDW = ['zero', 'first', 'second', 'third'];
+const UNIT = n => ['M/s', 's⁻¹', 'M⁻¹·s⁻¹', 'M⁻²·s⁻¹'][n];
+function checkRates(q) {
+  const T = readTable(q.html), o = orders(T); ok(o[0] != null && o[1] != null, 'rates: could not find both orders from the table');
+  const sp = q.data.rx.sp, law = 'rate = k' + sp.map((s, i) => o[i] === 0 ? '' : `[${s}]${o[i] > 1 ? ['', '', '²', '³'][o[i]] : ''}`).join('');
+  const ks = T.map(t => t[2] / (t[0] ** o[0] * t[1] ** o[1])); ks.forEach(k => ok(close(k, ks[0], 0.012), 'rates: k differs between trials (' + ks.map(x => x.toPrecision(4)).join(', ') + ')'));
+  const c = q.chk;
+  if (c.kind === 'order') ok(q.answer === `${ORDW[o[c.w]]} order (${o[c.w]})`, `rates order: keyed ${q.answer}, table says ${o[c.w]}`);
+  if (c.kind === 'law') ok(q.answer === law, `rates law: keyed ${q.answer}, table says ${law}`);
+  if (c.kind === 'k') { ok(close(q.answer, ks[0], 0.001), 'rates k: keyed ' + q.answer + ' vs ' + ks[0]); ok(q.unit === UNIT(o[0] + o[1]), 'rates k unit ' + q.unit);
+    ok(strip(q.prompt).includes(law), 'rates k: prompt rate law does not match the table'); }
+  if (c.kind === 'predict') { const r = ks[0] * c.na ** o[0] * c.nb ** o[1]; ok(close(q.answer, r, 0.001), 'rates predict: ' + q.answer + ' vs ' + r);
+    ok(q.html.includes(CP.fmt(c.na, 3)) && q.html.includes(CP.fmt(c.nb, 3)), 'rates predict: new concentrations not shown'); }
+  // the equation shown is the real reaction with its real experimental orders
+  ok(JSON.stringify(q.data.rx.o) === JSON.stringify(o), 'rates: orders in the table differ from the reaction data');
+}
+const REAL_ORDERS = { 'NO,O₂': [2, 1], 'NO,Cl₂': [2, 1], 'NO,H₂': [2, 1], 'NO₂,CO': [2, 0], '(CH₃)₃CBr,OH⁻': [1, 0], 'CH₃Br,OH⁻': [1, 1], 'NO,O₃': [1, 1], 'S₂O₈²⁻,I⁻': [1, 1], 'HgCl₂,C₂O₄²⁻': [1, 2] };
+G.RATE_RX.forEach(r => ok(JSON.stringify(REAL_ORDERS[r.sp.join()]) === JSON.stringify(r.o), 'rate data: orders for ' + r.eq + ' are not the literature values'));
+function checkRatesSimple(q) {
+  const rx = G.RATE_RX.find(r => strip(q.prompt).includes(r.eq) || strip(q.prompt).includes(rateLawOf(r)));
+  ok(rx, 'rates units/overall: reaction not found'); if (!rx) return; const n = rx.o[0] + rx.o[1];
+  if (q.chk.kind === 'units') ok(q.answer === UNIT(n), 'units: keyed ' + q.answer + ' for overall ' + n);
+  if (q.chk.kind === 'overall') ok(q.answer === `${ORDW[n]} order (${n})`, 'overall: keyed ' + q.answer);
+}
+function rateLawOf(r) { return 'rate = k' + r.sp.map((s, i) => r.o[i] === 0 ? '' : `[${s}]${r.o[i] > 1 ? ['', '', '²', '³'][r.o[i]] : ''}`).join(''); }
+
+/* ---------- 📈 Plots ---------- */
+function fit(x, y) { const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n; let sxy = 0, sxx = 0, syy = 0;
+  x.forEach((xi, i) => { sxy += (xi - mx) * (y[i] - my); sxx += (xi - mx) ** 2; syy += (y[i] - my) ** 2; }); return { m: sxy / sxx, r2: sxy * sxy / (sxx * syy) }; }
+const LAWS = { 0: (A0, k, t) => A0 - k * t, 1: (A0, k, t) => A0 * Math.exp(-k * t), 2: (A0, k, t) => A0 / (1 + k * t * A0) };
+const T12 = { 0: (A0, k) => A0 / 2 / k, 1: (A0, k) => 0.693147 / k, 2: (A0, k) => 1 / (k * A0) };
+function checkPlots(q) {
+  const c = q.chk;
+  if (c.kind === 'which' || c.kind === 'kslope') {
+    const rows = [...q.html.matchAll(/<tr>(.*?)<\/tr>/g)].map(m => [...m[1].matchAll(/<t[hd]>(.*?)<\/t[hd]>/g)].map(x => x[1]));
+    const body = rows.slice(1), t = body.map(r => Number(r[0])), A = body.map(r => num(r[1]));
+    const f = [fit(t, A), fit(t, A.map(Math.log)), fit(t, A.map(a => 1 / a))], best = f.map(x => x.r2).indexOf(Math.max(...f.map(x => x.r2)));
+    ok(f[best].r2 > 0.9995, 'plots: best fit not straight, r² ' + f[best].r2);
+    ok(f.filter((x, i) => i !== best).every(x => x.r2 < f[best].r2 - 0.0005), 'plots: two plots look equally straight (r² ' + f.map(x => x.r2.toFixed(5)).join(', ') + ')');
+    if (c.kind === 'which') ok(q.answer.startsWith(['Zero', 'First', 'Second'][best]), 'plots which: keyed ' + q.answer + ', fit says ' + best);
+    else { const k2 = best === 2 ? f[2].m : -f[best].m; ok(close(q.answer, k2, 0.02), `plots k: keyed ${q.answer}, least squares ${k2}`);
+      ok(q.unit === [`M/${q.data.u}`, `${q.data.u}⁻¹`, `M⁻¹·${q.data.u}⁻¹`][best], 'plots k unit ' + q.unit); }
+  }
+  if (c.kind === 'half') { ok(close(q.answer, T12[c.o](c.A0, c.k), 0.001), 'half-life ' + q.answer); ok(strip(q.prompt).includes(CP.fmt(c.k, 3)), 'half-life: k not in prompt'); }
+  if (c.kind === 'conc') { ok(close(q.answer, LAWS[c.o](c.A0, c.k, c.t), 1e-6), 'conc after t ' + q.answer); ok(strip(q.prompt).includes(` ${c.t} `), 'conc: t not in prompt'); ok(q.answer > 0, 'conc: negative concentration'); }
+  if (c.kind === 'time') { const A = c.A0 * c.pc / 100; let t = 0; while (LAWS[c.o](c.A0, c.k, t) > A) t += T12[1](1, c.k) / 2000 * (c.o === 1 ? 1 : 1); /* brute-force march */
+    const tt = c.o === 0 ? (c.A0 - A) / c.k : c.o === 1 ? Math.log(c.A0 / A) / c.k : (1 / A - 1 / c.A0) / c.k;
+    ok(close(q.answer, tt, 1e-6), 'time to reach ' + q.answer + ' vs ' + tt); ok(close(LAWS[c.o](c.A0, c.k, q.answer), A, 1e-6), 'time: plugging back in fails'); }
+  if (c.kind === 'frac') ok(q.answer.startsWith('1/' + 2 ** c.n), 'fraction after n half-lives');
+}
+G.PLOT_RX.forEach(r => { const real = { 'NH₃': 0, 'C₂H₅OH': 0, 'N₂O₅': 1, 'H₂O₂': 1, 'C₃H₆': 1, 'NO₂': 2, 'HI': 2, 'C₄H₆': 2 }[r.sp]; ok(real === r.o, 'plot data: order for ' + r.eq); });
+
+/* ---------- 🔥 Arrhenius ---------- */
+const R = 8.314;
+function checkArr(q) {
+  const c = q.chk;
+  if (c.kind === 'hill') {
+    const txt = [...q.html.matchAll(/>(-?\d+)<\/text>/g)].map(m => +m[1]);
+    const need = [c.R, c.P, c.peak].concat(c.ask === 'cat' ? [c.cat] : []); need.forEach(v => ok(txt.includes(v), 'hill: energy ' + v + ' not labeled on the diagram'));
+    ok(c.peak > Math.max(c.R, c.P), 'hill: peak not above both ends'); if (c.ask === 'cat') ok(c.cat < c.peak && c.cat > Math.max(c.R, c.P), 'hill: catalyzed peak out of place');
+    const key = { ea: c.peak - c.R, dh: c.P - c.R, rev: c.peak - c.P, cat: c.cat - c.R }[c.ask];
+    if (c.ask === 'exo') ok(q.answer.startsWith(c.P < c.R ? 'Exothermic' : 'Endothermic'), 'hill exo/endo');
+    else ok(q.answer === key, `hill ${c.ask}: keyed ${q.answer}, diagram says ${key}`);
+    if (q.trap) Object.keys(q.trap).forEach(v => ok(+v !== q.answer, 'hill: trap equals answer'));
+  }
+  if (c.kind === 'ea2') { const ea = R * Math.log(c.k2 / c.k1) / (1 / c.K1 - 1 / c.K2) / 1000; ok(close(q.answer, ea, 1e-6), 'Ea two temps ' + q.answer + ' vs ' + ea);
+    ok(q.html.includes(CP.fmt(c.k1, 3)) && q.html.includes(CP.fmt(c.k2, 3)), 'Ea two temps: k values not shown'); }
+  if (c.kind === 'k2') { const k2 = c.k1 * Math.exp(c.Ea * 1000 / R * (1 / c.T1 - 1 / c.T2)); ok(close(q.answer, k2, 1e-6), 'k2 ' + q.answer + ' vs ' + k2); ok(c.T2 > c.T1 ? k2 > c.k1 : k2 < c.k1, 'k2: wrong direction'); }
+  if (c.kind === 'aplot') { ok(close(q.answer, -c.slope * R / 1000, 1e-6), 'Arrhenius plot Ea'); ok(c.slope < 0, 'Arrhenius plot slope must be negative'); }
+  if (c.kind === 'sens') ok(q.answer.includes(String(c.b)), 'sensitivity: bigger Ea is the answer');
+}
+
+/* ---------- 🧩 Mechanisms ---------- */
+function side(s) { const m = {}; s.split(' + ').forEach(t => { const x = t.trim().match(/^(\d+)\s+(.+)$/); const k = x ? x[2] : t.trim(); m[k] = (m[k] || 0) + (x ? +x[1] : 1); }); return m; }
+function eq(s) { const [l, r] = s.split(/\s*(?:->|<=>)\s*/); return { l: side(l), r: side(r) }; }
+function atoms(f) { /* element counts + charge for an ASCII formula like (CH3)3C^+ or S2O8^2- */
+  const [b, ch] = f.split('^'); let q = 0; if (ch) { const m = ch.match(/^(\d*)([+-])$/); q = (m[2] === '+' ? 1 : -1) * (m[1] ? +m[1] : 1); }
+  function parse(s) { const out = {}; let i = 0;
+    while (i < s.length) { if (s[i] === '(') { let d = 1, j = i + 1; while (d) { if (s[j] === '(') d++; if (s[j] === ')') d--; j++; } const inner = parse(s.slice(i + 1, j - 1)); let k = j, n = ''; while (/\d/.test(s[k] || '')) n += s[k++]; for (const e in inner) out[e] = (out[e] || 0) + inner[e] * (n ? +n : 1); i = k; }
+      else { const m = s.slice(i).match(/^([A-Z][a-z]?)(\d*)/); out[m[1]] = (out[m[1]] || 0) + (m[2] ? +m[2] : 1); i += m[0].length; } }
+    return out; }
+  const a = parse(b); a.q = q; return a; }
+function balanced(e) { const tot = (sd) => { const t = {}; for (const k in sd) { const a = atoms(k); for (const x in a) t[x] = (t[x] || 0) + a[x] * sd[k]; } return t; };
+  const L = tot(e.l), Rr = tot(e.r); return [...new Set([...Object.keys(L), ...Object.keys(Rr)])].every(x => (L[x] || 0) === (Rr[x] || 0)); }
+const U = s => G.spU ? G.spU(s) : s;
+function analyze(M) {
+  const S = M.steps.map(eq), L = {}, Rr = {};
+  S.forEach(e => { for (const k in e.l) L[k] = (L[k] || 0) + e.l[k]; for (const k in e.r) Rr[k] = (Rr[k] || 0) + e.r[k]; });
+  const net = {}; new Set([...Object.keys(L), ...Object.keys(Rr)]).forEach(k => { const d = (Rr[k] || 0) - (L[k] || 0); if (d) net[k] = d; });
+  const first = (k, where) => S.findIndex(e => e[where][k]);
+  const inter = [], cat = [];
+  new Set([...Object.keys(L), ...Object.keys(Rr)]).forEach(k => { if (net[k]) return; const made = first(k, 'r'), used = first(k, 'l'); if (made < 0 || used < 0) return; if (made < used) inter.push(k); else cat.push(k); });
+  const slow = S[M.slow], law = 'rate = k' + Object.entries(slow.l).map(([s, n]) => `[${sandbox.spU(s)}]${n > 1 ? '²³'[n - 2] : ''}`).join('');
+  return { S, net, inter, cat, law, slowOK: Object.keys(slow.l).every(k => !inter.includes(k)) };
+}
+G.MECH.forEach(M => {
+  const A = analyze(M), ov = eq(M.overall);
+  M.steps.forEach(s => ok(balanced(eq(s)), 'mechanism ' + M.id + ': step does not balance: ' + s));
+  ok(balanced(ov), 'mechanism ' + M.id + ': overall does not balance');
+  const want = {}; for (const k in ov.l) want[k] = -ov.l[k]; for (const k in ov.r) want[k] = ov.r[k];
+  ok(JSON.stringify(Object.entries(want).sort()) === JSON.stringify(Object.entries(A.net).sort()), 'mechanism ' + M.id + ': steps do not add up to the overall equation');
+  ok(JSON.stringify(A.inter.sort()) === JSON.stringify(M.inter.slice().sort()), 'mechanism ' + M.id + ': intermediates ' + A.inter + ' vs ' + M.inter);
+  ok(JSON.stringify(A.cat.sort()) === JSON.stringify(M.cat.slice().sort()), 'mechanism ' + M.id + ': catalysts ' + A.cat + ' vs ' + M.cat);
+  if (!M.fastEq) ok(A.slowOK, 'mechanism ' + M.id + ': slow step contains an intermediate but is not marked fastEq');
+});
+function checkMech(q) {
+  const c = q.chk, M = G.MECH.find(m => m.id === c.id);
+  if (c.kind === 'overall') ok(q.answer === sandbox.eqStr(eq(M.overall)), 'mech overall keyed ' + q.answer);
+  if (!M) { if (c.kind === 'slowhill') { ok(q.answer === 'Step ' + (c.peaks.indexOf(Math.max(...c.peaks)) + 1), 'slow hill keyed ' + q.answer); ok(c.peaks.filter(p => p === Math.max(...c.peaks)).length === 1, 'slow hill: tie'); }
+    if (c.kind === 'valleys') ok(q.answer === String(c.n - 1), 'valleys'); return; }
+  const A = analyze(M);
+  if (c.kind === 'inter') ok(JSON.stringify(q.answerSet.slice().sort()) === JSON.stringify(A.inter.map(sandbox.spU).sort()), 'mech intermediates keyed ' + q.answerSet);
+  if (c.kind === 'cat') ok(q.answer === (A.cat.length ? sandbox.spU(A.cat[0]) : 'There is no catalyst'), 'mech catalyst keyed ' + q.answer);
+  if (c.kind === 'law') { ok(!M.fastEq, 'mech law asked for a fast-equilibrium mechanism'); ok(q.answer === A.law, 'mech law keyed ' + q.answer + ' vs ' + A.law); }
+  if (c.kind === 'molec') { const n = Object.values(A.S[c.i].l).reduce((a, b) => a + b, 0); ok(q.answer.startsWith(['', 'Uni', 'Bi', 'Ter'][n]), 'molecularity keyed ' + q.answer); }
+}
+
+/* ---------- 🏁 Collision Track ---------- */
+function checkTrack(q) {
+  const c = q.chk, lab = { 2: '×2', 4: '×4', 9: '×9', 0.5: '×½', 0.25: '×¼', 3: '×3' };
+  if (c.kind === 'conc') ok(q.answer === 'about ' + lab[c.f], 'track conc keyed ' + q.answer + ' for ×' + c.f);   /* rate = k[A][B]: first order in each */
+  if (c.kind === 'both') ok(q.answer === 'about ' + lab[c.f * c.f], 'track both keyed ' + q.answer);
+  if (c.kind === 'temp') ok(q.answer.startsWith(c.up ? 'Up' : 'Down'), 'track temperature direction');
+  if (q.sim) { const s = q.sim; ok(s.nA >= G.SIM.nMin && s.nA <= G.SIM.nMax && s.nB >= G.SIM.nMin && s.nB <= G.SIM.nMax && s.T >= G.SIM.tMin && s.T <= G.SIM.tMax, 'track: start settings off the sliders');
+    const nums = (strip(q.prompt).match(/\d+/g) || []).map(Number); nums.forEach(n => { if (/particles|K\b/.test(q.prompt) && n > 20 && n !== 300 && n !== 400) ok(n <= G.SIM.nMax || (n >= G.SIM.tMin && n <= G.SIM.tMax), 'track: prompt asks for a value the slider cannot reach: ' + n); }); }
+}
+function simRate(cfg, sec, seed) { const st = G.simNew(cfg, seed); for (let t = 0; t < sec; t += 1 / 60) G.simStep(st, 1 / 60); return { x: st.m.x / st.m.t, c: st.m.c / st.m.t, h: st.m.h / st.m.c }; }
+function simSuite() {
+  const S = 1200, base = simRate({ nA: 12, nB: 12, T: 300 }, S, 11), twoA = simRate({ nA: 24, nB: 12, T: 300 }, S, 12), twoB = simRate({ nA: 12, nB: 24, T: 300 }, S, 13),
+    both = simRate({ nA: 24, nB: 24, T: 300 }, S, 14), hot = simRate({ nA: 12, nB: 12, T: 400 }, S, 15), cat = simRate({ nA: 12, nB: 12, T: 300, cat: true }, S, 16), cold = simRate({ nA: 12, nB: 12, T: 250 }, S, 17);
+  const r = (a, b) => a.x / b.x;
+  console.log(`sim (${S} s each): base ${base.x.toFixed(2)}/s · 2A ×${r(twoA, base).toFixed(2)} · 2B ×${r(twoB, base).toFixed(2)} · both ×${r(both, base).toFixed(2)} · 400 K ×${r(hot, base).toFixed(2)} (collisions ×${(hot.c / base.c).toFixed(2)}, ⚡ ${Math.round(100 * base.h)}% → ${Math.round(100 * hot.h)}%) · 250 K ×${r(cold, base).toFixed(2)} · catalyst ×${r(cat, base).toFixed(2)}`);
+  ok(Math.abs(r(twoA, base) - 2) < 0.3, 'sim: doubling A should double the rate'); ok(Math.abs(r(twoB, base) - 2) < 0.3, 'sim: doubling B should double the rate');
+  ok(Math.abs(r(both, base) - 4) < 0.6, 'sim: doubling both should give ×4'); ok(r(hot, base) > 1.3, 'sim: hotter should be clearly faster'); ok(r(cold, base) < 0.9, 'sim: colder should be slower');
+  ok(r(cat, base) > 2, 'sim: catalyst should be much faster'); ok(hot.c / base.c < 1.3, 'sim: collisions should rise only a little with T'); ok(hot.h > base.h * 1.2, 'sim: the ⚡ fraction should rise with T');
+  ok(Math.abs(cat.c / base.c - 1) < 0.15, 'sim: a catalyst should not change the collision count much');
+  ok(Math.abs(base.h - Math.exp(-G.SIM.eps)) < 0.05, 'sim: energetic fraction should match e^(−Ea/kT) (' + base.h.toFixed(3) + ' vs ' + Math.exp(-G.SIM.eps).toFixed(3) + ')');
+}
+
+/* ---------- run ---------- */
+const per = { track: checkTrack, rates: q => (q.chk.kind === 'units' || q.chk.kind === 'overall') ? checkRatesSimple(q) : checkRates(q), plots: checkPlots, arr: checkArr, mech: checkMech };
+for (const m of Object.keys(G.GEN)) for (let i = 0; i < N; i++) { let q; try { q = G.GEN[m](); } catch (e) { ok(false, m + ': throws ' + e.stack.split('\n').slice(0, 2).join(' ')); continue; } generic(q, m + '/' + (q.topic || '?')); try { per[m](q); } catch (e) { ok(false, m + ' check throws ' + e.message); } }
+simSuite();
+console.log(`${fails ? '❌' : '✅'} ${checks} checks, ${fails} failed (${N} questions per mode)`);
+process.exit(fails ? 1 : 0);

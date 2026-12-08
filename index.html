@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Rate Race! CHEM 1B Ch 12 (OpenStax Chemistry 2e): chemical kinetics.
+ Built from Study Games/game-template.html (2026-12-08), engine pattern from Crystal Field Day! Shared pieces: chemparse v2,
+ tour v2, track.js, present.js, icons, embed.js (ddView), party.v1.js. The chemistry data, the collision simulation and the
+ question makers sit between CORE-START and CORE-END so tools/check.js can load them in Node and re-derive every keyed answer. -->
+<title>Rate Race! • ItsDrDan • CHEM 1B</title>
+<!-- shared pieces (keep these lines as they are) -->
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+html{touch-action:manipulation}   /* required: stops iOS Safari zooming when a student double-taps a button */
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:104px;flex:0 0 104px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.howto-row>details.howto{flex:1;min-width:0;margin:0}.howto-row #tourSlot .ddtour-btn{min-height:56px;margin-top:0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
+#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#263840 0 12px,#fff 12px 24px)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:27px;font-weight:900}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{display:inline-flex;flex-direction:column;align-items:center;min-width:76px;padding:5px 10px;border-radius:14px;line-height:1.05}
+.stat b{font-size:22px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
+.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#efe8fb}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:900;font-size:17px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.55;cursor:default}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.prompt{font-size:21px;font-weight:800;margin:14px 0 8px}
+.qnum{display:inline-block;font-size:13px;font-weight:900;background:#263840;color:#fff;border-radius:999px;padding:3px 10px;margin-top:12px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:8px 0;font-size:18px;text-align:center;overflow-x:auto}
+.qbox svg{max-width:100%;height:auto}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:16px;padding:10px 14px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.opt .L{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e6f2ff;color:#3b82b4;font-size:14px;font-weight:900}
+.opt.sel{border-color:var(--blue);background:#eaf5fd}.opt.sel .L{background:#4a9fd6;color:#fff}
+.opt.right{border-color:#4fa36a;background:#e8f7ec}.opt.right .L{background:#4fa36a;color:#fff}
+.opt.wrong{border-color:#d9776f;background:#fdeeed}.opt.wrong .L{background:#d9776f;color:#fff}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num{flex:1;min-width:200px;min-height:54px;font-size:20px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 14px}
+.unit{font-size:18px;font-weight:800}
+.tip{font-size:13px;color:var(--muted);margin:4px 2px}
+.btnrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:14px}
+.hintbox{display:none;margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}.hintbox.on{display:block}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6);padding:12px 14px}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:12px 14px}
+#nextBottom{width:100%;margin-top:10px}
+.linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
+/* data tables, plots, mechanisms */
+.dtable{border-collapse:collapse;margin:0 auto;font-size:16px;font-variant-numeric:tabular-nums}.dtable th,.dtable td{border:1px solid #dbe5ee;padding:6px 10px}.dtable th{background:#eef6fd;font-size:14px}
+.dtable.wide td:first-child,.dtable.wide th:first-child{background:#eef6fd;font-weight:800;white-space:nowrap}
+.plots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.plots figure{margin:0;background:#fff;border:1px solid #e3eaf0;border-radius:12px;padding:4px}.plots figcaption{font-size:14px;font-weight:900}
+ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-size:18px;line-height:1.9}ol.mech em{font-style:normal;font-size:12px;font-weight:900;text-transform:uppercase;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e5f6ea;color:#2f6e3f;white-space:nowrap}ol.mech em.slow{background:#fde3df;color:#b4473c}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+.chip{min-height:52px;min-width:72px;padding:8px 16px;border-radius:14px;border:2px solid #cfdbe6;border-bottom-width:4px;background:#fff;font-size:19px;font-weight:800;cursor:pointer}
+.chip.sel{border-color:#4a9fd6;background:#eaf5fd}.chip.right{border-color:#4fa36a;background:#e8f7ec}.chip.wrong{border-color:#d9776f;background:#fdeeed}
+/* collision track */
+.sim{border:2px solid #e1ebf3;border-radius:18px;padding:10px;margin:8px 0;background:#fbfdff}
+.sim canvas{display:block;width:100%;height:auto;border-radius:12px;background:#fff;border:2px dashed #cfdbe6;touch-action:pan-y}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:700;color:var(--muted);margin:6px 0 2px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.meter div{background:#fff;border:1px solid #e3eaf0;border-radius:12px;padding:6px 8px;text-align:center;line-height:1.15}.meter b{display:block;font-size:22px;font-weight:900}.meter small{font-size:12px;font-weight:800;color:#4c5a65}
+.meter .rate{background:#e8f7ec;border-color:#b9e0c4}
+.mnote{text-align:center;font-size:13.5px;font-weight:700;color:#3d4c57;min-height:2.9em;margin-top:6px;line-height:1.4}.mnote span{display:block}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:8px}
+.ctl label{display:flex;flex-direction:column;font-size:14px;font-weight:800}.ctl label span{display:flex;justify-content:space-between}
+.ctl input[type=range]{width:100%;height:36px;accent-color:#3d8fd0}
+.tog{min-height:48px;border-radius:14px;border:2px solid #9fd8cf;border-bottom-width:4px;background:#fff;font-weight:900;font-size:16px;cursor:pointer}.tog[aria-pressed=true]{background:#43b6a8;color:#fff;border-color:#2e8a7e}
+.results{text-align:center}.results .score{font-size:46px;font-weight:900;color:#2f8fd0}
+.plan{text-align:left;margin:10px auto;max-width:520px;padding-left:20px;line-height:1.7}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#journey>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table{border-collapse:collapse;width:100%;font-size:12.5px}.refcard td,.refcard th{border-top:1px solid #eee;padding:3px 4px;text-align:left}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13.5px}
+.vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:68px;flex-basis:68px}.options{grid-template-columns:1fr}.stats{width:100%}.stat{flex:1}
+ .btnrow{grid-template-columns:1fr 1fr}.btnrow .check{grid-column:1/-1}.toprow h2{font-size:23px}.prompt{font-size:18px}
+ .qbox{padding:8px;font-size:16px}.dtable{font-size:13.5px}.dtable th,.dtable td{padding:4px 5px}.dtable th{font-size:12px}.plots{gap:4px}.plots figcaption{font-size:12px}
+ ol.mech{font-size:16px;padding-left:22px}.meter b{font-size:18px}.meter small{font-size:11px}.sim{padding:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<section class="hero"><div>
+ <span class="badge">🏁 Kinetics • ItsDrDan • CHEM 1B</span>
+ <h1><span class="a">Rate</span> <span class="b">Race!</span></h1>
+ <p class="subtitle">Crash molecules, find rate laws from data, spot the straight-line plot, climb the activation-energy hill, and find the slow step.</p>
+</div>
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="50" fill="#eef7ff" stroke="#b8d4ea" stroke-width="3"/>
+ <path d="M8 78 C26 78 30 70 38 52 C44 36 48 30 54 30 C60 30 64 40 70 54 C76 66 82 70 96 70" fill="none" stroke="#e0675a" stroke-width="5" stroke-linecap="round"/>
+ <path d="M54 30V10" stroke="#263840" stroke-width="3"/><path d="M54 10h18v12H54z" fill="#fff" stroke="#263840" stroke-width="2"/><path d="M54 10h6v4h-6zM66 10h6v4h-6zM60 14h6v4h-6zM54 18h6v4h-6zM66 18h6v4h-6z" fill="#263840"/>
+ <circle cx="30" cy="64" r="8" fill="#3d8fd0" stroke="#1f5f92" stroke-width="2"/><path d="M30 56a8 8 0 0 1 0 16z" fill="#1f5f92"/><circle cx="17" cy="73" r="7" fill="#f39a2b" stroke="#b86a12" stroke-width="2"/>
+ <path d="M8 62h8M6 68h6" stroke="#8796a2" stroke-width="2.5" stroke-linecap="round"/><path d="M8 88h88" stroke="#43b6a8" stroke-width="4" stroke-linecap="round"/></svg></div>
+</section>
+<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
+ <li><b>Pick a mode</b> below. <b>🎯 Skill Check</b> gives you a study plan.</li>
+ <li>In <b>🏁 Collision Track</b>, move the sliders and watch the rate meter before you answer.</li>
+ <li><b>Answer</b>, then press <b>Check Answer</b>. Wrong? Read why, then try again.</li>
+ <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.</li></ul></details><span id="tourSlot"></span></div>
+<nav class="modes" id="modes" aria-label="Choose a mode"></nav>
+<div class="main">
+<section class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle">Mode</h2><div class="stats">
+  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span>
+  <button class="btn dark" id="newBtn">New Question ↻</button></div></div>
+ <div id="qArea"></div>
+ <div class="btnrow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
+ <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
+ <button class="btn dark hidden" id="nextBottom">Next question →</button>
+</section>
+<details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+ <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <div class="badges" id="badges"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:40px;background:#fff;border:2px solid #d5dce2">Reset progress</button></div></details>
+<details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap" id="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
+</div></div>
+<script>
+/* =============================== GAME SETTINGS =============================== */
+const GAME_ID='kinetics';
+const GAME_NAME='Rate Race!';
+const GAME_ICON='🏁';
+const GAME_KEY='itsdrdan-kinetics';
+const MODES=[
+ {id:'track',title:'Collision Track',short:'Sim: concentration, T, catalyst',icon:'🏁',mb:'#e7f6e9',ma:'#6fb07f'},
+ {id:'rates',title:'Initial Rates',short:'Rate laws and k from data',icon:'📊',mb:'#e6f2ff',ma:'#6fa3d6'},
+ {id:'plots',title:'Straight-Line Plots',short:'Integrated rate laws, half-life',icon:'📈',mb:'#f1ebff',ma:'#9a7fd4'},
+ {id:'arr',title:'Arrhenius Hill',short:'Energy diagrams, Ea, ln k vs 1/T',icon:'🔥',mb:'#fff1e3',ma:'#e09a52'},
+ {id:'mech',title:'Mechanism Builder',short:'Slow step, intermediates, catalysts',icon:'🧩',mb:'#fff8dc',ma:'#d1a93c'},
+ {id:'quiz',title:'Skill Check',short:'10 questions + a study plan',icon:'🎯',mb:'#ffe9ec',ma:'#d9707e'}];
+const READ={'12.1':['12.1 Chemical reaction rates','https://openstax.org/books/chemistry-2e/pages/12-1-chemical-reaction-rates'],
+ '12.2':['12.2 Factors affecting reaction rates','https://openstax.org/books/chemistry-2e/pages/12-2-factors-affecting-reaction-rates'],
+ '12.3':['12.3 Rate laws','https://openstax.org/books/chemistry-2e/pages/12-3-rate-laws'],
+ '12.4':['12.4 Integrated rate laws','https://openstax.org/books/chemistry-2e/pages/12-4-integrated-rate-laws'],
+ '12.5':['12.5 Collision theory','https://openstax.org/books/chemistry-2e/pages/12-5-collision-theory'],
+ '12.6':['12.6 Reaction mechanisms','https://openstax.org/books/chemistry-2e/pages/12-6-reaction-mechanisms'],
+ '12.7':['12.7 Catalysis','https://openstax.org/books/chemistry-2e/pages/12-7-catalysis']};
+/* Dr. Dan's videos that match (start times from games/data/hub.js moments). Others show the OpenStax section. */
+const VIDEO_FOR={collide:['qatdA_ALnx8',130,'Collision theory: why some collisions react'],pes:['qatdA_ALnx8',256,'Activation energy on an energy diagram'],
+ half:['tjAebD_t8PA',0,'Half-life, step by step (nuclear examples: same first-order math)'],logs:['AAOXGkcrUMg',0,'Logarithms and antilogs for chemistry']};
+
+
+const REFERENCE=[
+ ['Rate law','rate = k[A]<sup>m</sup>[B]<sup>n</sup>. The orders m and n come from experiments, <b>not</b> from the coefficients. Overall order = m + n.'],
+ ['Method of initial rates','Pick two trials where only one concentration changes: (concentration ratio)<sup>n</sup> = (rate ratio). Doubling [A] gives ×1 (zero order), ×2 (first), ×4 (second).'],
+ ['Units of k (rate in M/s)','<table><tr><th>Overall order</th><th>k units</th></tr><tr><td>0</td><td>M/s</td></tr><tr><td>1</td><td>s⁻¹</td></tr><tr><td>2</td><td>M⁻¹·s⁻¹</td></tr><tr><td>3</td><td>M⁻²·s⁻¹</td></tr></table>'],
+ ['Integrated rate laws','<table><tr><th>Order</th><th>Straight plot</th><th>Slope</th><th>t½</th></tr><tr><td>0</td><td>[A] vs t</td><td>−k</td><td>[A]₀/2k</td></tr><tr><td>1</td><td>ln[A] vs t</td><td>−k</td><td>0.693/k</td></tr><tr><td>2</td><td>1/[A] vs t</td><td>+k</td><td>1/(k[A]₀)</td></tr></table>[A] = [A]₀ − kt · ln[A] = ln[A]₀ − kt · 1/[A] = 1/[A]₀ + kt'],
+ ['Collision theory','To react, molecules must ① collide, ② with energy ≥ Ea, ③ in the right orientation. Higher T: a bigger fraction have enough energy.'],
+ ['Arrhenius equation','k = A·e<sup>−Ea/RT</sup> · ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂) · ln k vs 1/T: slope = −Ea/R. R = 8.314 J/(mol·K); T in kelvin (K = °C + 273.15); Ea in J/mol (÷1000 for kJ).'],
+ ['Energy diagrams','Ea = peak − reactants · ΔH = products − reactants · Ea(reverse) = Ea(forward) − ΔH. A catalyst lowers Ea (both directions) but not ΔH.'],
+ ['Mechanisms','The slow step is rate-determining. For an elementary step, exponents = coefficients. Intermediate: made, then used up. Catalyst: used, then made again. Neither is in the overall equation.'],
+ ['Rearranging','Practice rearranging these equations step by step in <a href="https://itsdrdan.github.io/algebratrainer/" target="_blank" rel="noopener">Algebra Trainer</a>.']];
+const TOUR_STEPS=[
+ ['#modes','Pick a mode: Collision Track, Initial Rates, Straight-Line Plots, Arrhenius Hill, Mechanism Builder, or a 10-question Skill Check with a study plan.'],
+ ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. The meter then measures the new rate and compares it with your last setting.'],
+ ['#qArea','Answer here: tap a choice or type a number (6.02E23 works). In 🧩 Mechanism Builder you sometimes tap the species instead.'],
+ ['.btnrow','Check your answer. 💡 Hint gives a clue; 👀 Show Answer reveals it (no point). Then tap Next question, or New Question ↻ at the top to skip.'],
+ ['#refPanel','Open the Reference for rate laws, units of k, integrated rate laws, half-lives and the Arrhenius equation.'],
+ ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
+ ['#journey','Your XP, level and badges. Saved on this device.']];
+
+/* ============================ ENGINE ============================ */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
+const QS=new URLSearchParams(location.search),deep=QS.get('mode');
+const state={mode:MODES.some(m=>m.id===deep)?deep:MODES.some(m=>m.id===ui.mode)?ui.mode:MODES[0].id,course:(QS.get('course')||'').toUpperCase()==='3A'?'3A':'1B',q:null,sel:null,done:false,correct:0,streak:0,assist:0,quiz:null};
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',CP=window.ChemParse||null;
+const parseNum=t=>CP?CP.parseValue(t):parseNumLocal(t),sfCount=s=>CP?CP.sfCount(s):sfCountLocal(s),fmt=(x,s=3)=>CP&&Number.isFinite(x)?CP.fmt(x,s):fmtLocal(x,s);
+function parseNumLocal(t){t=String(t).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>c==='⁻'?'-':c==='⁺'?'+':String(SUPS.indexOf(c))).replace(/\s+/g,'').replace(/[−–]/g,'-');
+ const m=t.match(/^([-+]?)((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[xX×*·]10(?:\^|\*\*)?(?:\(([-+]?\d+)\)|([-+]?\d+))|[eE]([-+]?\d+))?$/);
+ if(!m)return NaN;return Number(m[1]+m[2].replace(/,/g,'')+'e'+(m[3]??m[4]??m[5]??0))}
+function sfCountLocal(s){let t=String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>c==='⁻'?'-':c==='⁺'?'+':String(SUPS.indexOf(c))).replace(/[\s,]/g,'').replace(/(?:[xX×*·]10(?:\^|\*\*)?\(?[-+−]?\d+\)?|[eE][-+−]?\d+)$/,'').replace(/^[-+−–]/,'');
+ if(!/^\d*\.?\d*$/.test(t)||!/\d/.test(t))return 0;if(t.includes('.'))return Math.max(1,t.replace('.','').replace(/^0+/,'').length);return Math.max(1,t.replace(/^0+/,'').replace(/0+$/,'').length)}
+function fmtLocal(x,s=3){if(!Number.isFinite(x))return '—';if(x===0)return '0';const r=Number(x.toPrecision(s)),e=Math.floor(Math.log10(Math.abs(r))),fx=r.toFixed(Math.max(0,s-1-e));
+ if(e>=5||e<=-4||e>=s||(!fx.includes('.')&&fx.endsWith('0'))){const [mm,p]=r.toExponential(s-1).split('e');return mm+' × 10'+String(Number(p)).replace(/[0-9-]/g,c=>c==='-'?'⁻':SUPS[c])}return fx}
+/*CORE-START*/
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const R_GAS=8.314;
+const r3=(x,s=3)=>Number(Number(x).toPrecision(s));          /* the number the student sees */
+const SUB='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\+/g,'⁺').replace(/\d/g,d=>SUPD[d]);
+/* ASCII formula → Unicode: NO2 → NO₂, IO^- → IO⁻, S2O8^2- → S₂O₈²⁻, (CH3)3C^+ → (CH₃)₃C⁺ */
+function spU(f){const [b,c]=f.split('^');return b.replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+d.replace(/\d/g,x=>SUB[x]))+(c?sup(c):'')}
+function parseSide(s){const m={};s.trim().split(/\s+\+\s+/).forEach(t=>{const x=t.trim().match(/^(\d+)\s+(.+)$/),n=x?+x[1]:1,k=x?x[2]:t.trim();m[k]=(m[k]||0)+n});return m}
+function parseEq(s){const [l,r]=s.split(/\s*(?:->|<=>)\s*/);return {l:parseSide(l),r:parseSide(r)}}
+const sideStr=m=>Object.entries(m).map(([k,n])=>(n>1?n+' ':'')+spU(k)).join(' + ');
+const eqStr=(e,arrow=' → ')=>sideStr(e.l)+arrow+sideStr(e.r);
+const ord=['zero','first','second','third','fourth'];
+const ORD_OPT=n=>`${ord[n]} order (${n})`;
+function kUnit(n,t='s'){return n===0?`M/${t}`:n===1?`${t}⁻¹`:`M${sup(1-n)}·${t}⁻¹`}
+function rateLaw(names,orders){const p=names.map((s,i)=>orders[i]===0?'':`[${s}]${orders[i]>1?sup(orders[i]):''}`).join('');return 'rate = k'+p}
+const ratio=(x,d=2)=>{const r=Number(x.toFixed(d));return String(r)};
+function mc(answer,wrongs,extra){const ws=[];for(const [o,why] of wrongs){if(o!==answer&&!ws.some(w=>w[0]===o))ws.push([o,why])}const use=ws.slice(0,3);
+ const whyNot={};use.forEach(([o,w])=>whyNot[o]=w);return Object.assign({type:'mc',options:shuf([answer,...use.map(w=>w[0])]),answer,whyNot},extra)}
+function tbl(head,rows,cls='dtable'){return `<table class="${cls}"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`}
+
+/* ============ 🏁 COLLISION TRACK: a real collision simulation ============
+   A + B → AB in one step (rate = k[A][B]). Particles move with thermal speeds set by T (2-D Maxwell–Boltzmann) and bounce
+   elastically. An A–B collision reacts only if (1) its energy along the line of centers ≥ Ea and (2) it hits A's dark
+   (reactive) side. Fresh A and B flow in after each reaction, so concentrations stay fixed: the meter reads an initial rate.
+   A water bath (thermostat) keeps the average kinetic energy at the chosen T. */
+const SIM={W:600,H:300,r:11,s300:200,eps:1.0,epsCat:0.25,nMin:5,nMax:30,tMin:250,tMax:450};
+function simRand(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function simGauss(R){let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())}
+const simSig=T=>SIM.s300*Math.sqrt(T/300);
+function simSpawn(st,s){const R=st.rnd,r=SIM.r;let x,y,k=0;do{x=r+R()*(SIM.W-2*r);y=r+R()*(SIM.H-2*r);k++}while(k<40&&st.parts.some(p=>Math.hypot(p.x-x,p.y-y)<2*r+2));
+ const g=simSig(st.T);st.parts.push({s,x,y,vx:simGauss(R)*g,vy:simGauss(R)*g,ang:R()*6.283,w:(R()-.5)*3})}
+function simNew(cfg,seed){const st={parts:[],prods:[],t:0,rnd:simRand(seed||(Date.now()%1e9)),T:cfg.T||300,cat:!!cfg.cat,nA:0,nB:0,m:{t:0,c:0,h:0,x:0},prev:null};simSet(st,cfg);st.prev=null;return st}
+function simSet(st,cfg){const T=cfg.T??st.T;if(T!==st.T){const f=Math.sqrt(T/st.T);st.parts.forEach(p=>{p.vx*=f;p.vy*=f});st.T=T}
+ if(cfg.cat!==undefined)st.cat=!!cfg.cat;
+ for(const s of['A','B']){const want=cfg['n'+s]??st['n'+s];let have=st.parts.filter(p=>p.s===s).length;
+  while(have<want){simSpawn(st,s);have++}
+  while(have>want){const p=st.parts.filter(q=>q.s===s);st.parts.splice(st.parts.indexOf(p[Math.floor(st.rnd()*p.length)]),1);have--}st['n'+s]=want}
+ if(st.m.t>=4)st.prev=Object.assign({},st.m);st.m={t:0,c:0,h:0,x:0}}
+function simStep(st,dt){const n=Math.max(1,Math.ceil(dt*120)),h=dt/n,r=SIM.r,W=SIM.W,H=SIM.H,Ea=(st.cat?SIM.epsCat:SIM.eps)*SIM.s300*SIM.s300;
+ for(let k=0;k<n;k++){const P=st.parts;
+  for(const p of P){p.x+=p.vx*h;p.y+=p.vy*h;p.ang+=p.w*h;if(p.x<r){p.x=r;p.vx=Math.abs(p.vx)}else if(p.x>W-r){p.x=W-r;p.vx=-Math.abs(p.vx)}if(p.y<r){p.y=r;p.vy=Math.abs(p.vy)}else if(p.y>H-r){p.y=H-r;p.vy=-Math.abs(p.vy)}}
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*r*r||d2===0)continue;
+   const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel>=0)continue;
+   if(a.s!==b.s){st.m.c++;if(rel*rel/4>=Ea){st.m.h++;const A=a.s==='A'?a:b,sg=a.s==='A'?1:-1;
+     if((Math.cos(A.ang)*nx+Math.sin(A.ang)*ny)*sg>0){st.m.x++;st.prods.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,vx:(a.vx+b.vx)/2,vy:(a.vy+b.vy)/2,ang:Math.atan2(ny,nx),t:st.t});
+      P.splice(j,1);P.splice(i,1);simSpawn(st,'A');simSpawn(st,'B');i--;break}
+     else a.miss=b.miss=st.t}}
+   const ov=(2*r-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;a.vx+=rel*nx;a.vy+=rel*ny;b.vx-=rel*nx;b.vy-=rel*ny}}
+ {const P=st.parts,g=simSig(st.T);let e=0;P.forEach(p=>e+=p.vx*p.vx+p.vy*p.vy);e/=P.length;if(e>0){const f=Math.pow(2*g*g/e,Math.min(1,dt/0.5)/2);P.forEach(p=>{p.vx*=f;p.vy*=f})}}
+ st.t+=dt;st.m.t+=dt;st.prods=st.prods.filter(p=>st.t-p.t<1.2);st.prods.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt})}
+
+const TRACK=[
+ /* concentration of one reactant */
+ ()=>{const s=pick(['A','B']),o=s==='A'?'B':'A',f=pick([2,2,3,0.5]),from=f===3?8:f===0.5?20:12,to=from*f;
+  const lab={2:'×2',3:'×3',0.5:'×½'},opt=x=>x===1?'about the same':x===4?'about ×4':x===9?'about ×9':x===0.25?'about ×¼':`about ${lab[x]}`;
+  const sim={nA:12,nB:12,T:300,cat:false};sim['n'+s]=from;
+  return mc(opt(f),[[opt(f*f),`×${f===0.5?'¼':f*f} would mean second order in ${s}. This one-step reaction is first order in ${s}: rate = k[A][B].`],[opt(1),`Concentration matters: more ${s} particles means more A–B collisions every second.`],[opt(f===0.5?2:0.5),f===0.5?'Fewer particles means fewer collisions, so the rate drops, not rises.':'More particles means more collisions, so the rate goes up, not down.']],
+   {topic:'Concentration and rate',sec:'12.2',video:'collide',chk:{kind:'conc',f},sim,
+    prompt:`This one-step reaction is A + B → AB, so rate = k[A][B]. Let the meter run, then slide [${s}] from ${from} to ${to} particles (${lab[f]}) and keep [${o}] the same. The rate becomes…`,
+    hint:`Rate = k[A][B] is first order in ${s}, so the rate changes by the same factor as [${s}]. Watch “✅ Rate” and the “× vs last setting” number.`,
+    why:`First order in ${s}: rate ∝ [${s}]¹, so ${lab[f]} in [${s}] gives ${lab[f]} in the rate. The meter shows it as ${lab[f]} more (or fewer) 💥 A–B collisions each second.`})},
+ /* both concentrations */
+ ()=>{const f=pick([2,0.5]),from=f===2?10:20,to=from*f,lab=f===2?'×2':'×½';
+  return mc(f===2?'about ×4':'about ×¼',[[f===2?'about ×2':'about ×½','That is the change for one reactant. Both changed, and rate = k[A][B] multiplies both factors.'],['about the same','Concentration changes the number of collisions, so the rate changes.'],[f===2?'about ×8':'about ×⅛','That would need a third-order rate law. Here rate = k[A][B] (overall second order).']],
+   {topic:'Both concentrations',sec:'12.3',video:'collide',chk:{kind:'both',f},sim:{nA:from,nB:from,T:300,cat:false},
+    prompt:`rate = k[A][B]. Start with ${from} A and ${from} B. Predict: what happens to the rate if you change BOTH to ${to} (${lab} each)? Try it with the sliders.`,
+    hint:'Multiply the two factors: (change in [A]) × (change in [B]).',
+    why:`rate = k[A][B], so the rate changes by (${lab}) × (${lab}) = <b>${f===2?'×4':'×¼'}</b>.`})},
+ /* temperature */
+ ()=>{const up=Math.random()<0.65,T0=up?300:400,T1=up?400:300;
+  const A=up?'Up: collisions rise a little, but the fraction with enough energy (⚡) rises a lot':'Down: collisions drop a little, but the fraction with enough energy (⚡) drops a lot';
+  return mc(A,[[up?'Up, only because there are more collisions':'Down, only because there are fewer collisions',`Watch 💥: collisions change only by about √(T₂/T₁) ≈ ${up?'15% more':'13% fewer'}. The big change is in ⚡, the fraction of collisions with at least Ea.`],
+    [up?'Up, because Ea gets smaller':'Down, because Ea gets bigger','Ea is set by the reaction path. Temperature changes how many molecules can get over the hill, not the hill itself. Only a catalyst lowers Ea.'],
+    ['It stays the same, because the concentrations did not change','k depends on temperature, so the rate changes even at the same concentrations.']],
+   {topic:'Temperature and rate',sec:'12.5',video:'collide',chk:{kind:'temp',up},sim:{nA:12,nB:12,T:T0,cat:false},
+    prompt:`Slide the temperature from ${T0} K to ${T1} K and watch the meter. Which best describes what happens to the rate?`,
+    hint:'Compare the 💥 collisions per second with the ⚡ percent that have enough energy, before and after.',
+    why:`${up?'Hotter':'Colder'} molecules move ${up?'faster':'slower'}, so collisions change a bit, but the share with energy ≥ Ea changes much more (it grows like e<sup>−Ea/RT</sup>). That is why k ${up?'rises':'falls'} so steeply with temperature.`})},
+ /* catalyst */
+ ()=>{const k=pick(['what','consumed','dh']);
+  if(k==='what')return mc('It lowers Ea, so a bigger fraction of collisions have enough energy',[['It makes the particles move faster','Speeds are set by temperature. Watch 💥: the collision count barely changes.'],['It makes more collisions happen each second','Watch 💥: collisions stay about the same. What jumps is ⚡, the fraction with enough energy.'],['It raises the temperature of the box','The temperature slider does not move. A catalyst gives a new path with a lower hill.']],
+   {topic:'Catalyst',sec:'12.7',video:'pes',chk:{kind:'cat'},sim:{nA:12,nB:12,T:300,cat:false},prompt:'Switch the 🧪 catalyst on and watch the meter. How does the catalyst speed up the reaction?',
+    hint:'Which number jumps: 💥 collisions per second, or ⚡ the percent with enough energy?',why:'A catalyst opens a path with a <b>lower activation energy</b>. Collisions happen just as often, but many more of them now have enough energy to react.'});
+  if(k==='consumed')return mc('No. It is regenerated, so the same catalyst keeps working',[['Yes, one catalyst is used up per reaction','A catalyst is used in one step and given back in a later step, so its amount does not change.'],['Yes, so you must keep adding more','Tiny amounts of catalyst keep working because it is regenerated.'],['It turns into product','A catalyst is not in the overall equation: it is neither a reactant nor a product.']],
+   {topic:'Catalyst',sec:'12.7',video:'pes',chk:{kind:'cat'},sim:{nA:12,nB:12,T:300,cat:true},prompt:'The catalyst is on and the reaction keeps going. Is the catalyst used up as the reaction runs?',
+    hint:'Look for a catalyst in a mechanism: it appears at the start of one step and comes back at the end of a later step.',why:'A catalyst is consumed in one step and <b>regenerated</b> in a later step, so it does not appear in the overall equation and is not used up.'});
+  return mc('Only Ea (the hill gets lower). ΔH stays the same',[['Only ΔH','The reactants and products are the same, so their energies (and ΔH) do not change.'],['Both Ea and ΔH','ΔH depends only on where the reaction starts and ends, not on the path.'],['Neither; it only adds more collisions','Collisions barely change. The catalyst changes the path and lowers the hill.']],
+   {topic:'Catalyst',sec:'12.7',video:'pes',chk:{kind:'cat'},sim:{nA:12,nB:12,T:300,cat:true},prompt:'On an energy diagram, what does a catalyst change?',
+    hint:'ΔH is products minus reactants. Does a catalyst change what the reactants or products are?',why:'A catalyst lowers <b>Ea</b> (for both the forward and reverse reactions). ΔH = H(products) − H(reactants) is unchanged.'})},
+ /* orientation */
+ ()=>mc('They hit on the wrong side: orientation matters too',[['They did not have enough energy','These collisions passed the ⚡ energy test. Something else stopped them.'],['The catalyst ran out','A catalyst is regenerated, so it does not run out.'],['The temperature is too high','Higher temperature only helps more collisions have enough energy.']],
+   {topic:'Collision orientation',sec:'12.5',video:'collide',chk:{kind:'orient'},sim:{nA:15,nB:15,T:400,cat:true},
+    prompt:'Watch closely: the dark half of each A molecule is its reactive side. Some collisions have enough energy (they flash ⚡) but still bounce apart. Why?',
+    hint:'Look at where B hits A in the ones that bounce.',why:'Collision theory needs three things: the molecules must <b>collide</b>, with <b>enough energy</b> (≥ Ea), and in the <b>right orientation</b>. A hit on the wrong side bounces off.'}),
+ /* what changes k */
+ ()=>{const notk=Math.random()<0.5;
+  return notk?mc('Adding more A particles',[['Raising the temperature','k grows with temperature (Arrhenius equation).'],['Switching on the catalyst','A catalyst lowers Ea, which makes k bigger.'],['Lowering the temperature','Lowering T makes k smaller, so it does change k.']],
+   {topic:'Rate constant k',sec:'12.3',video:'collide',chk:{kind:'k'},sim:{nA:12,nB:12,T:300,cat:false},prompt:'Which change speeds up the reaction but does NOT change the rate constant k?',
+    hint:'k = A·e<sup>−Ea/RT</sup>. Which change leaves T and Ea alone?',why:'Adding A raises the <b>rate</b> (more collisions), but <b>k</b> depends only on temperature and Ea (catalyst). rate = k[A][B]: [A] changes, k does not.'})
+   :mc('Raising the temperature',[['Adding more A particles','More A raises the rate through [A], not through k.'],['Adding more B particles','More B raises the rate through [B], not through k.'],['Making the reaction more exothermic','ΔH does not set the speed. k depends on Ea and T.']],
+   {topic:'Rate constant k',sec:'12.5',video:'collide',chk:{kind:'k'},sim:{nA:12,nB:12,T:300,cat:false},prompt:'Which change makes the rate constant k bigger?',
+    hint:'k = A·e<sup>−Ea/RT</sup>. Which change touches T or Ea?',why:'k = A·e<sup>−Ea/RT</sup>: raising <b>T</b> (or lowering Ea with a catalyst) makes k bigger. Concentrations change the rate, not k.'})},
+ /* surface area and other factors (12.2) */
+ ()=>{const k=pick(['surface','notfactor']);
+  if(k==='surface')return mc('Powder: more surface means more particles can be hit',[['The lump: it has more mass in one place','Only the atoms on the surface can be hit. A lump hides most of its atoms inside.'],['Same speed: same mass of zinc','Same mass, but very different surface area. Rate depends on how many particles can collide.'],['The lump: bigger pieces react harder','Bigger pieces have less surface for their mass, so fewer collisions per second.']],
+   {topic:'Factors that affect rate',sec:'12.2',video:'collide',chk:{kind:'factor'},sim:null,prompt:'You add 1 g of zinc to the same acid two ways: one lump, or a fine powder. Which reacts faster?',
+    hint:'Collisions can only happen at the surface of a solid.',why:'Breaking a solid into a powder exposes far more <b>surface area</b>, so many more acid particles collide with zinc each second.'});
+  return mc('How exothermic the reaction is (ΔH)',[['Temperature','Higher temperature gives more collisions with enough energy.'],['Concentration of reactants','More particles per volume means more collisions per second.'],['A catalyst','A catalyst lowers Ea and speeds the reaction.']],
+   {topic:'Factors that affect rate',sec:'12.2',video:'collide',chk:{kind:'factor'},sim:null,prompt:'Which of these does NOT control how fast a reaction goes?',
+    hint:'Four factors: nature/surface area of reactants, concentration, temperature, catalyst. Which choice is about energy released, not speed?',
+    why:'ΔH tells how much energy is released or absorbed, not how fast. Some very exothermic reactions (like burning wood at room temperature) are extremely slow.'})}];
+
+/* ============ 📊 INITIAL RATES ============ */
+const RATE_RX=[
+ {eq:'2 NO(g) + O₂(g) → 2 NO₂(g)',sp:['NO','O₂'],o:[2,1],c:[2,1]},
+ {eq:'2 NO(g) + Cl₂(g) → 2 NOCl(g)',sp:['NO','Cl₂'],o:[2,1],c:[2,1]},
+ {eq:'2 NO(g) + 2 H₂(g) → N₂(g) + 2 H₂O(g)',sp:['NO','H₂'],o:[2,1],c:[2,2]},
+ {eq:'NO₂(g) + CO(g) → NO(g) + CO₂(g)  (below 225 °C)',sp:['NO₂','CO'],o:[2,0],c:[1,1]},
+ {eq:'(CH₃)₃CBr + OH⁻ → (CH₃)₃COH + Br⁻',sp:['(CH₃)₃CBr','OH⁻'],o:[1,0],c:[1,1]},
+ {eq:'CH₃Br + OH⁻ → CH₃OH + Br⁻',sp:['CH₃Br','OH⁻'],o:[1,1],c:[1,1]},
+ {eq:'NO(g) + O₃(g) → NO₂(g) + O₂(g)',sp:['NO','O₃'],o:[1,1],c:[1,1]},
+ {eq:'S₂O₈²⁻ + 3 I⁻ → 2 SO₄²⁻ + I₃⁻',sp:['S₂O₈²⁻','I⁻'],o:[1,1],c:[1,3]},
+ {eq:'2 HgCl₂ + C₂O₄²⁻ → 2 Cl⁻ + 2 CO₂ + Hg₂Cl₂',sp:['HgCl₂','C₂O₄²⁻'],o:[1,2],c:[2,1]}];
+const CBASE=[0.0100,0.0150,0.0200,0.0250,0.0300,0.0400,0.0500,0.100,0.120,0.150,0.200,0.250];
+function rateSet(){for(let tries=0;tries<200;tries++){const rx=pick(RATE_RX),a=pick(CBASE),b=pick(CBASE),f=pick([2,3,2]),g=pick([2,3,2]);
+  const k=r3((1+Math.random()*8.99)*10**rnd(-4,2)),n=rx.o[0]+rx.o[1];
+  let trials=[[a,b],[r3(a*f),b],[a,r3(b*g)]].map(([x,y])=>[x,y,r3(k*x**rx.o[0]*y**rx.o[1])]);
+  if(trials.some(t=>t[2]<1e-6||t[2]>1))continue;
+  const order=shuf([0,1,2]);trials=order.map(i=>trials[i]);
+  return {rx,k,n,f,g,trials,pairA:[order.indexOf(0),order.indexOf(1)],pairB:[order.indexOf(0),order.indexOf(2)]}}}
+function rateTable(D,extra){const [A,B]=D.rx.sp;return tbl(['Trial',`[${A}] (M)`,`[${B}] (M)`,'Initial rate (M/s)'],D.trials.map((t,i)=>[i+1,fmt(t[0],3),fmt(t[1],3),fmt(t[2],3)]).concat(extra||[]))}
+function orderWhy(D,which){const [i,j]=which===0?D.pairA:D.pairB,ti=D.trials[i],tj=D.trials[j],cr=tj[which]/ti[which],rr=tj[2]/ti[2],n=D.rx.o[which],s=D.rx.sp[which];
+ return {i,j,cr,rr,n,s,text:`Compare trials ${i+1} and ${j+1}: only [${s}] changes, ×${ratio(cr)}. The rate changes ×${ratio(rr)}. Since ${ratio(cr)}<sup>n</sup> = ${ratio(rr)}, n = <b>${n}</b>.`}}
+const RATES=[
+ ()=>{const D=rateSet(),w=pick([0,1]),W=orderWhy(D,w);
+  return mc(ORD_OPT(W.n),[0,1,2,3].filter(x=>x!==W.n).map(x=>[ORD_OPT(x),`If it were ${ord[x]} order, ×${ratio(W.cr)} in [${W.s}] would change the rate ×${ratio(W.cr**x)}. The data show ×${ratio(W.rr)}.`]),
+   {topic:'Order from data',sec:'12.3',chk:{kind:'order',w},data:D,prompt:`${D.rx.eq}<br>What is the order with respect to <b>${W.s}</b>?`,html:rateTable(D),
+    hint:`Find two trials where only [${W.s}] changes. Then (concentration ratio)<sup>n</sup> = (rate ratio).`,why:W.text})},
+ ()=>{const D=rateSet(),[A,B]=D.rx.sp,o=D.rx.o,ans=rateLaw([A,B],o),w0=orderWhy(D,0),w1=orderWhy(D,1);
+  const cand=[[rateLaw([A,B],D.rx.c),'That uses the coefficients from the balanced equation. Orders come from experiments, not from the equation.'],
+   [rateLaw([A,B],[o[1],o[0]]),'The orders are swapped. Check which reactant changes in each pair of trials.'],[rateLaw([A,B],[1,1]),'Not every reactant is first order. Work out each order from the data.'],
+   [rateLaw([A,B],[o[0],o[1]+1]),`Check [${B}] again: (concentration ratio)ⁿ = rate ratio.`],[rateLaw([A,B],[o[0]+1,o[1]]),`Check [${A}] again: (concentration ratio)ⁿ = rate ratio.`],[rateLaw([A,B],[Math.max(0,o[0]-1),o[1]]),`Check [${A}] again: (concentration ratio)ⁿ = rate ratio.`]];
+  return mc(ans,cand,{topic:'Rate law from data',sec:'12.3',chk:{kind:'law'},data:D,prompt:`${D.rx.eq}<br>Which rate law fits the data?`,html:rateTable(D),
+   hint:'Find the order of each reactant from a pair of trials where only that reactant changes. Ignore the coefficients in the equation.',why:w0.text+'<br>'+w1.text+`<br>So <b>${ans}</b>.`})},
+ ()=>{const D=rateSet(),[A,B]=D.rx.sp,o=D.rx.o,t=D.trials[0],k=t[2]/(t[0]**o[0]*t[1]**o[1]),law=rateLaw([A,B],o);
+  return {type:'num',answer:k,tol:0.02,sf:3,unit:kUnit(D.n),topic:'Rate constant k',sec:'12.3',chk:{kind:'k'},data:D,
+   prompt:`${D.rx.eq}<br>The rate law is <b>${law}</b>. Find k.`,html:rateTable(D),
+   hint:'Pick any trial and solve the rate law for k: k = rate ÷ (the concentrations raised to their orders).',
+   why:`Trial 1: k = ${fmt(t[2],3)} ÷ (${[0,1].filter(i=>o[i]).map(i=>`${fmt(t[i],3)}${o[i]>1?sup(o[i]):''}`).join(' × ')||'1'}) = <b>${fmt(k,3)} ${kUnit(D.n)}</b>. Units: M/s ÷ M${D.n>1?sup(D.n):''} = ${kUnit(D.n)}.`}},
+ ()=>{const D=rateSet(),[A,B]=D.rx.sp,o=D.rx.o,t=D.trials[0],k=t[2]/(t[0]**o[0]*t[1]**o[1]);
+  const na=r3(pick(CBASE)*pick([0.5,1.5,4,2.5])),nb=r3(pick(CBASE)*pick([0.5,1.5,4,2.5])),rate=k*na**o[0]*nb**o[1];
+  return {type:'num',answer:rate,tol:0.02,sf:3,unit:'M/s',topic:'Predict a rate',sec:'12.3',chk:{kind:'predict',na,nb},data:D,
+   prompt:`${D.rx.eq}<br>Predict the initial rate when [${A}] = ${fmt(na,3)} M and [${B}] = ${fmt(nb,3)} M.`,html:rateTable(D,[['4',fmt(na,3),fmt(nb,3),'?']]),
+   hint:'First get the rate law (the order of each reactant) and k from the table, then plug in the new concentrations.',
+   why:`${rateLaw([A,B],o)}, with k = ${fmt(k,3)} ${kUnit(D.n)} (from trial 1). Rate = ${fmt(k,3)} × ${[0,1].filter(i=>o[i]).map(i=>`(${fmt(i?nb:na,3)})${o[i]>1?sup(o[i]):''}`).join(' × ')||'1'} = <b>${fmt(rate,3)} M/s</b>.`}},
+ ()=>{const rx=pick(RATE_RX),n=rx.o[0]+rx.o[1],law=rateLaw(rx.sp,rx.o),asK=Math.random()<0.6;
+  if(asK)return mc(kUnit(n),[0,1,2,3].filter(x=>x!==n).map(x=>[kUnit(x),`Those are the units for an overall ${ord[x]}-order reaction. Add the exponents: this one is overall ${ord[n]} order.`]),
+   {topic:'Units of k',sec:'12.3',chk:{kind:'units',n},prompt:`For the rate law <b>${law}</b>, what are the units of k? (rate in M/s)`,
+    hint:'k = rate ÷ [concentrations]ⁿ, where n is the overall order (the sum of the exponents).',why:`Overall order = ${rx.o.join(' + ')} = ${n}. k = (M/s) ÷ M${n>1?sup(n):n===0?'⁰':''} = <b>${kUnit(n)}</b>.`});
+  return mc(ORD_OPT(n),[0,1,2,3,4].filter(x=>x!==n).map(x=>[ORD_OPT(x),x===rx.c[0]+rx.c[1]?'That adds the coefficients from the balanced equation. Add the exponents in the rate law instead.':'Add every exponent in the rate law (a reactant with no exponent written is first order).']),
+   {topic:'Overall order',sec:'12.3',chk:{kind:'overall',n},prompt:`${rx.eq}<br>Experiments show <b>${law}</b>. What is the overall order?`,
+    hint:'Overall order = the sum of the exponents in the rate law, not the coefficients in the equation.',why:`${rx.o.filter(x=>x).join(' + ')||'0'} = <b>${n}</b>, so the reaction is ${ord[n]} order overall.`})}];
+
+/* ============ 📈 STRAIGHT-LINE PLOTS (integrated rate laws) ============ */
+const PLOT_RX=[
+ {eq:'2 NH₃(g) → N₂(g) + 3 H₂(g)  (on a hot tungsten surface)',sp:'NH₃',o:0,u:'s'},
+ {eq:'Ethanol in the blood, removed by liver enzymes',sp:'C₂H₅OH',o:0,u:'h',eth:1},
+ {eq:'2 N₂O₅(g) → 4 NO₂(g) + O₂(g)',sp:'N₂O₅',o:1,u:'s'},
+ {eq:'2 H₂O₂(aq) → 2 H₂O(l) + O₂(g)',sp:'H₂O₂',o:1,u:'min'},
+ {eq:'cyclopropane → propene',sp:'C₃H₆',o:1,u:'min'},
+ {eq:'2 NO₂(g) → 2 NO(g) + O₂(g)',sp:'NO₂',o:2,u:'s'},
+ {eq:'2 HI(g) → H₂(g) + I₂(g)',sp:'HI',o:2,u:'s'},
+ {eq:'2 C₄H₆(g) → C₈H₁₂(g)  (butadiene pairs up)',sp:'C₄H₆',o:2,u:'s'}];
+const PLOT_NAME=['[A] vs t','ln[A] vs t','1/[A] vs t'];
+const conc=(o,A0,k,t)=>o===0?A0-k*t:o===1?A0*Math.exp(-k*t):1/(1/A0+k*t);
+const halfLife=(o,A0,k)=>o===0?A0/(2*k):o===1?Math.LN2/k:1/(k*A0);
+function plotSet(order){const rx=order==null?pick(PLOT_RX):pick(PLOT_RX.filter(r=>r.o===order)),o=rx.o;
+ const A0=rx.eth?pick([0.0250,0.0300,0.0350]):pick([0.100,0.200,0.250,0.400,0.500,0.800,1.00]),dt=rx.eth?1:pick(rx.u==='min'?[5,10,15,20]:[10,20,25,50,100,200]),F=0.2+Math.random()*0.2,tE=5*dt;
+ const k=r3(o===0?A0*(1-F)/tE:o===1?-Math.log(F)/tE:(1/F-1)/(A0*tE));
+ const pts=[0,1,2,3,4,5].map(i=>[i*dt,r3(conc(o,A0,k,i*dt))]);return {rx,o,A0,k,dt,pts,u:rx.u}}
+function plotsSVG(pts){const f=[c=>c,c=>Math.log(c),c=>1/c];
+ return `<div class="plots">${f.map((fn,j)=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>fn(p[1])),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const X=x=>18+(x-x0)/(x1-x0||1)*150,Y=y=>104-(y-y0)/(y1-y0||1)*84;
+  return `<figure><svg viewBox="0 0 180 120" role="img" aria-label="Plot of ${PLOT_NAME[j]}"><path d="M14 8V108H176" fill="none" stroke="#8796a2" stroke-width="2"/>
+   <line x1="${X(xs[0]).toFixed(1)}" y1="${Y(ys[0]).toFixed(1)}" x2="${X(xs[5]).toFixed(1)}" y2="${Y(ys[5]).toFixed(1)}" stroke="#b8c4ce" stroke-width="2" stroke-dasharray="5 4"/>
+   ${xs.map((x,i)=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="5" fill="${['#e0675a','#3d8fd0','#8a5cc7'][j]}"/>`).join('')}</svg><figcaption>${PLOT_NAME[j]}</figcaption></figure>`}).join('')}</div>`}
+const plotTable=D=>tbl(['t ('+D.u+')',`[${D.rx.sp}] (M)`],D.pts.map(p=>[p[0],fmt(p[1],3)]));
+const INT_LAW=['[A] = [A]₀ − kt','ln[A] = ln[A]₀ − kt','1/[A] = 1/[A]₀ + kt'],HALF=['t½ = [A]₀ / 2k','t½ = 0.693 / k','t½ = 1 / (k[A]₀)'];
+const PLOTS=[
+ ()=>{const D=plotSet(pick([0,1,2])),A=['Zero order: [A] vs t is straight','First order: ln[A] vs t is straight','Second order: 1/[A] vs t is straight'];
+  return mc(A[D.o],[...A.filter((x,i)=>i!==D.o).map(x=>[x,'Look again: on that plot the points bend away from the dashed line through the first and last points.']),['All three are straight','Only one way of plotting the data gives a straight line; the other two curve.']],
+   {topic:'Which plot is straight',sec:'12.4',chk:{kind:'which'},data:D,prompt:`${D.rx.eq}<br>Here is the same data plotted three ways. What is the order?`,html:plotTable(D)+plotsSVG(D.pts),
+    hint:'The dashed line joins the first and last points. On the straight plot, every point sits on that line.',why:`The <b>${PLOT_NAME[D.o]}</b> plot is a straight line, so the reaction is <b>${ord[D.o]} order</b>: ${INT_LAW[D.o]} has the form y = mx + b.`})},
+ ()=>{const D=plotSet(),p0=D.pts[0],p5=D.pts[5],fn=[c=>c,c=>Math.log(c),c=>1/c][D.o],slope=(fn(p5[1])-fn(p0[1]))/(p5[0]-p0[0]),k=D.o===2?slope:-slope;
+  return {type:'num',answer:k,tol:0.03,sf:3,unit:kUnit(D.o,D.u),topic:'k from a straight-line plot',sec:'12.4',chk:{kind:'kslope'},data:D,
+   prompt:`${D.rx.eq}<br>Find k from the straight plot. Use the first and last points.`,html:plotTable(D)+plotsSVG(D.pts),
+   hint:`First find which plot is straight. Then slope = Δy/Δt between the first and last points: zero order slope = −k, first order (ln[A]) slope = −k, second order (1/[A]) slope = +k.`,
+   why:`${PLOT_NAME[D.o]} is straight (${ord[D.o]} order). Slope = (${D.o===0?fmt(p5[1],3):D.o===1?`ln ${fmt(p5[1],3)}`:`1/${fmt(p5[1],3)}`} − ${D.o===0?fmt(p0[1],3):D.o===1?`ln ${fmt(p0[1],3)}`:`1/${fmt(p0[1],3)}`}) ÷ ${p5[0]} ${D.u} = ${fmt(slope,3)}, so k = <b>${fmt(k,3)} ${kUnit(D.o,D.u)}</b>.`}},
+ ()=>{const D=plotSet(),t=halfLife(D.o,D.A0,D.k);
+  return {type:'num',answer:t,tol:0.01,sf:3,unit:D.u,topic:'Half-life',sec:'12.4',video:D.o===1?'half':undefined,chk:{kind:'half',o:D.o,A0:D.A0,k:D.k},
+   prompt:`${D.rx.eq}<br>This reaction is <b>${ord[D.o]} order</b> with k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}${D.o===1?'':` and [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M`}. What is its half-life?`,
+   hint:`${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order: ${HALF[D.o]}.`,why:`${HALF[D.o]} = <b>${fmt(t,3)} ${D.u}</b>.${D.o===1?' A first-order half-life does not depend on the starting concentration.':''}`}},
+ ()=>{const D=plotSet(),t=r3(D.dt*(1+Math.random()*4),2),A=conc(D.o,D.A0,D.k,t);
+  return {type:'num',answer:A,tol:0.015,sf:3,unit:'M',topic:'Concentration after time t',sec:'12.4',chk:{kind:'conc',o:D.o,A0:D.A0,k:D.k,t},
+   prompt:`${D.rx.eq}<br>${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order, k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}, [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M. What is [${D.rx.sp}] after ${t} ${D.u}?`,
+   hint:`Use ${INT_LAW[D.o]} and solve for [A].${D.o===1?' Then [A] = e^(ln[A]).':''}`,
+   why:`${INT_LAW[D.o]}: ${D.o===0?`[A] = ${fmt(D.A0,3)} − (${fmt(D.k,3)})(${t})`:D.o===1?`ln[A] = ln(${fmt(D.A0,3)}) − (${fmt(D.k,3)})(${t}) = ${fmt(Math.log(A),3)}`:`1/[A] = 1/${fmt(D.A0,3)} + (${fmt(D.k,3)})(${t}) = ${fmt(1/A,3)}`}, so [A] = <b>${fmt(A,3)} M</b>.`}},
+ ()=>{const D=plotSet(),pc=pick([50,25,10,75,40,20]),A=D.A0*pc/100,t=D.o===0?(D.A0-A)/D.k:D.o===1?Math.log(D.A0/A)/D.k:(1/A-1/D.A0)/D.k;
+  return {type:'num',answer:t,tol:0.015,sf:3,unit:D.u,topic:'Time to reach a concentration',sec:'12.4',chk:{kind:'time',o:D.o,A0:D.A0,k:D.k,pc},
+   prompt:`${D.rx.eq}<br>${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order, k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}, [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M. How long until only ${pc}% of the ${D.rx.sp} is left?`,
+   hint:`${pc}% left means [A] = ${pc/100} × [A]₀ = ${fmt(A,3)} M. Put it into ${INT_LAW[D.o]} and solve for t.`,
+   why:`[A] = ${fmt(A,3)} M. ${D.o===0?`t = ([A]₀ − [A]) / k`:D.o===1?`t = ln([A]₀/[A]) / k = ln(${100/pc===Math.round(100/pc)?100/pc:fmt(100/pc,3)}) / k`:`t = (1/[A] − 1/[A]₀) / k`} = <b>${fmt(t,3)} ${D.u}</b>.`}},
+ ()=>{const k=pick(['indep','frac','second','zero','unitsk']);
+  if(k==='indep')return mc('First order',[['Zero order','t½ = [A]₀/2k depends on [A]₀: each half-life is shorter than the one before.'],['Second order','t½ = 1/(k[A]₀) depends on [A]₀: each half-life is longer than the one before.'],['All orders','Only one integrated law gives a half-life without [A]₀ in it.']],
+   {topic:'Half-life ideas',sec:'12.4',video:'half',chk:{kind:'idea'},prompt:'For which order is the half-life the same no matter how much you start with?',hint:'Look at the three half-life formulas. Which has no [A]₀?',why:'First order: t½ = 0.693/k, with no [A]₀. That is why radioactive decay (first order) has a fixed half-life.'});
+  if(k==='frac'){const n=pick([2,3,4,5]),f=2**n;return mc(`1/${f} (${fmt(100/f,3)}%)`,[[`1/${n*2} (${fmt(100/(n*2),3)}%)`,`Each half-life halves what is left: multiply by ½ ${n} times, (½)${sup(n)}.`],[`1/${n} (${fmt(100/n,3)}%)`,`After ${n} half-lives you have (½)${sup(n)}, not 1/${n}.`],['none: it is all gone','Each half-life removes half of what is LEFT, so some always remains.']],
+   {topic:'Half-life ideas',sec:'12.4',video:'half',chk:{kind:'frac',n},prompt:`A first-order reaction runs for ${n} half-lives. What fraction of the reactant is left?`,hint:'Halve it once for each half-life: (½)ⁿ.',why:`(½)${sup(n)} = <b>1/${f}</b>, or ${fmt(100/f,3)}%.`})}
+  if(k==='second')return mc('Twice as long as the first one',[['The same as the first one','That is first order. For second order, t½ = 1/(k[A]₀) grows as [A]₀ shrinks.'],['Half as long as the first one','That is zero order, where t½ = [A]₀/2k.'],['Zero: it is all gone','Half of the remaining reactant is still left after each half-life.']],
+   {topic:'Half-life ideas',sec:'12.4',chk:{kind:'idea'},prompt:'For a second-order reaction, how long is the second half-life compared with the first?',hint:'t½ = 1/(k[A]₀). At the start of the second half-life, [A]₀ is half as big.',why:'The second half-life starts at ½[A]₀, so t½ = 1/(k·½[A]₀) is <b>twice</b> as long.'});
+  if(k==='zero')return mc('Half as long as the first one',[['The same as the first one','That is first order. For zero order, t½ = [A]₀/2k shrinks as [A]₀ shrinks.'],['Twice as long as the first one','That is second order, where t½ = 1/(k[A]₀).'],['Zero: it is all gone','The reaction is not done after one half-life; half is still left.']],
+   {topic:'Half-life ideas',sec:'12.4',chk:{kind:'idea'},prompt:'For a zero-order reaction, how long is the second half-life compared with the first?',hint:'t½ = [A]₀/2k. At the start of the second half-life, [A]₀ is half as big.',why:'Zero order loses the same amount every second, so going from ½[A]₀ to ¼[A]₀ takes <b>half</b> the time.'});
+  return mc('ln[A] vs t, slope = −k',[['[A] vs t, slope = −k','That straight line means zero order.'],['1/[A] vs t, slope = +k','That straight line means second order.'],['ln[A] vs t, slope = +k','ln[A] goes down over time, so the slope is negative: slope = −k.']],
+   {topic:'Half-life ideas',sec:'12.4',chk:{kind:'idea'},prompt:'A reaction is first order. Which plot is a straight line, and what is its slope?',hint:'ln[A] = ln[A]₀ − kt has the form y = b + mx.',why:'ln[A] = −kt + ln[A]₀: plotting <b>ln[A] vs t</b> gives a straight line with <b>slope −k</b>.'})}];
+
+/* ============ 🔥 ARRHENIUS HILL ============ */
+/* energy profile: levels = [reactants, (intermediates…), products], peaks = one per step. cat = catalyzed peak (one step). */
+function hillSVG(levels,peaks,opt={}){const W=360,H=230,xs=[],n=peaks.length,all=[...levels,...peaks,...(opt.cat!=null?[opt.cat]:[])],lo=Math.min(...all)-15,hi=Math.max(...all)+15,Y=e=>H-30-(e-lo)/(hi-lo)*(H-50),seg=(W-80)/n;
+ let d=`M56 ${Y(levels[0]).toFixed(1)} h18`;for(let i=0;i<n;i++){const x0=74+i*seg,x1=x0+seg-18,xm=(x0+x1)/2;d+=` C${(x0+seg*0.2).toFixed(1)} ${Y(levels[i]).toFixed(1)} ${(xm-seg*0.18).toFixed(1)} ${Y(peaks[i]).toFixed(1)} ${xm.toFixed(1)} ${Y(peaks[i]).toFixed(1)} S${(x1-seg*0.2).toFixed(1)} ${Y(levels[i+1]).toFixed(1)} ${x1.toFixed(1)} ${Y(levels[i+1]).toFixed(1)} h18`}
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria||'Energy diagram'}"><path d="M44 10V${H-24}H${W-6}" fill="none" stroke="#8796a2" stroke-width="2"/><text x="14" y="${H/2}" transform="rotate(-90 14 ${H/2})" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">Energy (kJ/mol)</text><text x="${W/2+20}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">Reaction progress →</text>`;
+ if(opt.labels){const marks=[...new Set(all)];marks.forEach(e=>{s+=`<line x1="44" x2="${W-8}" y1="${Y(e).toFixed(1)}" y2="${Y(e).toFixed(1)}" stroke="#d8e0e6" stroke-dasharray="3 4"/><text x="40" y="${(Y(e)+4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="#22313b">${e}</text>`})}
+ if(opt.cat!=null){const x0=74,x1=W-24,xm=(x0+x1)/2;s+=`<path d="M74 ${Y(levels[0]).toFixed(1)} C${x0+50} ${Y(levels[0]).toFixed(1)} ${xm-50} ${Y(opt.cat).toFixed(1)} ${xm} ${Y(opt.cat).toFixed(1)} S${x1-50} ${Y(levels[1]).toFixed(1)} ${x1} ${Y(levels[1]).toFixed(1)}" fill="none" stroke="#43b6a8" stroke-width="3" stroke-dasharray="7 5"/><text x="${xm}" y="${(Y(opt.cat)+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#2e8a7e">with catalyst</text>`}
+ s+=`<path d="${d}" fill="none" stroke="#e0675a" stroke-width="4" stroke-linecap="round"/>`;
+ if(opt.names!==false){s+=`<text x="64" y="${(Y(levels[0])+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#3d8fd0">reactants</text><text x="${W-30}" y="${(Y(levels[n])+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#8a5cc7">products</text>`}
+ if(opt.steps)for(let i=0;i<n;i++){const xm=74+i*seg+(seg-18)/2;s+=`<text x="${xm.toFixed(1)}" y="${(Y(peaks[i])-8).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#22313b">step ${i+1}</text>`}
+ return s+'</svg>'}
+function hillSet(){const R=rnd(2,10)*10,dH=pick([-1,1])*rnd(2,12)*10,P=R+dH,Ea=dH>0?dH+rnd(6,20)*5:rnd(6,24)*5,peak=R+Ea,catEa=Math.max(dH,0)+rnd(3,Math.max(3,Math.floor((Ea-Math.max(dH,0)-15)/5)))*5;return {R,P,dH,Ea,peak,cat:R+Math.min(catEa,Ea-15)}}
+const ARR=[
+ ()=>{const D=hillSet(),kind=pick(['ea','dh','rev','exo','cat']),showCat=kind==='cat',svg=hillSVG([D.R,D.P],[D.peak],{labels:true,cat:showCat?D.cat:null});
+  const base={sec:'12.5',video:'pes',topic:'Energy diagrams',chk:{kind:'hill',ask:kind,R:D.R,P:D.P,peak:D.peak,cat:D.cat},html:svg};
+  if(kind==='ea')return Object.assign(base,{type:'num',answer:D.Ea,tol:0,abs:0.5,unit:'kJ/mol',prompt:'What is the activation energy Ea for the forward reaction?',
+   hint:'Ea (forward) = peak − reactants.',why:`Ea = ${D.peak} − ${D.R} = <b>${D.Ea} kJ/mol</b>.`,trap:{[D.peak-D.P]:'That is Ea for the reverse reaction (peak − products). Forward starts at the reactants.',[D.peak]:'That is the height of the peak itself. Ea is measured from the reactants up to the peak.'}});
+  if(kind==='dh')return Object.assign(base,{type:'num',answer:D.dH,tol:0,abs:0.5,neg:true,unit:'kJ/mol',prompt:'What is ΔH for the reaction? (Include a minus sign if it is negative.)',
+   hint:'ΔH = products − reactants. Products lower than reactants → negative (exothermic).',why:`ΔH = ${D.P} − ${D.R} = <b>${D.dH} kJ/mol</b> (${D.dH<0?'exothermic':'endothermic'}).`,trap:{[D.Ea]:'That is Ea. ΔH compares products with reactants, ignoring the hill.'}});
+  if(kind==='rev')return Object.assign(base,{type:'num',answer:D.peak-D.P,tol:0,abs:0.5,unit:'kJ/mol',prompt:'What is Ea for the REVERSE reaction (products → reactants)?',
+   hint:'The reverse reaction starts at the products and climbs the same hill: Ea(rev) = peak − products.',why:`Ea(rev) = ${D.peak} − ${D.P} = <b>${D.peak-D.P} kJ/mol</b>. Check: Ea(fwd) − ΔH = ${D.Ea} − (${D.dH}) = ${D.peak-D.P}.`,trap:{[D.Ea]:'That is the forward Ea. The reverse reaction starts at the products.'}});
+  if(kind==='cat')return Object.assign(base,{type:'num',answer:D.cat-D.R,tol:0,abs:0.5,unit:'kJ/mol',prompt:'The dashed path is the same reaction with a catalyst. What is Ea WITH the catalyst?',
+   hint:'Ea = (top of the dashed hill) − reactants.',why:`Ea(catalyzed) = ${D.cat} − ${D.R} = <b>${D.cat-D.R} kJ/mol</b>, lower than ${D.Ea} kJ/mol without it. ΔH (${D.dH} kJ/mol) is the same either way.`,trap:{[D.Ea]:'That is Ea for the solid (uncatalyzed) path.'}});
+  const ex=D.dH<0;return Object.assign(base,mc(ex?'Exothermic: products are lower than reactants':'Endothermic: products are higher than reactants',
+   [[ex?'Endothermic: products are higher than reactants':'Exothermic: products are lower than reactants','Compare the products with the reactants (the two flat ends), not with the peak.'],['Endothermic, because it needs Ea to start','Every reaction has an activation energy. Exo or endo depends only on products vs reactants.'],['Neither: ΔH depends on the height of the hill','ΔH = products − reactants. The hill (Ea) sets the speed, not ΔH.']]),
+   {prompt:'Is this reaction exothermic or endothermic?',hint:'ΔH = products − reactants.',why:`ΔH = ${D.P} − ${D.R} = ${D.dH} kJ/mol, so it is <b>${ex?'exothermic':'endothermic'}</b>.`})},
+ ()=>{for(;;){const Ea=rnd(30,150),useC=Math.random()<0.5,T1=useC?rnd(2,8)*5:rnd(56,66)*5,T2=T1+rnd(2,8)*5,K1=useC?T1+273.15:T1,K2=useC?T2+273.15:T2;
+   const k1=r3((1+Math.random()*8.99)*10**rnd(-5,1)),k2=r3(k1*Math.exp(Ea*1000/R_GAS*(1/K1-1/K2)));if(k2/k1<1.15)continue;
+   const ea=R_GAS*Math.log(k2/k1)/(1/K1-1/K2)/1000,u=useC?' °C':' K';
+   return {type:'num',answer:ea,tol:0.01,sf:3,unit:'kJ/mol',topic:'Ea from two temperatures',sec:'12.5',video:'logs',chk:{kind:'ea2',k1,k2,K1,K2},
+    prompt:`A reaction has k = ${fmt(k1,3)} s⁻¹ at ${T1}${u} and k = ${fmt(k2,3)} s⁻¹ at ${T2}${u}. Find Ea.`,html:tbl(['T','k (s⁻¹)'],[[T1+u,fmt(k1,3)],[T2+u,fmt(k2,3)]]),
+    hint:`ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂), with R = 8.314 J/(mol·K) and T in kelvin${useC?' (K = °C + 273.15)':''}. Ea comes out in J/mol: divide by 1000 for kJ/mol.`,
+    why:`${useC?`T₁ = ${K1} K, T₂ = ${K2} K. `:''}ln(${fmt(k2,3)}/${fmt(k1,3)}) = ${fmt(Math.log(k2/k1),3)}; 1/T₁ − 1/T₂ = ${fmt(1/K1-1/K2,3)} K⁻¹. Ea = 8.314 × ${fmt(Math.log(k2/k1),3)} ÷ ${fmt(1/K1-1/K2,3)} = <b>${fmt(ea,3)} kJ/mol</b>.`,
+    traps:useC?[[R_GAS*Math.log(k2/k1)/(1/T1-1/T2)/1000,'Convert to kelvin first: K = °C + 273.15. The Arrhenius equation only works in kelvin.']]:[[ea*1000,'That is in J/mol. Divide by 1000 for kJ/mol.']]}}},
+ ()=>{const Ea=r3(rnd(400,1400)/10),T1=rnd(56,64)*5,T2=T1+pick([10,15,20,25,30,-10,-20]),k1=r3((1+Math.random()*8.99)*10**rnd(-4,0)),k2=k1*Math.exp(Ea*1000/R_GAS*(1/T1-1/T2));
+  return {type:'num',answer:k2,tol:0.015,sf:3,unit:'s⁻¹',topic:'k at a new temperature',sec:'12.5',video:'logs',chk:{kind:'k2',Ea,k1,T1,T2},
+   prompt:`Ea = ${fmt(Ea,3)} kJ/mol and k = ${fmt(k1,3)} s⁻¹ at ${T1} K. What is k at ${T2} K?`,
+   hint:`ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂). Use Ea in J/mol (${fmt(Ea*1000,3)}), solve for k₂/k₁ with eˣ, then multiply by k₁.`,
+   why:`ln(k₂/k₁) = (${fmt(Ea*1000,3)} / 8.314)(1/${T1} − 1/${T2}) = ${fmt(Math.log(k2/k1),3)}, so k₂/k₁ = ${fmt(k2/k1,3)} and k₂ = <b>${fmt(k2,3)} s⁻¹</b>. ${T2>T1?'Hotter → bigger k.':'Colder → smaller k.'}`,traps:[[k1*Math.exp(Ea/R_GAS*(1/T1-1/T2)),'Ea must be in J/mol to match R = 8.314 J/(mol·K): multiply kJ by 1000.'],[k1*Math.exp(-Ea*1000/R_GAS*(1/T1-1/T2)),'Check the sign: going to a higher T must give a bigger k.']]}},
+ ()=>{const Ea=r3(rnd(250,1500)/10),slope=r3(-Ea*1000/R_GAS),lnA=rnd(20,32),Ts=[300,310,320,330].map(t=>t+rnd(0,2)*5);
+  const pts=Ts.map(T=>[1/T,lnA+slope/T]),x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+  const X=x=>40+(x-x0)/(x1-x0)*230,Y=y=>150-(y-y0)/(y1-y0)*120,ea=-slope*R_GAS/1000;
+  const svg=`<svg viewBox="0 0 320 190" role="img" aria-label="Arrhenius plot: ln k vs 1/T, a straight line sloping down"><path d="M30 8V165H312" fill="none" stroke="#8796a2" stroke-width="2"/><line x1="${X(x0)}" y1="${Y(pts.find(p=>p[0]===x0)[1])}" x2="${X(x1)}" y2="${Y(pts.find(p=>p[0]===x1)[1])}" stroke="#e0675a" stroke-width="3"/>${pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="6" fill="#3d8fd0"/>`).join('')}<text x="170" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">1/T (K⁻¹)</text><text x="14" y="90" transform="rotate(-90 14 90)" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">ln k</text><text x="200" y="40" font-size="14" font-weight="900" fill="#22313b">slope = ${fmt(slope,3)} K</text></svg>`;
+  return {type:'num',answer:ea,tol:0.01,sf:3,unit:'kJ/mol',topic:'Arrhenius plot',sec:'12.5',chk:{kind:'aplot',slope},html:svg,
+   prompt:`A plot of ln k vs 1/T for a reaction is a straight line with slope = ${fmt(slope,3)} K. What is Ea?`,
+   hint:'ln k = −(Ea/R)(1/T) + ln A, so slope = −Ea/R and Ea = −slope × R. R = 8.314 J/(mol·K); give kJ/mol.',
+   why:`Ea = −(${fmt(slope,3)} K)(8.314 J/(mol·K)) = ${fmt(ea*1000,3)} J/mol = <b>${fmt(ea,3)} kJ/mol</b>.`,traps:[[ea*1000,'That is in J/mol. Divide by 1000 for kJ/mol.'],[-slope/R_GAS,'Multiply by R, don\'t divide: Ea = −slope × R.']]}},
+ ()=>{const k=pick(['sens','why','slope','cat']);
+  if(k==='sens'){const a=rnd(4,8)*10,b=a+rnd(3,8)*10,hi=Math.random()<0.5;return mc(`The one with Ea = ${b} kJ/mol`,[[`The one with Ea = ${a} kJ/mol`,'A bigger Ea means a steeper ln k vs 1/T line (slope −Ea/R), so k changes MORE with temperature.'],['Both speed up by the same factor','The factor e^(Ea/R·(1/T₁ − 1/T₂)) depends on Ea.'],['Neither: Ea does not change with T','True that Ea is fixed, but how much k changes with T depends on Ea.']],
+   {topic:'Temperature ideas',sec:'12.5',chk:{kind:'sens',a,b},prompt:`Two reactions are heated from 300 K to 320 K. One has Ea = ${hi?b:a} kJ/mol, the other Ea = ${hi?a:b} kJ/mol. Whose rate constant goes up by the bigger factor?`,
+    hint:'ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂). Same temperatures, so the factor grows with Ea.',why:`With the same temperatures, ln(k₂/k₁) is proportional to Ea, so the reaction with <b>Ea = ${b} kJ/mol</b> speeds up more.`})}
+  if(k==='why')return mc('A larger fraction of collisions have energy ≥ Ea',[['Ea gets smaller at higher temperature','Ea is fixed for a given path. Only a catalyst changes it.'],['The concentrations go up','Heating does not add more particles.'],['The reaction becomes more exothermic','ΔH barely changes with temperature, and it does not set the speed.']],
+   {topic:'Temperature ideas',sec:'12.5',video:'collide',chk:{kind:'idea'},prompt:'Raising the temperature increases k mainly because…',hint:'Think of the hill: what changes is how many molecules can get over it.',why:'The fraction of collisions with at least Ea, about e<sup>−Ea/RT</sup>, grows quickly with T. Collisions also get a bit more frequent, but that is the smaller effect.'});
+  if(k==='slope')return mc('−Ea/R',[['+Ea/R','ln k goes down as 1/T goes up (colder = slower), so the slope is negative.'],['ln A','ln A is the y-intercept, not the slope.'],['−Ea/(RT)','T is on the x-axis (as 1/T), so it is not part of the slope.']],
+   {topic:'Temperature ideas',sec:'12.5',chk:{kind:'idea'},prompt:'In the Arrhenius equation written as ln k = −(Ea/R)(1/T) + ln A, the slope of a ln k vs 1/T plot is…',hint:'Match it to y = mx + b with y = ln k and x = 1/T.',why:'y = ln k, x = 1/T, so the slope m = <b>−Ea/R</b> and the intercept b = ln A.'});
+  return mc('It lowers Ea, so k gets bigger at the same temperature',[['It raises T, so k gets bigger','A catalyst does not heat the reaction.'],['It raises the concentrations','A catalyst is not a reactant and does not change [A].'],['It changes ΔH, so the reaction is more favorable','ΔH is unchanged. Only the path (and Ea) changes.']],
+   {topic:'Temperature ideas',sec:'12.7',video:'pes',chk:{kind:'idea'},prompt:'In k = A·e<sup>−Ea/RT</sup>, how does a catalyst make k bigger?',hint:'Which symbol in k = A·e^(−Ea/RT) does a catalyst change?',why:'A catalyst gives a path with a lower <b>Ea</b>, so e<sup>−Ea/RT</sup> is larger at the same T.'})}];
+
+/* ============ 🧩 MECHANISM BUILDER ============ */
+const MECH=[
+ {id:'no2co',title:'NO₂ + CO (below 225 °C)',steps:['NO2 + NO2 -> NO3 + NO','NO3 + CO -> NO2 + CO2'],slow:0,overall:'NO2 + CO -> NO + CO2',inter:['NO3'],cat:[]},
+ {id:'cl',title:'Chlorine atoms destroy ozone',steps:['Cl + O3 -> ClO + O2','ClO + O -> Cl + O2'],slow:0,overall:'O3 + O -> 2 O2',inter:['ClO'],cat:['Cl']},
+ {id:'no',title:'NO destroys ozone',steps:['NO + O3 -> NO2 + O2','NO2 + O -> NO + O2'],slow:0,overall:'O3 + O -> 2 O2',inter:['NO2'],cat:['NO']},
+ {id:'h2o2',title:'Iodide breaks down hydrogen peroxide',steps:['H2O2 + I^- -> H2O + IO^-','H2O2 + IO^- -> H2O + O2 + I^-'],slow:0,overall:'2 H2O2 -> 2 H2O + O2',inter:['IO^-'],cat:['I^-']},
+ {id:'no2cl',title:'Nitryl chloride breaks apart',steps:['NO2Cl -> NO2 + Cl','NO2Cl + Cl -> NO2 + Cl2'],slow:0,overall:'2 NO2Cl -> 2 NO2 + Cl2',inter:['Cl'],cat:[]},
+ {id:'sn1',title:'tert-Butyl bromide + hydroxide',steps:['(CH3)3CBr -> (CH3)3C^+ + Br^-','(CH3)3C^+ + OH^- -> (CH3)3COH'],slow:0,overall:'(CH3)3CBr + OH^- -> (CH3)3COH + Br^-',inter:['(CH3)3C^+'],cat:[]},
+ {id:'icl',title:'Hydrogen + iodine monochloride',steps:['H2 + ICl -> HI + HCl','HI + ICl -> I2 + HCl'],slow:0,overall:'H2 + 2 ICl -> I2 + 2 HCl',inter:['HI'],cat:[]},
+ {id:'no2f',title:'NO₂ + fluorine',steps:['NO2 + F2 -> NO2F + F','NO2 + F -> NO2F'],slow:0,overall:'2 NO2 + F2 -> 2 NO2F',inter:['F'],cat:[]},
+ {id:'nobr',title:'NO + bromine',steps:['NO + Br2 <=> NOBr2','NOBr2 + NO -> 2 NOBr'],slow:1,fastEq:true,overall:'2 NO + Br2 -> 2 NOBr',inter:['NOBr2'],cat:[]},
+ {id:'noh2',title:'NO + hydrogen',steps:['NO + NO <=> N2O2','N2O2 + H2 -> N2O + H2O','N2O + H2 -> N2 + H2O'],slow:1,fastEq:true,overall:'2 NO + 2 H2 -> N2 + 2 H2O',inter:['N2O2','N2O'],cat:[]}];
+function mechHTML(M){return `<ol class="mech">${M.steps.map((s,i)=>`<li><span>${eqStr(parseEq(s),/<=>/.test(s)?' ⇌ ':' → ')}</span><em class="${i===M.slow?'slow':''}">${i===M.slow?'slow':'fast'}</em></li>`).join('')}</ol>`}
+function mechSum(M){const L={},R={};M.steps.forEach(s=>{const e=parseEq(s);for(const k in e.l)L[k]=(L[k]||0)+e.l[k];for(const k in e.r)R[k]=(R[k]||0)+e.r[k]});return {l:L,r:R}}
+function slowLaw(M){const e=parseEq(M.steps[M.slow]);return 'rate = k'+Object.entries(e.l).map(([s,n])=>`[${spU(s)}]${n>1?sup(n):''}`).join('')}
+const MECHQ=[
+ ()=>{const M=pick(MECH),ov=parseEq(M.overall),raw=mechSum(M),A=eqStr(ov);
+  return mc(A,[[eqStr(raw),'Cross out anything that appears on both sides (intermediates and catalysts) before you write the overall equation.'],[eqStr(parseEq(M.steps[M.slow])),'That is only the slow step. Add ALL the steps.'],[eqStr({l:ov.r,r:ov.l}),'That is the reverse: reactants and products are switched.'],[eqStr(parseEq(M.steps[0])),'That is only step 1. Add ALL the steps.']],
+   {topic:'Overall equation',sec:'12.6',chk:{kind:'overall',id:M.id},prompt:`${M.title}: add the steps. What is the overall equation?`,html:mechHTML(M),
+    hint:'Add all the left sides and all the right sides, then cancel anything that shows up on both sides.',why:`Adding the steps and cancelling ${[...M.inter,...M.cat].map(spU).join(' and ')} gives <b>${A}</b>.`})},
+ ()=>{const M=pick(MECH),chips=[];M.steps.forEach(s=>{const e=parseEq(s);[...Object.keys(e.l),...Object.keys(e.r)].forEach(k=>{if(!chips.includes(k))chips.push(k)})});
+  const ov=parseEq(M.overall),roles={};chips.forEach(k=>roles[spU(k)]=M.inter.includes(k)?'an intermediate':M.cat.includes(k)?'a catalyst (used first, then made again)':ov.l[k]?'a reactant (used up overall)':ov.r[k]?'a product (made overall)':'in the overall equation');
+  return {type:'tap',chips:chips.map(spU),answerSet:M.inter.map(spU),roles,topic:'Find the intermediates',sec:'12.6',chk:{kind:'inter',id:M.id},
+   prompt:`${M.title}: tap every <b>intermediate</b>. (${M.inter.length>1?'There is more than one.':'Tap all you find, then Check.'})`,html:mechHTML(M),
+   hint:'An intermediate is MADE in one step (a product) and USED UP in a later step (a reactant). A catalyst is the opposite: used first, then made again.',
+   why:`${M.inter.map(spU).join(' and ')} ${M.inter.length>1?'are':'is'} made in an early step and used up in a later one, so ${M.inter.length>1?'they are intermediates':'it is an intermediate'}. ${M.cat.length?`${M.cat.map(spU).join(', ')} is a catalyst (used first, regenerated later).`:'This mechanism has no catalyst.'}`}},
+ ()=>{const M=pick([...MECH.filter(m=>m.cat.length),pick(MECH.filter(m=>!m.cat.length))]),ov=parseEq(M.overall),none='There is no catalyst',ans=M.cat.length?spU(M.cat[0]):none;
+  const rs=Object.keys(ov.l).map(spU),ps=Object.keys(ov.r).map(spU);
+  return mc(ans,[[spU(M.inter[0]),'That is an intermediate: made first, then used up. A catalyst is used first and then made again.'],[rs[0],'That is a reactant in the overall equation, so it is used up.'],[ps[0],'That is a product in the overall equation, so it builds up.'],[none,'Look for a species that is a reactant in an early step and a product in a later step.'],...(rs[1]?[[rs[1],'That is a reactant in the overall equation, so it is used up.']]:[])],
+   {topic:'Find the catalyst',sec:'12.7',chk:{kind:'cat',id:M.id},prompt:`${M.title}: which species is a catalyst?`,html:mechHTML(M),
+    hint:'A catalyst goes in at the START (reactant side) of one step and comes back OUT (product side) of a later step.',why:M.cat.length?`${ans} is used in step 1 and regenerated in step 2, so it is a <b>catalyst</b>. It does not appear in the overall equation.`:`No species is used first and then regenerated, so there is <b>no catalyst</b>. ${M.inter.map(spU).join(', ')} is an intermediate (made, then used).`})},
+ ()=>{const M=pick(MECH.filter(m=>!m.fastEq)),ov=parseEq(M.overall),A=slowLaw(M),fast=parseEq(M.steps[1-M.slow]);
+  return mc(A,[['rate = k'+Object.entries(ov.l).map(([s,n])=>`[${spU(s)}]${n>1?sup(n):''}`).join(''),'That comes from the overall equation. The rate law comes from the SLOW step.'],['rate = k'+Object.entries(fast.l).map(([s,n])=>`[${spU(s)}]${n>1?sup(n):''}`).join(''),'That is the fast step. The slow step limits the rate, like the slowest worker on an assembly line.'],
+    ['rate = k'+Object.keys(ov.l).map(s=>`[${spU(s)}]`).join(''),'Orders come from the slow step, not from listing every reactant once.'],['rate = k'+Object.entries(parseEq(M.steps[M.slow]).l).map(([s,n])=>`[${spU(s)}]${sup(n+1)}`).join(''),'For an elementary step, the exponents equal the coefficients (how many molecules collide).']],
+   {topic:'Rate law from the slow step',sec:'12.6',chk:{kind:'law',id:M.id},prompt:`${M.title}: what rate law does this mechanism predict?`,html:mechHTML(M),
+    hint:'The slow step is rate-determining. For an elementary step, rate = k × [each reactant]^(its coefficient).',why:`The slow step is step ${M.slow+1}: ${eqStr(parseEq(M.steps[M.slow]))}. Elementary step, so <b>${A}</b>.`})},
+ ()=>{const M=pick(MECH),i=rnd(0,M.steps.length-1),e=parseEq(M.steps[i]),n=Object.values(e.l).reduce((a,b)=>a+b,0),N=['','Unimolecular (1 molecule)','Bimolecular (2 molecules collide)','Termolecular (3 molecules collide)'];
+  return mc(N[n],[1,2,3].filter(x=>x!==n).map(x=>[N[x],`Count the reactant molecules in step ${i+1} (a coefficient of 2 counts as 2).`]).concat([['It depends on the rate law of the overall reaction','Molecularity is about one elementary step: how many molecules come together in it.']]),
+   {topic:'Molecularity',sec:'12.6',chk:{kind:'molec',id:M.id,i},prompt:`${M.title}: what is the molecularity of step ${i+1}?`,html:mechHTML(M),
+    hint:'Count the molecules on the reactant side of that one step.',why:`Step ${i+1} has ${n} reactant molecule${n>1?'s':''}: <b>${N[n].toLowerCase()}</b>.`})},
+ ()=>{const n=pick([2,2,3]),levels=[rnd(4,8)*10],peaks=[];for(let i=0;i<n;i++){levels.push(i<n-1?rnd(3,9)*10:rnd(1,10)*10)}
+  const slow=rnd(0,n-1);for(let i=0;i<n;i++){const base=Math.max(levels[i],levels[i+1]);peaks.push(base+(i===slow?rnd(9,13)*10:rnd(2,4)*10))}
+  const top=Math.max(...peaks);if(peaks.filter(p=>p===top).length>1)peaks[slow]+=10;
+  const ask=pick(['slow','inter']),svg=hillSVG(levels,peaks,{steps:true,aria:`Energy diagram with ${n} hills`});
+  if(ask==='inter')return mc(String(n-1),[...[0,1,2,3].filter(x=>x!==n-1).map(x=>[String(x),x===n?'That counts the hills (steps). Intermediates sit in the valleys BETWEEN hills.':'Count the valleys between the hills: each one is an intermediate.'])],
+   {topic:'Reading a mechanism diagram',sec:'12.6',chk:{kind:'valleys',n},html:svg,prompt:'How many intermediates does this mechanism have?',hint:'Each valley between two hills is an intermediate that lives for a short time.',why:`${n} hills = ${n} steps, with <b>${n-1}</b> valley${n>2?'s':''} between them, so ${n-1} intermediate${n>2?'s':''}.`});
+  const opts=[...Array(n).keys()].map(i=>`Step ${i+1}`);
+  return mc(`Step ${slow+1}`,[...opts.filter((o,i)=>i!==slow).map(o=>[o,'That hill is lower: its transition state is not the highest point on the path.']),['All the steps are equally fast','The hills have different heights, so the steps have different speeds.'],['The last step, always','The slow step can be anywhere. Find the highest hill.']],
+   {topic:'Reading a mechanism diagram',sec:'12.6',chk:{kind:'slowhill',slow,peaks},html:svg,prompt:'Which step is the slow (rate-determining) step?',hint:'The slow step has the highest hill (the highest-energy transition state).',why:`Step ${slow+1} has the highest peak, so it has the largest activation energy and is the <b>slow, rate-determining step</b>.`})}];
+const GEN={track:()=>TRACK[pick([0,0,0,1,1,2,2,3,3,4,5,6])](),   /* the sim questions come up most; the no-sim factors question (6) least */rates:()=>pick(RATES)(),plots:()=>pick(PLOTS)(),arr:()=>pick(ARR)(),mech:()=>pick(MECHQ)()};
+/*CORE-END*/
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#e0675a','#f7c968','#43b6a8','#3d8fd0','#263840'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+/* journey */
+const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,modes:{},badges:{},quizBest:0});let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const BADGES=[['first','🌱 First Answer','Answer a question',j=>j.correct>=1],['ten','🔟 Ten Correct','10 on your own',j=>j.correct>=10],['fifty','🏅 Fifty Correct','50 on your own',j=>j.correct>=50],
+ ['s5','🔥 Hot Streak','5 in a row',j=>j.best>=5],['s10','⚡ On Fire','10 in a row',j=>j.best>=10],['racer','🏁 Track Star','10 in Collision Track',j=>(j.modes.track||0)>=10],
+ ['rates','📊 Rate Detective','10 in Initial Rates',j=>(j.modes.rates||0)>=10],['plots','📈 Straight Shooter','10 in Straight-Line Plots',j=>(j.modes.plots||0)>=10],
+ ['hill','🔥 Hill Climber','10 in Arrhenius Hill',j=>(j.modes.arr||0)>=10],['mech','🧩 Master Mechanic','10 in Mechanism Builder',j=>(j.modes.mech||0)>=10],
+ ['skill','🎯 Skill Check 8+','8 or more of 10',j=>j.quizBest>=8],['all','🧭 Explorer','Every practice mode',j=>MODES.filter(m=>m.id!=='quiz').every(m=>j.modes[m.id])]];
+function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><b>${t}</b>${d}</div>`).join('')}
+function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}})}
+function award(assisted){const before=Math.floor(J.xp/100),m=state.mode==='quiz'?(state.q.from||'quiz'):state.mode;if(assisted)J.xp+=2;else{J.xp+=10+Math.min(state.streak,5)*2;J.correct++;J.best=Math.max(J.best,state.streak);J.modes[m]=(J.modes[m]||0)+1}
+ badgeCheck();if(Math.floor(J.xp/100)>before)toast('Level up!');saveJ();renderJ()}
+function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist',state.assist]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
+function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
+function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=1;if(!window.ddTrack)return;const m=MODES.find(x=>x.id===state.mode);
+ window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
+function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
+function buildModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()})}
+/* Scrolling: only through ddView (embed.js), never scrollIntoView */
+function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+
+/* ---------- 🏁 Collision Track view (the physics is simStep in the CORE block) ---------- */
+let SV=null;
+function fitCanvas(cv,w,h){const dpr=window.devicePixelRatio||1,cw=cv.clientWidth||w,want=Math.round(cw*dpr);if(cv.width!==want){cv.width=want;cv.height=Math.round(want*h/w)}const ctx=cv.getContext('2d');ctx.setTransform(cv.width/w,0,0,cv.height/h,0,0);return ctx}
+function simHTML(){const r=(id,min,max,step,lab)=>`<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" aria-label="${lab}">`;
+ return `<div class="sim" id="sim"><canvas id="simCv" width="600" height="300" role="img" aria-label="Collision box: blue A and orange B particles bounce around; a green AB pair appears when a collision reacts"></canvas>
+ <div class="legend"><span><i style="background:linear-gradient(90deg,#1f5f92 50%,#9fcdf0 50%)"></i>A (dark half reacts)</span><span><i style="background:#f6b25c"></i>B</span><span><i style="background:#4fae5b"></i>AB product</span><span>⚡ enough energy, wrong side</span></div>
+ <div class="meter"><div><b id="mC">0</b><small>💥 A–B hits per s</small></div><div><b id="mH">–</b><small>⚡ with enough energy</small></div><div class="rate"><b id="mX">–</b><small>✅ Rate (reactions per s)</small></div></div>
+ <div class="ctl" id="simCtl"><label><span>[A] particles <b id="vA"></b></span>${r('inA',SIM.nMin,SIM.nMax,1,'Number of A particles')}</label><label><span>[B] particles <b id="vB"></b></span>${r('inB',SIM.nMin,SIM.nMax,1,'Number of B particles')}</label>
+ <label><span>Temperature <b id="vT"></b></span>${r('inT',SIM.tMin,SIM.tMax,25,'Temperature in kelvin')}</label><button type="button" class="tog" id="catBtn" aria-pressed="false">🧪 Catalyst: off</button></div>
+ <div class="mnote" id="mNote" aria-live="polite">Measuring…</div></div>`}
+function simStop(){if(SV){cancelAnimationFrame(SV.raf);SV=null}}
+function simStart(cfg){simStop();const st=simNew(cfg);SV={st,last:performance.now(),ui:0};
+ const lab=()=>{$('vA').textContent=$('inA').value;$('vB').textContent=$('inB').value;$('vT').textContent=$('inT').value+' K';const c=st.cat;$('catBtn').setAttribute('aria-pressed',c);$('catBtn').textContent='🧪 Catalyst: '+(c?'on':'off')};
+ $('inA').value=st.nA;$('inB').value=st.nB;$('inT').value=st.T;lab();
+ ['inA','inB','inT'].forEach(id=>{$(id).oninput=lab;$(id).onchange=()=>{simSet(st,{nA:+$('inA').value,nB:+$('inB').value,T:+$('inT').value});lab();meter(true)}});
+ $('catBtn').onclick=()=>{simSet(st,{cat:!st.cat});lab();meter(true)};
+ const loop=now=>{if(!SV||SV.st!==st)return;SV.raf=requestAnimationFrame(loop);const cv=$('simCv');if(!cv){simStop();return}if(document.hidden){SV.last=now;return}
+  const dt=Math.min(0.05,(now-SV.last)/1000);SV.last=now;if(dt>0)simStep(st,dt);simDraw(st,cv);if(now-SV.ui>250){SV.ui=now;meter()}};
+ SV.raf=requestAnimationFrame(loop);meter(true)}
+const f1=x=>x>=10?x.toFixed(0):x.toFixed(1);
+function meter(){if(!SV||!$('mC'))return;const st=SV.st,m=st.m,P=st.prev;
+ if(m.t<0.5){$('mC').textContent='…';$('mH').textContent='…';$('mX').textContent='…'}else{$('mC').textContent=f1(m.c/m.t);$('mH').textContent=m.c?Math.round(100*m.h/m.c)+'%':'–';$('mX').textContent=f1(m.x/m.t)}
+ const l1=m.t<4?`⏱ Measuring… ${Math.floor(m.t)} s (needs about 4 s)`:`⏱ Measured over ${Math.floor(m.t)} s`,a=P&&P.x>0?P.x/P.t:0;
+ const l2=a?(m.t>=4?`Last setting ${f1(a)}/s → now <b>×${(m.x/m.t/a).toFixed(1)}</b>`:`Last setting ${f1(a)}/s`):'Change a setting to compare';
+ $('mNote').innerHTML=`<span>${l1}</span><span>${l2}</span>`}
+function simDraw(st,cv){const ctx=fitCanvas(cv,SIM.W,SIM.H),r=SIM.r;ctx.clearRect(0,0,SIM.W,SIM.H);
+ ctx.fillStyle=`rgba(255,${Math.round(250-(st.T-250)*0.25)},${Math.round(245-(st.T-250)*0.5)},0.55)`;ctx.fillRect(0,0,SIM.W,SIM.H);   /* warmer tint when hotter */
+ for(const p of st.prods){const a=Math.max(0,1-(st.t-p.t)/1.2);ctx.globalAlpha=a;const dx=Math.cos(p.ang)*r*0.8,dy=Math.sin(p.ang)*r*0.8;
+  [[-1,'#4fae5b'],[1,'#8bd08f']].forEach(([s,c])=>{ctx.beginPath();ctx.arc(p.x+s*dx,p.y+s*dy,r*0.85,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#2e7a3a';ctx.stroke()});
+  if(st.t-p.t<0.35){ctx.beginPath();ctx.arc(p.x,p.y,r*2.2*(1-(st.t-p.t)/0.35)+r,0,7);ctx.strokeStyle='#f2c230';ctx.lineWidth=3;ctx.stroke()}ctx.globalAlpha=1}
+ for(const p of st.parts){ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=p.s==='A'?'#9fcdf0':'#f6b25c';ctx.fill();
+  if(p.s==='A'){ctx.beginPath();ctx.arc(p.x,p.y,r,p.ang-Math.PI/2,p.ang+Math.PI/2);ctx.closePath();ctx.fillStyle='#1f5f92';ctx.fill()}
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.lineWidth=1.6;ctx.strokeStyle=p.s==='A'?'#1f5f92':'#b86a12';ctx.stroke();
+  if(p.miss&&st.t-p.miss<0.3){ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('⚡',p.x,p.y-r-3)}}}
+
+/* Skill Check: 10 questions from the five practice modes, then a study plan */
+const QUIZ_PLAN=['track','track','rates','rates','plots','plots','arr','arr','mech','mech'];
+function startQuiz(){state.quiz={i:0,n:10,plan:shuf(QUIZ_PLAN.slice()),res:[]}}
+function makeQ(){if(state.mode!=='quiz'){let q=GEN[state.mode]();for(let k=0;k<8&&state.q&&q.topic===state.q.topic;k++)q=GEN[state.mode]();for(let k=0;k<20&&state.mode==='track'&&!state.q&&!q.sim;k++)q=GEN.track();/* open Collision Track on a sim question */return q}if(!state.quiz)startQuiz();const from=state.quiz.plan[state.quiz.i],used=state.quiz.res.map(r=>r.topic);let q=GEN[from]();for(let k=0;k<30&&used.includes(q.topic);k++)q=GEN[from]();q.from=from;q.qi=state.quiz.i;return q}
+function next(){simStop();if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n)return results();
+ const q=makeQ();state.q=q;state.sel=null;state.tap=new Set();state.done=false;state.missed=false;state.t0=Date.now();$('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title;
+ $('hintBox').className='hintbox';fb('','');$('nextBottom').classList.add('hidden');
+ let h=(state.mode==='quiz'?`<span class="qnum">Question ${state.quiz.i+1} of ${state.quiz.n}</span>`:'')+`<p class="prompt">${q.prompt}</p>${q.sim?simHTML():''}${q.html?`<div class="qbox">${q.html}</div>`:''}`;
+ if(q.type==='mc')h+=`<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-k="${esc(o)}"><span class="L" aria-hidden="true">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
+ else if(q.type==='tap')h+=`<div class="chips" role="group" aria-label="Species">${q.chips.map(c=>`<button type="button" class="chip" aria-pressed="false" data-k="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+ else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="${q.answer<0||q.neg?'text':'decimal'}" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">Scientific notation: type 6.02E23 or 6.02e-3.${q.sf?` Round to <b>${q.sf} significant figures</b>.`:''}</p>`;
+ $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});
+ $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=b.dataset.k;$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);x.classList.remove('wrong')})});
+ $('qArea').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(state.done)return;const k=b.dataset.k;state.tap.has(k)?state.tap.delete(k):state.tap.add(k);b.classList.toggle('sel',state.tap.has(k));b.setAttribute('aria-pressed',state.tap.has(k));b.classList.remove('wrong')});
+ if(q.sim)simStart(q.sim);
+ $('newBtn').textContent='New Question ↻';video();stats()}
+function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
+ $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});
+ $('qArea').querySelectorAll('.chip').forEach(b=>{b.disabled=true;b.classList.remove('sel','wrong');if(q.answerSet.includes(b.dataset.k))b.classList.add('right')});
+ if($('numIn'))$('numIn').disabled=true;
+ if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i){state.quiz.res.push({topic:q.topic,from:q.from,ok:!revealed&&!state.missed});state.quiz.i++}
+ if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<br><small>Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read OpenStax ${q.sec}</a>`}</small>`);award(true)}
+ else{state.correct++;state.streak++;confetti();fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why);award(state.missed)}
+ stats();const last=state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n;
+ $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden');$('newBtn').textContent=last?'See results →':'New Question ↻'}
+function check(){if(state.done)return;const q=state.q;
+ if(q.type==='mc'){if(!state.sel)return fb('bad','Choose an answer first.');if(state.sel!==q.answer){$('qArea').querySelector(`.opt[data-k="${CSS.escape(state.sel)}"]`)?.classList.add('wrong');const pk=state.sel;state.sel=null;return miss('',(q.whyNot&&q.whyNot[pk]?'🔎 '+q.whyNot[pk]+'<br>':'🔎 Not quite. ')+'💡 '+q.hint)}return finish(false)}
+ if(q.type==='tap'){const sel=[...state.tap];if(!sel.length)return fb('bad','Tap at least one species first.');
+  const extra=sel.filter(k=>!q.answerSet.includes(k)),missing=q.answerSet.filter(k=>!state.tap.has(k));if(!extra.length&&!missing.length)return finish(false);
+  extra.forEach(k=>$('qArea').querySelector(`.chip[data-k="${CSS.escape(k)}"]`)?.classList.add('wrong'));
+  return miss('',`🔎 ${extra.map(k=>`${esc(k)} is ${q.roles[k]}, not an intermediate.`).join(' ')}${missing.length?` ${extra.length?'Also, you':'You'} missed ${missing.length===1?'one':missing.length}: look for a species made in one step and used up in a later step.`:''}<br>💡 ${q.hint}`)}
+ const raw=$('numIn').value,v=parseNum(raw);
+ if(isNaN(v))return fb('bad',CP?CP.notNumberMsg(raw,'2.45 or 6.02E23'):'Type a number, e.g. 2.45 or 6.02E23.');
+ const target=q.sf&&q.answer!==0?Number(q.answer.toPrecision(q.sf)):q.answer;
+ if(Math.abs(v-q.answer)>Math.max(Math.abs(q.answer)*(q.tol??0.01),q.abs??1e-9)&&Math.abs(v-target)>Math.abs(target)*1e-9){
+  if(q.trap&&Number.isInteger(v)&&q.trap[v])return miss('trap','🔎 '+q.trap[v]);
+  if(q.traps)for(const [tv,msg] of q.traps)if(Math.abs(v-tv)<=Math.abs(tv)*0.02)return miss('trap','🔎 '+msg);
+  if(Math.abs(v+q.answer)<=Math.max(Math.abs(q.answer)*(q.tol??0.01),q.abs??1e-9))return miss('sign','🔎 Check the sign. 💡 '+q.hint);
+  const k=v/q.answer;if(Math.abs(k-1000)<20||Math.abs(k-0.001)<2e-5)return miss('x1000','🔎 Check your units: J vs kJ, or s vs min. 💡 '+q.hint);
+  if(Math.abs(k-60)<1||Math.abs(k-1/60)<3e-4)return miss('units','🔎 Off by a factor of 60: check seconds vs minutes. 💡 '+q.hint);
+  return miss('','🔎 Not quite. 💡 '+q.hint)}
+ if(q.sf&&q.answer!==0&&sfCount(raw)!==q.sf){if(!state.missed){state.missed=true;ddLog(false,'sigfigs')}return fb('bad',CP?CP.sfCloseMsg(raw,q.sf,esc(fmt(q.answer,q.sf))+(q.unit?" "+q.unit:"")):`✏️ Your math is right! Now round to <b>${q.sf} significant figures</b>.`)}
+ finish(false)}
+function results(){const z=state.quiz,s=z.res.filter(r=>r.ok).length;state.done=true;state.q=null;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).classList.add('hidden'));$('nextBottom').classList.add('hidden');$('hintBox').className='hintbox';fb('','');
+ const missed={};z.res.forEach(r=>{if(!r.ok)(missed[r.topic]=missed[r.topic]||{n:0,from:r.from}).n++});
+ const plan=Object.entries(missed).map(([t,v])=>`<li><b>${esc(t)}</b>${v.n>1?` (×${v.n})`:''}: practice in <button type="button" class="linkbtn" data-go="${v.from}">${MODES.find(m=>m.id===v.from).icon} ${MODES.find(m=>m.id===v.from).title}</button></li>`).join('');
+ $('qArea').innerHTML=`<div class="results"><p class="prompt">Skill Check done!</p><div class="score">${s} / ${z.n}</div><p>${s>=9?'Outstanding. You crossed the finish line first.':s>=8?'Great work: ready for the exam.':s>=6?'Close! Practice the topics below.':'Good start. Work through the topics below, then try again.'}</p>
+  ${plan?`<p><b>Your study plan:</b></p><ul class="plan">${plan}</ul>`:'<p>No misses. 🎉</p>'}<button type="button" class="btn check" id="again">Start a new Skill Check</button></div>`;
+ $('qArea').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.go;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()});
+ $('again').onclick=()=>{startQuiz();next();goTop()};$('newBtn').textContent='New Skill Check ↻';
+ if(s>J.quizBest){J.quizBest=s;badgeCheck();saveJ();renderJ()}
+ if(s>=8){if(window.ddParty&&ddParty.big)ddParty.big();confetti()}}
+function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+state.q.hint+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 OpenStax ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
+/* matched video, or the OpenStax section when Dr. Dan has no matching video */
+const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function video(){const q=state.q;if(!q)return;const v=VIDEO_FOR[q.video],r=READ[q.sec];
+ $('vidCard').innerHTML=(v?`<small>🎯 Matched to this question</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:`<small>📖 No Dr. Dan video for this one yet</small>`)+`<div class="tip"><a href="${r[1]}" target="_blank" rel="noopener">Read OpenStax ${esc(r[0])}</a></div>`;
+ $('vwrap').classList.toggle('hidden',!v);const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:'';
+ $('player').dataset.want=src;if(v&&$('videoPanel').open&&$('player').src!==src)$('player').src=src}
+function openVideo(){$('videoPanel').open=true;if($('player').dataset.want)$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
+$('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src&&$('player').dataset.want)$('player').src=$('player').dataset.want});
+$('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`).join('');
+function revealFb(){if(!window.ddView||!$('fb').innerHTML)return;const nb=$('nextBottom');ddView.reveal(nb.classList.contains('hidden')?$('fb'):nb,{keep:$('qArea').querySelector('.prompt')||$('practice')})}/* show Next too, so it is not hidden under a phone's browser bar */
+function checkShow(){check();revealFb()}
+$('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;
+$('showBtn').onclick=()=>{if(!state.done){finish(true);revealFb()}};
+$('newBtn').onclick=()=>{if(state.mode==='quiz'&&(!state.quiz||(state.quiz.i>=state.quiz.n&&!state.q)))startQuiz();next()};
+$('nextBottom').onclick=()=>{next();goTop();setTimeout(()=>{const f=$('qArea').querySelector('.opt,#numIn,.chip');if(f)f.focus({preventScroll:true})},300)};
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ()}}
+if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;
+ if(t==='INPUT'){if(e.key==='Enter'&&e.target.id==='numIn'){e.preventDefault();state.done?$('nextBottom').click():checkShow()}return}
+ if(t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
+ const bs=[...$('qArea').querySelectorAll('.opt,.chip')];if(/^[1-9]$/.test(e.key)&&bs[e.key-1]&&!bs[e.key-1].disabled){bs[e.key-1].click();return}
+ if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();state.done?(state.q?$('nextBottom').click():null):checkShow()}});
+/* Self-audit: run audit() in the console (tools/check.js does much more) */
+function audit(n=200){const bad=[],note=m=>{if(bad.length<40)bad.push(m)};
+ for(const m of MODES){if(m.id==='quiz')continue;for(let i=0;i<n;i++){let q;try{q=GEN[m.id]()}catch(e){note(m.id+': throws '+e.message);break}
+   if(!q.prompt||!q.hint||!q.why)note(m.id+': missing prompt/hint/why');if(q.video&&!VIDEO_FOR[q.video])note(m.id+': unknown video '+q.video);if(!READ[q.sec])note(m.id+': no section');
+   if(q.type==='mc'){if(!q.options.includes(q.answer))note(m.id+': answer not in options ('+q.answer+')');if(new Set(q.options).size!==q.options.length)note(m.id+': duplicate options');if(q.options.length<3)note(m.id+': too few options');
+    q.options.forEach(o=>{if(o!==q.answer&&!(q.whyNot&&q.whyNot[o]))note(m.id+': no why-not for '+o)})}
+   else if(q.type==='num'){if(!Number.isFinite(q.answer))note(m.id+': non-finite answer');else if(q.sf){const sh=fmt(q.answer,q.sf);if(sfCount(sh)!==q.sf||Math.abs(parseNum(sh)-q.answer)>Math.abs(q.answer)*(q.tol??0.01))note(m.id+': displayed answer '+sh+' would not pass')}}
+   else if(q.type!=='tap')note(m.id+': unknown type '+q.type)}}
+ return bad.length?bad:'OK · '+(MODES.length-1)+' modes × '+n+' questions'}
+buildModes();renderJ();if(state.mode==='quiz')startQuiz();next();
+if(window.ddTour)ddTour.init({id:'kinetics',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!deep});
+/* 📺 Present to class (present.js): ?present or Shift+P sends multiple-choice questions to the Final Boss Class Game.
+   Collision Track questions are left out: they need the live simulation on each student's screen. */
+function cgpMake(n){const out=[],seen=new Set(),mc=MODES.filter(m=>m.id!=='quiz'&&m.id!=='track');
+ for(let k=0;k<n*25&&out.length<n;k++){const m=mc[k%mc.length];let q;try{q=GEN[m.id]()}catch(e){continue}if(!q||q.type!=='mc'||!Array.isArray(q.options)||q.sim)continue;
+  const wrong=q.options.filter(o=>o!==q.answer);if(wrong.length<3||seen.has(q.prompt+q.answer))continue;seen.add(q.prompt+q.answer);const w3=shuf(wrong).slice(0,3);
+  out.push({t:q.topic||m.title,q:q.prompt+(q.html?`<div>${q.html}</div>`:''),c:[q.answer,...w3],x:['',...w3.map(o=>(q.whyNot&&q.whyNot[o])||'')],h:q.hint,w:q.why})}
+ return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return state.course},make:cgpMake,hostIn:'#qArea'})});
+</script>
+</body></html>
