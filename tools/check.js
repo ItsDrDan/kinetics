@@ -35,7 +35,7 @@ sandbox.fmt = (x, s = 3) => CP.fmt(x, s);
 vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,AVG_RX,STOICH,CATS,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,simModel,sfAmbigOK,spU,eqStr,ts,tsPlain});', sandbox);
 const G = sandbox;
 
-let fails = 0, checks = 0, ambigN = 0; const seen = new Set();
+let fails = 0, checks = 0, ambigN = 0, avg2 = 0; const seen = new Set();
 function ok(cond, msg) { checks++; if (!cond) { fails++; if (!seen.has(msg) && seen.size < 60) { seen.add(msg); console.log('FAIL  ' + msg); } } }
 const close = (a, b, rel = 0.005) => Math.abs(a - b) <= Math.abs(b) * rel + 1e-12;
 const strip = s => String(s).replace(/<[^>]+>/g, ' ');
@@ -59,7 +59,12 @@ function generic(q, tag) {
     q.options.forEach(o => { if (o !== q.answer) ok(q.whyNot && q.whyNot[o], tag + ': no why-not for "' + o + '"'); });
   } else if (q.type === 'num') {
     ok(Number.isFinite(q.answer), tag + ': non-finite answer');
-    if (q.sf) { const sh = CP.fmt(q.answer, q.sf); ok(CP.sfCount(sh) === q.sf && close(CP.parseValue(sh), q.answer, q.tol ?? 0.01), tag + ': shown answer ' + sh + ' would not pass'); }
+    if (q.sf) { const sh = CP.fmt(q.answer, q.sf); const passes = t => Math.abs(CP.parseValue(t) - q.answer) <= Math.max(Math.abs(q.answer) * (q.tol ?? 0.01), q.abs ?? 1e-9);
+      ok(CP.sfCount(sh) === q.sf && passes(sh), tag + ': shown answer ' + sh + ' would not pass');
+      (q.sfAlso || []).forEach(n => { const t = CP.fmt(q.answer, n); ok(passes(t), tag + ': ' + n + '-sf form ' + t + ' would not pass'); });
+      if (q.chk && q.chk.kind === 'avg' && q.sf < 3) { avg2++;   /* subtraction rule: both ways of rounding the 2-sf result at a 5 pass */
+        const e = Math.floor(Math.log10(q.answer)) - 1, lo = Math.floor(q.answer / 10 ** e) * 10 ** e, hi = lo + 10 ** e;
+        [lo, hi].forEach(v => { if (Math.abs(v - q.answer) <= 0.5 * 10 ** e + 1e-15) ok(passes(String(v)), tag + ': 2-sf rounding ' + v + ' of ' + q.answer + ' is rejected'); }); } }
     else ok(Number.isInteger(q.answer), tag + ': answer without sig figs should be a whole number');
     if (q.sf && q.answer !== 0) {   /* v1.2 trailing zeros: a plain round number equal to the rounded answer counts */
       const r = Number(q.answer.toPrecision(q.sf)), plain = String(r);
@@ -322,6 +327,6 @@ function simSuite() {
 const per = { track: checkTrack, rates: q => (q.chk.kind === 'units' || q.chk.kind === 'overall') ? checkRatesSimple(q) : ['rel', 'rexpr', 'avg', 'curve', 'compare'].includes(q.chk.kind) ? checkRates12(q) : checkRates(q), plots: checkPlots, arr: q => { checkArr(q); checkArr13(q); }, mech: q => { checkMech(q); checkMech13(q); } };
 for (const m of Object.keys(G.GEN)) for (let i = 0; i < N; i++) { let q; try { q = G.GEN[m](); } catch (e) { ok(false, m + ': throws ' + e.stack.split('\n').slice(0, 2).join(' ')); continue; } generic(q, m + '/' + (q.topic || '?')); try { per[m](q); } catch (e) { ok(false, m + ' check throws ' + e.message); } }
 simSuite();
-console.log(`trailing-zero answers checked: ${ambigN}`);
+console.log(`trailing-zero answers checked: ${ambigN} · 2-sf average-rate answers checked: ${avg2}`);
 console.log(`${fails ? '❌' : '✅'} ${checks} checks, ${fails} failed (${N} questions per mode)`);
 process.exit(fails ? 1 : 0);

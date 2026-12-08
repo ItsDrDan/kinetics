@@ -2,7 +2,7 @@
 
 Study game for CHEM 1B, matched to OpenStax *Chemistry 2e* Chapter 12 (12.1–12.7: rates, factors, rate laws, integrated rate laws, collision theory, mechanisms, catalysis). Live at https://itsdrdan.github.io/kinetics/ (after it is published).
 
-Current version: 1.4
+Current version: 1.5
 
 - v1.4: equations typeset the way OpenStax prints them (italic *k*, *t*, *T*, *E*ₐ, *t*₁/₂; stacked fractions; true minus signs), chemical equations centered in their own box, worked answers shown as centered step-by-step equations with units, and every diagram restyled (grid, axis values, arrow axes, shaded curves, labels that clear the lines). `tools/check.js` now also checks that typesetting never changes the text and that each worked answer ends on the keyed value.
 - `index.html`: the whole game (standalone). Built from `Study Games/game-template.html` with Crystal Field Day!'s engine; loads the shared `chemparse.v2.js`, `tour.v2.js`, `games/track.js`, `present.js`, `icons.js`, `embed.js` (Canvas height + `ddView`) and `party.v1.js`.
