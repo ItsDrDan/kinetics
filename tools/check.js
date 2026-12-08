@@ -14,6 +14,9 @@
        equation balances atoms and charge, and that the hand-written overall equation equals the sum of the steps.
      · Collision Track: the keyed factor (×2, ×4, …) from rate = k[A][B]; then runs the simulation itself and checks it
        agrees (×2 in [A] → ≈ ×2 rate, ×2 both → ≈ ×4, hotter → faster, catalyst → faster, collisions change little with T).
+     · v1.3: reaction rates (12.1) from the table it reads, its own rate expressions; rate laws for every mechanism found
+       NUMERICALLY (fast equilibria solved by bisection, exponents from doubling each concentration) and compared with the
+       literature rate laws; energy-distribution fractions from the closed-form tail Q(3/2, x).
    Plus every question: answer among the options, no duplicate options, a why-not for every wrong option, a hint, a why,
    a known video or OpenStax section, and a numeric answer whose displayed form passes the sig-fig rule. Exit code 1 on failure. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -29,7 +32,7 @@ if (!fs.existsSync(cpPath)) { console.error('chemparse.v2.js not found next to t
 vm.runInNewContext(fs.readFileSync(cpPath, 'utf8'), sandbox);
 const CP = sandbox.window.ChemParse || sandbox.ChemParse;
 sandbox.fmt = (x, s = 3) => CP.fmt(x, s);
-vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,simModel,sfAmbigOK,spU,eqStr});', sandbox);
+vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,AVG_RX,STOICH,CATS,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,simModel,sfAmbigOK,spU,eqStr});', sandbox);
 const G = sandbox;
 
 let fails = 0, checks = 0, ambigN = 0; const seen = new Set();
@@ -142,7 +145,8 @@ function checkArr(q) {
     const need = [c.R, c.P, c.peak].concat(c.ask === 'cat' ? [c.cat] : []); need.forEach(v => ok(txt.includes(v), 'hill: energy ' + v + ' not labeled on the diagram'));
     ok(c.peak > Math.max(c.R, c.P), 'hill: peak not above both ends'); if (c.ask === 'cat') ok(c.cat < c.peak && c.cat > Math.max(c.R, c.P), 'hill: catalyzed peak out of place');
     const key = { ea: c.peak - c.R, dh: c.P - c.R, rev: c.peak - c.P, cat: c.cat - c.R }[c.ask];
-    if (c.ask === 'exo') ok(q.answer.startsWith(c.P < c.R ? 'Exothermic' : 'Endothermic'), 'hill exo/endo');
+    if (c.ask === 'ts') { /* checked in checkArr13 */ }
+    else if (c.ask === 'exo') ok(q.answer.startsWith(c.P < c.R ? 'Exothermic' : 'Endothermic'), 'hill exo/endo');
     else ok(q.answer === key, `hill ${c.ask}: keyed ${q.answer}, diagram says ${key}`);
     if (q.trap) Object.keys(q.trap).forEach(v => ok(+v !== q.answer, 'hill: trap equals answer'));
   }
@@ -199,6 +203,82 @@ function checkMech(q) {
   if (c.kind === 'molec') { const n = Object.values(A.S[c.i].l).reduce((a, b) => a + b, 0); ok(q.answer.startsWith(['', 'Uni', 'Bi', 'Ter'][n]), 'molecularity keyed ' + q.answer); }
 }
 
+/* ---------- 📊 12.1 reaction rates (v1.3) ---------- */
+const FRAC = { 1: '', 2: '½ ', 3: '⅓ ', 4: '¼ ', 5: '⅕ ', 6: '⅙ ' };
+function myRateExpr(raw) { const e = eq(raw), t = (k, n, minus) => `${minus ? '−' : ''}${FRAC[n]}Δ[${U(k)}]/Δt`;
+  return 'rate = ' + [...Object.entries(e.l).map(([k, n]) => t(k, n, true)), ...Object.entries(e.r).map(([k, n]) => t(k, n, false))].join(' = '); }
+function checkRates12(q) {
+  const c = q.chk;
+  if (c.kind === 'rel') { const e = eq(c.eq), co = k => e.l[k] || e.r[k], role = k => e.l[k] ? 'used up' : 'formed';
+    ok(balanced(e), 'rel: equation does not balance ' + c.eq); ok(close(q.answer, c.rx * co(c.Y) / co(c.X), 1e-9), 'rel: keyed ' + q.answer);
+    ok(strip(q.prompt).includes(`${U(c.X)} is ${role(c.X)}`) && strip(q.prompt).includes(`${U(c.Y)} ${role(c.Y)}`), 'rel: prompt says used up/formed wrongly'); }
+  if (c.kind === 'rexpr') { ok(balanced(eq(c.eq)), 'rexpr: equation does not balance'); ok(q.answer === myRateExpr(c.eq), 'rexpr: keyed ' + q.answer + ' vs ' + myRateExpr(c.eq)); }
+  if (c.kind === 'avg') { const rows = [...q.html.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m => [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map(x => num(x[1])));
+    const e = eq(c.eq), a = rows[c.i], b = rows[c.j], r = (a[1] - b[1]) / (b[0] - a[0]), cA = e.l[c.A];
+    const want = c.ask === 'A' ? r : c.ask === 'P' ? r * e.r[c.P] / cA : r / cA; ok(close(q.answer, want, 1e-6), `avg rate (${c.ask}): keyed ${q.answer}, table gives ${want}`);
+    ok(want > 0, 'avg: rate should be positive'); const o = { H2O2: 1, N2O5: 1, NO2: 2, HI: 2 }[c.A], t = rows.map(x => x[0]), A = rows.map(x => x[1]);
+    ok(fit(t, o === 1 ? A.map(Math.log) : A.map(x => 1 / x)).r2 > 0.9995, 'avg: data do not follow the real order of ' + c.A); ok(balanced(e), 'avg: equation does not balance'); }
+  if (c.kind === 'curve') ok(q.answer.startsWith({ inst: '② the tangent', init: 'The initial rate', flat: 'Less reactant' }[c.k]), 'curve ' + c.k + ': keyed ' + q.answer);
+  if (c.kind === 'compare') { const rows = [...q.html.matchAll(/<tr>(.*?)<\/tr>/g)].slice(1).map(m => [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map(x => num(x[1])));
+    const early = rows[0][1] - rows[2][1], late = rows[2][1] - rows[4][1]; ok(early > late && q.answer.startsWith('From 0 '), 'compare: keyed ' + q.answer + ' (early ' + early + ', late ' + late + ')'); }
+}
+G.STOICH.forEach(r => ok(balanced(eq(r)), 'stoich data: ' + r + ' does not balance'));
+G.AVG_RX.forEach(r => ok(balanced(eq(r.eq)), 'avg data: ' + r.eq + ' does not balance'));
+
+/* ---------- 🧩 rate law a mechanism predicts, found numerically (v1.3) ----------
+   Independent of the game's algebra: give every measurable species a concentration, solve each fast equilibrium for its
+   intermediate by bisection (k1·Π[left] = k−1·Π[right]), compute the slow step's rate, then double each concentration in
+   turn: the exponent is log2(rate ratio). */
+const prodC = (side, c) => Object.entries(side).reduce((p, [k, n]) => p * c[k] ** n, 1);
+function solveInter(M, c, I) { const S = M.steps.map(eq), i = S.findIndex((e, j) => j < M.slow && /<=>/.test(M.steps[j]) && e.r[I]); if (i < 0) return NaN;
+  const e = S[i], k1 = 2.7, km1 = 0.9; let lo = 1e-15, hi = 1e9;
+  for (let it = 0; it < 300; it++) { const mid = Math.sqrt(lo * hi); const cc = Object.assign({}, c, { [I]: mid }); if (k1 * prodC(e.l, cc) - km1 * prodC(e.r, cc) > 0) lo = mid; else hi = mid; }
+  return Math.sqrt(lo * hi); }
+function numLaw(M) { const A = analyze(M), S = A.S, slow = S[M.slow], sp = new Set(); S.forEach(e => [...Object.keys(e.l), ...Object.keys(e.r)].forEach(k => sp.add(k)));
+  const meas = [...sp].filter(k => !A.inter.includes(k)), base = {}; meas.forEach((k, i) => base[k] = 0.13 + 0.17 * i);
+  const rate = c => { const cc = Object.assign({}, c); for (const I of Object.keys(slow.l)) if (A.inter.includes(I)) cc[I] = solveInter(M, c, I); return 3.3 * prodC(slow.l, cc); };
+  const r0 = rate(base), ex = {}; meas.forEach(k => { const n = Math.log2(rate(Object.assign({}, base, { [k]: base[k] * 2 })) / r0); ok(Math.abs(n - Math.round(n)) < 1e-6, 'numLaw: non-integer exponent for ' + k + ' in ' + M.id); if (Math.round(n)) ex[U(k)] = Math.round(n); });
+  return ex; }
+function interExps(M, I) { const A = analyze(M), sp = new Set(); A.S.forEach(e => [...Object.keys(e.l), ...Object.keys(e.r)].forEach(k => sp.add(k)));
+  const meas = [...sp].filter(k => !A.inter.includes(k)), base = {}, e = A.S[M.steps.findIndex(s => /<=>/.test(s))], cI = e.r[I]; meas.forEach((k, i) => base[k] = 0.11 + 0.19 * i);
+  const i0 = solveInter(M, base, I), ex = {}; meas.forEach(k => { const n = cI * Math.log2(solveInter(M, Object.assign({}, base, { [k]: base[k] * 2 }), I) / i0); if (Math.abs(n) > 1e-6) { ok(Math.abs(n - Math.round(n)) < 1e-6, 'interExps: non-integer'); ex[U(k)] = Math.round(n); } });
+  return { ex, cI }; }
+const SUPN = { '²': 2, '³': 3, '⁴': 4 };
+function parseLaw(str) { /* 'rate = k[NO]²[Br₂]/[O₂]' → {NO:2, Br₂:1, O₂:-1} (keys as displayed) */
+  const body = str.replace(/^.*?=\s*k[₂]?K?/, ''), [top, bot = ''] = body.split('/'), out = {};
+  for (const [part, sgn] of [[top, 1], [bot, -1]]) for (const m of part.matchAll(/\[([^\]]+)\]([²³⁴]?)/g)) out[m[1]] = (out[m[1]] || 0) + sgn * (m[2] ? SUPN[m[2]] : 1);
+  return out; }
+const sameLaw = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+/* literature rate laws for the fast-equilibrium mechanisms (the mechanism must reproduce the experiment) */
+const REAL_FE = { nobr: { NO: 2, 'Br₂': 1 }, noh2: { NO: 2, 'H₂': 1 }, nocl: { NO: 2, 'Cl₂': 1 }, noox: { NO: 2, 'O₂': 1 }, hi: { 'H₂': 1, 'I₂': 1 }, o3: { 'O₃': 2, 'O₂': -1 } };
+G.MECH.filter(M => M.fastEq).forEach(M => { ok(REAL_FE[M.id], 'fast-eq mechanism ' + M.id + ' has no literature rate law here'); if (REAL_FE[M.id]) ok(sameLaw(numLaw(M), REAL_FE[M.id]), 'fast-eq mechanism ' + M.id + ' predicts ' + JSON.stringify(numLaw(M)) + ', experiment ' + JSON.stringify(REAL_FE[M.id])); });
+const HET_ORDER = ['Adsorption', 'Activation', 'Reaction', 'Desorption'];
+function checkMech13(q) { const c = q.chk, M = G.MECH.find(m => m.id === c.id);
+  if (c.kind === 'felaw') { ok(M && M.fastEq, 'felaw: not a fast-equilibrium mechanism'); ok(sameLaw(parseLaw(q.answer), numLaw(M)), 'felaw ' + M.id + ': keyed ' + q.answer + ' vs ' + JSON.stringify(numLaw(M)));
+    q.options.filter(o => o !== q.answer).forEach(o => ok(!sameLaw(parseLaw(o), numLaw(M)), 'felaw: a wrong option is also right: ' + o)); }
+  if (c.kind === 'law') ok(sameLaw(parseLaw(q.answer), numLaw(M)), 'law ' + M.id + ': keyed ' + q.answer + ' vs numeric ' + JSON.stringify(numLaw(M)));
+  if (c.kind === 'consistent') { const fits = sameLaw(parseLaw(c.given), numLaw(M)); ok(q.answer.startsWith(fits ? 'Yes: the steps add up' : 'No: the mechanism predicts'), 'consistent ' + M.id + ': given ' + c.given + ', keyed ' + q.answer); }
+  if (c.kind === 'iexpr') { const I = analyze(M).inter.find(k => q.answer.startsWith('[' + U(k) + ']')); ok(I, 'iexpr: answer does not start with an intermediate'); if (!I) return;
+    const { ex, cI } = interExps(M, I), [lhs, rhs] = q.answer.split(' = '); ok(lhs === `[${U(I)}]${cI > 1 ? '²³'[cI - 2] : ''}`, 'iexpr: left side ' + lhs);
+    ok(/^K\[/.test(rhs) && sameLaw(parseLaw('rate = k' + rhs.slice(1)), ex), 'iexpr ' + M.id + ': keyed ' + rhs + ' vs ' + JSON.stringify(ex));
+    q.options.filter(o => o !== q.answer).forEach(o => ok(o.split(' = ')[1] !== rhs, 'iexpr: duplicate right side')); }
+  if (c.kind === 'cattype') ok(q.answer.startsWith(c.c === c.r ? 'Homogeneous' : 'Heterogeneous'), 'catalyst type: ' + c.c + '/' + c.r + ' keyed ' + q.answer);
+  if (c.kind === 'surface') ok(q.answer.startsWith(HET_ORDER[c.i]), 'surface panel ' + c.i + ' keyed ' + q.answer);
+  if (c.kind === 'enzyme') ok(['The active site', 'It holds the substrate in a good position, giving a path with a lower Ea'].includes(q.answer), 'enzyme keyed ' + q.answer);
+}
+G.CATS.forEach(C => ok(['s', 'l', 'g', 'aq'].includes(C.c) && ['s', 'l', 'g', 'aq'].includes(C.r), 'catalyst data phases'));
+
+/* ---------- 🔥 energy distribution (v1.3): fraction past Ea from the closed form Q(3/2, x) = erfc(√x) + 2√(x/π)·e^(−x) ---------- */
+function erfc(x) { const t = 1 / (1 + 0.5 * x), y = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return y; }
+const tail = x => erfc(Math.sqrt(x)) + 2 * Math.sqrt(x / Math.PI) * Math.exp(-x);
+function checkArr13(q) { const c = q.chk;
+  if (c.kind === 'mb') { ok(close(c.fa, tail(5), 0.03), 'mb: cool fraction ' + c.fa + ' vs ' + tail(5));
+    if (c.k === 'heat') { ok(close(c.fb, tail(5 / 1.6), 0.03), 'mb: hot fraction'); ok(c.fb > 2 * c.fa && q.answer.startsWith('A much bigger share'), 'mb heat keyed ' + q.answer); }
+    if (c.k === 'cat') { ok(close(c.fc, tail(3), 0.03), 'mb: catalyst fraction'); ok(c.fc > c.fa && q.answer.startsWith('It moves the Ea line left'), 'mb cat keyed ' + q.answer); } }
+  if (c.kind === 'mbwhich') ok(q.answer.startsWith('Curve ' + '①②'[c.hot - 1]), 'mb which curve keyed ' + q.answer);
+  if (c.kind === 'hill' && c.ask === 'ts') ok(q.answer.startsWith('The activated complex'), 'hill ts keyed ' + q.answer);
+}
+
 /* ---------- 🏁 Collision Track ---------- */
 function checkTrack(q) {
   const c = q.chk, lab = { 2: '×2', 4: '×4', 9: '×9', 0.5: '×½', 0.25: '×¼', 3: '×3' };
@@ -233,7 +313,7 @@ function simSuite() {
 }
 
 /* ---------- run ---------- */
-const per = { track: checkTrack, rates: q => (q.chk.kind === 'units' || q.chk.kind === 'overall') ? checkRatesSimple(q) : checkRates(q), plots: checkPlots, arr: checkArr, mech: checkMech };
+const per = { track: checkTrack, rates: q => (q.chk.kind === 'units' || q.chk.kind === 'overall') ? checkRatesSimple(q) : ['rel', 'rexpr', 'avg', 'curve', 'compare'].includes(q.chk.kind) ? checkRates12(q) : checkRates(q), plots: checkPlots, arr: q => { checkArr(q); checkArr13(q); }, mech: q => { checkMech(q); checkMech13(q); } };
 for (const m of Object.keys(G.GEN)) for (let i = 0; i < N; i++) { let q; try { q = G.GEN[m](); } catch (e) { ok(false, m + ': throws ' + e.stack.split('\n').slice(0, 2).join(' ')); continue; } generic(q, m + '/' + (q.topic || '?')); try { per[m](q); } catch (e) { ok(false, m + ' check throws ' + e.message); } }
 simSuite();
 console.log(`trailing-zero answers checked: ${ambigN}`);

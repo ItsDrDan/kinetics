@@ -82,6 +82,8 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .dtable{border-collapse:collapse;margin:0 auto;font-size:16px;font-variant-numeric:tabular-nums}.dtable th,.dtable td{border:1px solid #dbe5ee;padding:6px 10px}.dtable th{background:#eef6fd;font-size:14px}
 .dtable.wide td:first-child,.dtable.wide th:first-child{background:#eef6fd;font-weight:800;white-space:nowrap}
 .plots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.plots figure{margin:0;background:#fff;border:1px solid #e3eaf0;border-radius:12px;padding:4px}.plots figcaption{font-size:14px;font-weight:900}
+svg.flow{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}.flowcap{font-size:13.5px;color:#5c6a75;margin:2px auto 8px;max-width:460px;font-weight:600}
+.derive{display:grid;gap:8px;margin:10px 0 4px;text-align:left}.dstep{border-radius:12px;padding:8px 11px;border:2px solid;font-size:15px;line-height:1.55}.dstep b:first-child{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}.dstep.fe{background:#eef6fd;border-color:#9cc3e4}.dstep.sl{background:#fff1ee;border-color:#eea99f}.dstep.sw{background:#edf8f0;border-color:#9ccfaa}.iv{background:#ffe3b8;border-radius:6px;padding:0 3px;font-weight:800}
 ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-size:18px;line-height:1.9}ol.mech em{font-style:normal;font-size:12px;font-weight:900;text-transform:uppercase;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e5f6ea;color:#2f6e3f;white-space:nowrap}ol.mech em.slow{background:#fde3df;color:#b4473c}
 .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
 .chip{min-height:52px;min-width:72px;padding:8px 16px;border-radius:14px;border:2px solid #cfdbe6;border-bottom-width:4px;background:#fff;font-size:19px;font-weight:800;cursor:pointer}
@@ -161,10 +163,10 @@ const GAME_ICON='🏁';
 const GAME_KEY='itsdrdan-kinetics';
 const MODES=[
  {id:'track',title:'Collision Track',short:'Sim: concentration, T, catalyst',icon:'🏁',mb:'#e7f6e9',ma:'#6fb07f'},
- {id:'rates',title:'Initial Rates',short:'Rate laws and k from data',icon:'📊',mb:'#e6f2ff',ma:'#6fa3d6'},
+ {id:'rates',title:'Rates & Rate Laws',short:'Average rates, rate laws, k',icon:'📊',mb:'#e6f2ff',ma:'#6fa3d6'},
  {id:'plots',title:'Straight-Line Plots',short:'Integrated rate laws, half-life',icon:'📈',mb:'#f1ebff',ma:'#9a7fd4'},
  {id:'arr',title:'Arrhenius Hill',short:'Energy diagrams, Ea, ln k vs 1/T',icon:'🔥',mb:'#fff1e3',ma:'#e09a52'},
- {id:'mech',title:'Mechanism Builder',short:'Slow step, intermediates, catalysts',icon:'🧩',mb:'#fff8dc',ma:'#d1a93c'},
+ {id:'mech',title:'Mechanism Builder',short:'Slow steps, fast equilibria, catalysts',icon:'🧩',mb:'#fff8dc',ma:'#d1a93c'},
  {id:'quiz',title:'Skill Check',short:'10 questions + a study plan',icon:'🎯',mb:'#ffe9ec',ma:'#d9707e'}];
 const READ={'12.1':['12.1 Chemical reaction rates','https://openstax.org/books/chemistry-2e/pages/12-1-chemical-reaction-rates'],
  '12.2':['12.2 Factors affecting reaction rates','https://openstax.org/books/chemistry-2e/pages/12-2-factors-affecting-reaction-rates'],
@@ -179,6 +181,7 @@ const VIDEO_FOR={collide:['qatdA_ALnx8',130,'Collision theory: why some collisio
 
 
 const REFERENCE=[
+ ['Reaction rate','For aA → cC: rate = −(1/a)Δ[A]/Δt = (1/c)Δ[C]/Δt. <b>Average rate</b>: slope of the line between two points on a [A] vs t curve. <b>Instantaneous rate</b>: slope of the tangent line at one time. <b>Initial rate</b>: the tangent at t = 0.'],
  ['Rate law','rate = k[A]<sup>m</sup>[B]<sup>n</sup>. The orders m and n come from experiments, <b>not</b> from the coefficients. Overall order = m + n.'],
  ['Method of initial rates','Pick two trials where only one concentration changes: (concentration ratio)<sup>n</sup> = (rate ratio). Doubling [A] gives ×1 (zero order), ×2 (first), ×4 (second).'],
  ['Units of k (rate in M/s)','<table><tr><th>Overall order</th><th>k units</th></tr><tr><td>0</td><td>M/s</td></tr><tr><td>1</td><td>s⁻¹</td></tr><tr><td>2</td><td>M⁻¹·s⁻¹</td></tr><tr><td>3</td><td>M⁻²·s⁻¹</td></tr></table>'],
@@ -187,13 +190,15 @@ const REFERENCE=[
  ['Arrhenius equation','k = A·e<sup>−Ea/RT</sup> · ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂) · ln k vs 1/T: slope = −Ea/R. R = 8.314 J/(mol·K); T in kelvin (K = °C + 273.15); Ea in J/mol (÷1000 for kJ).'],
  ['Energy diagrams','Ea = peak − reactants · ΔH = products − reactants · Ea(reverse) = Ea(forward) − ΔH. A catalyst lowers Ea (both directions) but not ΔH.'],
  ['Mechanisms','The slow step is rate-determining. For an elementary step, exponents = coefficients. Intermediate: made, then used up. Catalyst: used, then made again. Neither is in the overall equation.'],
+ ['Fast equilibrium, then slow step','① Fast ⇌ step: forward rate = reverse rate, so [intermediate] = K × [reactants of that step] ÷ [its other products]. ② Write the slow step’s rate law. ③ Swap the intermediate out. The final rate law never contains an intermediate.'],
+ ['Catalysts','<b>Homogeneous</b>: same phase as the reactants (I⁻ in H₂O₂(aq); Cl atoms in ozone gas). <b>Heterogeneous</b>: a different phase, usually a solid surface (Pt in a catalytic converter): adsorption → bonds break → reaction → desorption. <b>Enzymes</b>: biological catalysts; the substrate binds in the active site.'],
  ['Rearranging','Practice rearranging these equations step by step in <a href="https://itsdrdan.github.io/algebratrainer/" target="_blank" rel="noopener">Algebra Trainer</a>.']];
 const TOUR_STEPS=[
- ['#modes','Pick a mode: Collision Track, Initial Rates, Straight-Line Plots, Arrhenius Hill, Mechanism Builder, or a 10-question Skill Check with a study plan.'],
+ ['#modes','Pick a mode: Collision Track, Rates & Rate Laws, Straight-Line Plots, Arrhenius Hill, Mechanism Builder, or a 10-question Skill Check with a study plan.'],
  ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. The meter then measures the new rate and compares it with your last setting.'],
  ['#qArea','Answer here: tap a choice or type a number (6.02E23 works). In 🧩 Mechanism Builder you sometimes tap the species instead.'],
  ['.btnrow','Check your answer. 💡 Hint gives a clue; 👀 Show Answer reveals it (no point). Then tap Next question, or New Question ↻ at the top to skip.'],
- ['#refPanel','Open the Reference for rate laws, units of k, integrated rate laws, half-lives and the Arrhenius equation.'],
+ ['#refPanel','Open the Reference for reaction rates, rate laws, units of k, fast equilibria, catalysts, integrated rate laws, half-lives and the Arrhenius equation.'],
  ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
  ['#journey','Your XP, level and badges. Saved on this device.']];
 
@@ -203,6 +208,7 @@ let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e)
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 const QS=new URLSearchParams(location.search),deep=QS.get('mode');
 const state={mode:MODES.some(m=>m.id===deep)?deep:MODES.some(m=>m.id===ui.mode)?ui.mode:MODES[0].id,course:(QS.get('course')||'').toUpperCase()==='3A'?'3A':'1B',q:null,sel:null,done:false,correct:0,streak:0,assist:0,quiz:null};
+if(state.course==='3A'){document.title=document.title.replace('CHEM 1B','CHEM 3A');document.querySelectorAll('.badge').forEach(b=>{b.textContent=b.textContent.replace('CHEM 1B','CHEM 3A')})}
 const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',CP=window.ChemParse||null;
 const parseNum=t=>CP?CP.parseValue(t):parseNumLocal(t),sfCount=s=>CP?CP.sfCount(s):sfCountLocal(s),fmt=(x,s=3)=>CP&&Number.isFinite(x)?CP.fmt(x,s):fmtLocal(x,s);
 function parseNumLocal(t){t=String(t).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>c==='⁻'?'-':c==='⁺'?'+':String(SUPS.indexOf(c))).replace(/\s+/g,'').replace(/[−–]/g,'-');
@@ -327,7 +333,10 @@ const TRACK=[
    {topic:'Rate constant k',sec:'12.5',video:'collide',chk:{kind:'k'},sim:{nA:12,nB:12,T:300,cat:false},prompt:'Which change makes the rate constant k bigger?',
     hint:'k = A·e<sup>−Ea/RT</sup>. Which change touches T or Ea?',why:'k = A·e<sup>−Ea/RT</sup>: raising <b>T</b> (or lowering Ea with a catalyst) makes k bigger. Concentrations change the rate, not k.'})},
  /* surface area and other factors (12.2) */
- ()=>{const k=pick(['surface','notfactor']);
+ ()=>{const k=pick(['surface','notfactor','nature']);
+  if(k==='nature')return mc('Ag⁺(aq) + Cl⁻(aq) → AgCl(s): ions in water just have to meet',[['C(s) + O₂(g) → CO₂(g): charcoal in air','Charcoal sits in air for years at room temperature: strong bonds must break first, so Ea is high.'],['2 H₂(g) + O₂(g) → 2 H₂O(g) with no spark','Without a spark, hydrogen and oxygen can sit mixed for years: the H–H and O=O bonds must break first.'],['N₂(g) + 3 H₂(g) → 2 NH₃(g) at room temperature','The N≡N triple bond is very strong, so this is extremely slow without a catalyst and heat.']],
+   {topic:'Factors that affect rate',sec:'12.2',video:'collide',chk:{kind:'factor'},sim:null,prompt:'The nature of the reactants matters. Which reaction is fastest at room temperature?',
+    hint:'Which one does not need any strong covalent bonds to break first?',why:'Oppositely charged <b>ions in solution</b> react almost the instant they meet: no strong bonds have to break. Reactions that must break strong covalent bonds (C–C, H–H, O=O, N≡N) have a high Ea and are slow at room temperature.'});
   if(k==='surface')return mc('Powder: more surface means more particles can be hit',[['The lump: it has more mass in one place','Only the atoms on the surface can be hit. A lump hides most of its atoms inside.'],['Same speed: same mass of zinc','Same mass, but very different surface area. Rate depends on how many particles can collide.'],['The lump: bigger pieces react harder','Bigger pieces have less surface for their mass, so fewer collisions per second.']],
    {topic:'Factors that affect rate',sec:'12.2',video:'collide',chk:{kind:'factor'},sim:null,prompt:'You add 1 g of zinc to the same acid two ways: one lump, or a fine powder. Which reacts faster?',
     hint:'Collisions can only happen at the surface of a solid.',why:'Breaking a solid into a powder exposes far more <b>surface area</b>, so many more acid particles collide with zinc each second.'});
@@ -386,6 +395,85 @@ const RATES=[
   return mc(ORD_OPT(n),[0,1,2,3,4].filter(x=>x!==n).map(x=>[ORD_OPT(x),x===rx.c[0]+rx.c[1]?'That adds the coefficients from the balanced equation. Add the exponents in the rate law instead.':'Add every exponent in the rate law (a reactant with no exponent written is first order).']),
    {topic:'Overall order',sec:'12.3',chk:{kind:'overall',n},prompt:`${rx.eq}<br>Experiments show <b>${law}</b>. What is the overall order?`,
     hint:'Overall order = the sum of the exponents in the rate law, not the coefficients in the equation.',why:`${rx.o.filter(x=>x).join(' + ')||'0'} = <b>${n}</b>, so the reaction is ${ord[n]} order overall.`})}];
+
+
+/* ---- 12.1 reaction rates: relative rates (coefficients), average and instantaneous rates (slopes) ---- */
+const STOICH=['2 H2O2 -> 2 H2O + O2','2 N2O5 -> 4 NO2 + O2','2 NH3 -> N2 + 3 H2','N2 + 3 H2 -> 2 NH3','4 NH3 + 5 O2 -> 4 NO + 6 H2O','2 NO + O2 -> 2 NO2','2 SO2 + O2 -> 2 SO3','H2 + I2 -> 2 HI','2 N2O -> 2 N2 + O2','CH4 + 2 O2 -> CO2 + 2 H2O'];
+const FR={1:'',2:'½ ',3:'⅓ ',4:'¼ ',5:'⅕ ',6:'⅙ '};
+/* rate = −(1/a)Δ[A]/Δt = (1/c)Δ[C]/Δt. mode: 'ok', or a wrong version: 'sign' (signs flipped), 'nofrac' (no 1/coefficient), 'times' (× coefficient) */
+function rateExpr(E,mode='ok'){const t=(s,n,neg)=>`${(mode==='sign'?!neg:neg)?'−':''}${mode==='nofrac'?'':mode==='times'?(n>1?n+' ':''):FR[n]}Δ[${spU(s)}]/Δt`;
+ return 'rate = '+[...Object.entries(E.l).map(([s,n])=>t(s,n,true)),...Object.entries(E.r).map(([s,n])=>t(s,n,false))].join(' = ')}
+/* dot picture of the coefficients: for every 2 used up, 1 is made… */
+function stoichSVG(E,hi=[]){const L=Object.entries(E.l),R=Object.entries(E.r),cols=[...L.map(x=>[...x,0]),...R.map(x=>[...x,1])],n=cols.length,W=360,H=150,gA=34,cw=(W-20-gA)/n;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="For every ${L.map(([a,b])=>b+' '+a).join(' and ')} used up, ${R.map(([a,b])=>b+' '+a).join(' and ')} form">`,x=10;
+ cols.forEach(([sp,c,side],i)=>{if(i===L.length){s+=`<text x="${x+gA/2}" y="58" text-anchor="middle" font-size="28" font-weight="900" fill="#8796a2">→</text>`;x+=gA}
+  const cx=x+cw/2,col=side?'#8a5cc7':'#3d8fd0';
+  if(hi.includes(sp))s+=`<rect x="${(x+3).toFixed(1)}" y="3" width="${(cw-6).toFixed(1)}" height="${H-6}" rx="12" fill="#fff6d8" stroke="#e6b93c" stroke-width="2"/>`;
+  for(let j=0;j<c;j++){const r=Math.floor(j/2),cxx=c===1?cx:cx+(j%2?9:-9);s+=`<circle cx="${cxx.toFixed(1)}" cy="${22+r*17}" r="7.5" fill="${col}" stroke="#22313b" stroke-width="1.2"/>`}
+  s+=`<text x="${cx.toFixed(1)}" y="${H-30}" text-anchor="middle" font-size="14" font-weight="900" fill="#22313b">${c>1?c+' ':''}${spU(sp)}</text><text x="${cx.toFixed(1)}" y="${H-13}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">${side?'made':'used up'}</text>`;x+=cw});
+ return s+'</svg>'}
+/* concentration–time data: real reactions with their real orders; the curve falls to 15–30% in four steps */
+const AVG_RX=[{eq:'2 H2O2 -> 2 H2O + O2',sp:'H2O2',o:1,u:'h'},{eq:'2 N2O5 -> 4 NO2 + O2',sp:'N2O5',o:1,u:'s'},{eq:'2 NO2 -> 2 NO + O2',sp:'NO2',o:2,u:'s'},{eq:'2 HI -> H2 + I2',sp:'HI',o:2,u:'min'}];
+function avgSet(){const rx=pick(AVG_RX),E=parseEq(rx.eq),A0=pick([1.00,0.800,0.500,0.250,0.100]),dt=pick(rx.u==='h'?[2,4,6]:rx.u==='min'?[5,10,20]:[50,100,200,500]),left=pick([0.15,0.2,0.25,0.3]);
+ const k=rx.o===1?Math.log(1/left)/(4*dt):(1/(A0*left)-1/A0)/(4*dt);
+ return {rx,E,A0,k,dt,pts:[0,1,2,3,4].map(i=>[i*dt,r3(conc(rx.o,A0,k,i*dt))])}}
+const avgTable=D=>tbl([`t (${D.rx.u})`,`[${spU(D.rx.sp)}] (M)`],D.pts.map(p=>[p[0],fmt(p[1],3)]));
+/* [A] vs t curve. opt.sec=[i,j]: dashed line through two data points (average rate); opt.tri: draw Δt and Δ[A];
+   opt.tan=t: green tangent line at time t (instantaneous rate); opt.labels: number the two lines ① ② */
+function curveSVG(D,opt={}){const W=360,H=224,x0=50,y0=188,xw=294,yh=168,T=4*D.dt,X=t=>(x0+t/T*xw).toFixed(1),Y=c=>(y0-c/D.A0*yh*0.95).toFixed(1),o=D.rx.o,cf=t=>conc(o,D.A0,D.k,t);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria||'Graph: the concentration of '+D.rx.sp+' falls quickly at first, then more slowly'}"><path d="M${x0} 6V${y0}H${W-6}" fill="none" stroke="#8796a2" stroke-width="2"/>`
+  +`<text x="13" y="${y0/2}" transform="rotate(-90 13 ${y0/2})" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">[${spU(D.rx.sp)}] (M)</text><text x="${x0+xw/2}" y="${H-3}" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">time (${D.rx.u}) →</text>`;
+ let d='';for(let i=0;i<=60;i++){const t=T*i/60;d+=(i?'L':'M')+X(t)+' '+Y(cf(t))}
+ s+=`<path d="${d}" fill="none" stroke="#3d8fd0" stroke-width="3.5" stroke-linecap="round"/>`;
+ if(opt.sec){const [i,j]=opt.sec,a=D.pts[i],b=D.pts[j],m=(b[1]-a[1])/(b[0]-a[0]),ta=Math.max(0,a[0]-D.dt*0.35),tb=Math.min(T,b[0]+D.dt*0.35);
+  if(opt.tri)s+=`<path d="M${X(a[0])} ${Y(a[1])}H${X(b[0])}V${Y(b[1])}" fill="none" stroke="#e09a52" stroke-width="2.5"/><text x="${((+X(a[0])+ +X(b[0]))/2).toFixed(1)}" y="${(+Y(a[1])-6).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#b8692a">Δt</text><text x="${(+X(b[0])+5).toFixed(1)}" y="${((+Y(a[1])+ +Y(b[1]))/2+4).toFixed(1)}" font-size="12.5" font-weight="900" fill="#b8692a">Δ[${spU(D.rx.sp)}]</text>`;
+  s+=`<line x1="${X(ta)}" y1="${Y(a[1]+m*(ta-a[0]))}" x2="${X(tb)}" y2="${Y(a[1]+m*(tb-a[0]))}" stroke="#e0675a" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  if(opt.labels){const tm=(a[0]+b[0])/2;s+=`<text x="${(+X(tm)+4).toFixed(1)}" y="${(+Y(a[1]+m*(tm-a[0]))-8).toFixed(1)}" font-size="17" font-weight="900" fill="#e0675a">①</text>`}}
+ if(opt.tan!=null){const t=opt.tan,c=cf(t),m=-D.k*c**o;let ta=Math.max(0,t-D.dt*0.8),tb=Math.min(T,t+D.dt*0.8);if(c+m*(tb-t)<0)tb=t-c/m;
+  s+=`<line x1="${X(ta)}" y1="${Y(c+m*(ta-t))}" x2="${X(tb)}" y2="${Y(c+m*(tb-t))}" stroke="#2e8a7e" stroke-width="3"/><circle cx="${X(t)}" cy="${Y(c)}" r="5.5" fill="#2e8a7e"/>`;
+  if(opt.labels)s+=`<text x="${(+X(ta)-4).toFixed(1)}" y="${(+Y(c+m*(ta-t))+20).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="900" fill="#2e8a7e">②</text>`}
+ D.pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="#fff" stroke="#3d8fd0" stroke-width="2.5"/><text x="${X(p[0])}" y="${y0+15}" text-anchor="middle" font-size="11" fill="#5c6a75">${p[0]}</text>`});
+ return s+'</svg>'}
+RATES.push(
+ /* relative rates from the coefficients */
+ ()=>{for(;;){const raw=pick(STOICH),E=parseEq(raw),all=[...Object.entries(E.l).map(([s,n])=>[s,n,0]),...Object.entries(E.r).map(([s,n])=>[s,n,1])],[X,Y]=shuf(all).slice(0,2);if(X[1]===Y[1])continue;
+  const rx=r3((1+Math.random()*8.99)*10**rnd(-4,-1)),ans=rx*Y[1]/X[1],v=z=>z[2]?'formed':'used up',sx=spU(X[0]),sy=spU(Y[0]);
+  return {type:'num',answer:ans,tol:0.01,sf:3,unit:'M/s',topic:'Relative rates',sec:'12.1',chk:{kind:'rel',eq:raw,X:X[0],Y:Y[0],rx},
+   prompt:`${eqStr(E)}<br>${sx} is ${v(X)} at ${fmt(rx,3)} M/s. At what rate is ${sy} ${v(Y)}?`,html:stoichSVG(E,[X[0],Y[0]]),
+   hint:`Read the coefficients as a ratio: for every ${X[1]} ${sx}, ${Y[1]} ${sy}. Rate of ${sy} = ${fmt(rx,3)} × ${Y[1]}/${X[1]}.`,
+   why:`For every <b>${X[1]}</b> ${sx} ${v(X)}, <b>${Y[1]}</b> ${sy} ${Y[1]>1?'are':'is'} ${v(Y)}. So ${fmt(rx,3)} M/s × ${Y[1]}/${X[1]} = <b>${fmt(ans,3)} M/s</b>.<br>One rate for the whole reaction: ${rateExpr(E)}`,
+   traps:[[rx*X[1]/Y[1],`The ratio is upside down. ${sy} goes on top: ${Y[1]} ${sy} for every ${X[1]} ${sx}.`],[rx,`${sx} and ${sy} have different coefficients (${X[1]} and ${Y[1]}), so they change at different rates.`]]}}},
+ /* the rate expression */
+ ()=>{const raw=pick(STOICH),E=parseEq(raw),A=rateExpr(E);
+  return mc(A,[[rateExpr(E,'sign'),'Reactants are used up, so Δ[reactant] is negative. The minus sign goes on the reactants to make the rate positive.'],[rateExpr(E,'nofrac'),'Divide each term by its coefficient, so every species gives the same number for the rate.'],[rateExpr(E,'times'),'Divide by the coefficient, don’t multiply: a species with coefficient 2 changes twice as fast as the reaction rate.']],
+   {topic:'Writing the rate expression',sec:'12.1',chk:{kind:'rexpr',eq:raw},prompt:`${eqStr(E)}<br>Which expression gives the rate of this reaction?`,html:stoichSVG(E),
+    hint:'Reactants get a minus sign (their concentration goes down). Every term is divided by its coefficient: (1/coefficient) × Δ[ ]/Δt.',
+    why:`<b>${A}</b>. Minus signs on the reactants make every term positive, and dividing by each coefficient makes all the terms equal.`})},
+ /* average rate between two times, read off the table and the curve */
+ ()=>{const D=avgSet(),i=rnd(0,2),j=rnd(i+1,Math.min(4,i+2)),a=D.pts[i],b=D.pts[j],dA=r3(a[1]-b[1],6),dT=b[0]-a[0],r=dA/dT,A=D.rx.sp,cA=D.E.l[A],PS=Object.entries(D.E.r).filter(([,n])=>n!==D.E.l[D.rx.sp]),[P,cP]=pick(PS),ask=pick(['A','A','P','rxn']);
+  const ans=ask==='A'?r:ask==='P'?r*cP/cA:r/cA,u=`M/${D.rx.u}`,sa=spU(A),sp=spU(P),span=`${a[0]} and ${b[0]} ${D.rx.u}`;
+  const prompt=ask==='A'?`What is the average rate at which ${sa} is used up between ${span}?`:ask==='P'?`What is the average rate at which ${sp} forms between ${span}?`:`What is the average rate of reaction between ${span}? (rate = −${FR[cA]}Δ[${sa}]/Δt)`;
+  const traps=[[dA,'That is just the change in concentration. Divide it by the time: rate = Δ[ ]/Δt.']];if(ask!=='A')traps.push([r,`That is the rate for ${sa}. Use the coefficients (${cA} ${sa}${ask==='P'?` : ${cP} ${sp}`:''}).`]);if(ask==='P')traps.push([r*cA/cP,`The ratio is upside down: ${cP} ${sp} form for every ${cA} ${sa} used up.`]);
+  return {type:'num',answer:ans,tol:0.01,sf:3,unit:u,topic:'Average rate from data',sec:'12.1',chk:{kind:'avg',i,j,ask,A,P,eq:D.rx.eq},
+   prompt:`${eqStr(D.E)}<br>${prompt}`,html:avgTable(D)+curveSVG(D,{sec:[i,j],tri:true,aria:`Graph of [${D.rx.sp}] falling over time, with a dashed line between t = ${a[0]} and t = ${b[0]}`}),
+   hint:`Average rate = −Δ[${sa}]/Δt = (${fmt(a[1],3)} − ${fmt(b[1],3)}) M ÷ (${b[0]} − ${a[0]}) ${D.rx.u}.${ask==='P'?` Then × ${cP}/${cA} for ${sp}.`:ask==='rxn'?` Then ÷ ${cA} (its coefficient).`:''}`,
+   why:`The dashed line's slope is the average rate: ${sa} drops ${fmt(dA,3)} M in ${dT} ${D.rx.u}, so −Δ[${sa}]/Δt = ${ask==='A'?`<b>${fmt(r,3)} ${u}</b>.`:`${fmt(r,3)} ${u}.`}${ask==='P'?` ${sp} forms ${cP}/${cA} as fast: <b>${fmt(ans,3)} ${u}</b>.`:ask==='rxn'?` Divide by the coefficient ${cA}: rate = <b>${fmt(ans,3)} ${u}</b>.`:''}`,traps}},
+ /* reading rates off the curve */
+ ()=>{const D=avgSet(),k=pick(['inst','inst','init','flat','compare']),sa=spU(D.rx.sp),u=D.rx.u;
+  if(k==='inst'){const t=D.pts[2][0];
+   return mc('② the tangent line, which touches the curve at one point',[['① the line through two data points','That line joins two points, so its slope is an AVERAGE rate over that stretch of time.'],['Either one: they have the same slope','Look again: the two lines have different slopes. A long-stretch average is not the rate at one instant.'],['Neither: rates only come from tables','A rate is a slope on this graph: rate = −Δ[A]/Δt.']],
+    {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'curve',k},html:curveSVG(D,{sec:[0,4],tan:t,labels:true}),prompt:`${eqStr(D.E)}<br>Which line's slope gives the <b>instantaneous</b> rate at t = ${t} ${u}?`,
+     hint:'Instantaneous means at one moment. Which line touches the curve at just one point?',why:`The <b>tangent line</b> ② touches the curve only at t = ${t} ${u}; its slope (made positive) is the instantaneous rate there. Line ① joins two data points, so its slope is the <b>average</b> rate between them.`})}
+  if(k==='init')return mc('The initial rate',[['The average rate over the whole run','That would be the line from the first data point to the last one.'],['The rate constant k','k is a constant in the rate law. A slope on this graph is a rate, in M per unit time.'],['The half-life','A half-life is a time you read along the time axis, not a slope.']],
+   {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'curve',k},html:curveSVG(D,{tan:0}),prompt:`${eqStr(D.E)}<br>The green line touches the curve at t = 0. What does its slope (made positive) give?`,
+    hint:'A tangent line gives the rate at one instant. Which instant is t = 0?',why:'The tangent at t = 0 gives the <b>initial rate</b>: the rate the moment the reactants are mixed. The method of initial rates compares exactly these.'});
+  if(k==='flat')return mc('Less reactant is left, so collisions happen less often',[['The rate constant k gets smaller','k stays the same at a fixed temperature. The concentration is what changes.'],['The molecules slow down','The temperature stays the same, so the molecules move just as fast.'],['The products block the reactants','The products do not get in the way here. The rate drops because [reactant] drops.']],
+   {topic:'Why rates slow down',sec:'12.1',video:'collide',chk:{kind:'curve',k},html:curveSVG(D),prompt:`${eqStr(D.E)}<br>The curve gets flatter as time goes on, so the rate drops. Why?`,
+    hint:'rate = k[A]ⁿ. Which part of that changes as the reaction runs?',why:`As ${sa} is used up there are fewer molecules per liter, so fewer collisions each second. The steepness (the rate) drops even though k stays the same.`});
+  const early=r3(D.pts[0][1]-D.pts[2][1],6),late=r3(D.pts[2][1]-D.pts[4][1],6),t2=D.pts[2][0],t4=D.pts[4][0];
+  return mc(`From 0 to ${t2} ${u}`,[[`From ${t2} to ${t4} ${u}`,`${sa} drops ${fmt(early,3)} M in the first stretch but only ${fmt(late,3)} M in the second, over the same time.`],['They are the same','Both stretches are equally long, but the curve is steeper early on.'],['You cannot tell without k','Compare the drops over equal times: the bigger drop is the bigger average rate.']],
+   {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'compare',early,late},html:avgTable(D)+curveSVG(D),prompt:`${eqStr(D.E)}<br>Over which stretch of time is the average rate bigger?`,
+    hint:`Average rate = −Δ[${sa}]/Δt. Both stretches last ${t2} ${u}, so compare how much ${sa} drops in each.`,why:`From 0 to ${t2} ${u}, ${sa} drops ${fmt(early,3)} M; from ${t2} to ${t4} ${u} only ${fmt(late,3)} M. Same Δt, bigger drop: the <b>early</b> stretch is faster, because there is more ${sa} to collide.`})});
 
 /* ============ 📈 STRAIGHT-LINE PLOTS (integrated rate laws) ============ */
 const PLOT_RX=[
@@ -461,7 +549,7 @@ function hillSVG(levels,peaks,opt={}){const W=360,H=230,xs=[],n=peaks.length,all
  return s+'</svg>'}
 function hillSet(){const R=rnd(2,10)*10,dH=pick([-1,1])*rnd(2,12)*10,P=R+dH,Ea=dH>0?dH+rnd(6,20)*5:rnd(6,24)*5,peak=R+Ea,catEa=Math.max(dH,0)+rnd(3,Math.max(3,Math.floor((Ea-Math.max(dH,0)-15)/5)))*5;return {R,P,dH,Ea,peak,cat:R+Math.min(catEa,Ea-15)}}
 const ARR=[
- ()=>{const D=hillSet(),kind=pick(['ea','dh','rev','exo','cat']),showCat=kind==='cat',svg=hillSVG([D.R,D.P],[D.peak],{labels:true,cat:showCat?D.cat:null});
+ ()=>{const D=hillSet(),kind=pick(['ea','dh','rev','exo','cat','ts']),showCat=kind==='cat',svg=hillSVG([D.R,D.P],[D.peak],{labels:true,cat:showCat?D.cat:null});
   const base={sec:'12.5',video:'pes',topic:'Energy diagrams',chk:{kind:'hill',ask:kind,R:D.R,P:D.P,peak:D.peak,cat:D.cat},html:svg};
   if(kind==='ea')return Object.assign(base,{type:'num',answer:D.Ea,tol:0,abs:0.5,unit:'kJ/mol',prompt:'What is the activation energy Ea for the forward reaction?',
    hint:'Ea (forward) = peak − reactants.',why:`Ea = ${D.peak} − ${D.R} = <b>${D.Ea} kJ/mol</b>.`,trap:{[D.peak-D.P]:'That is Ea for the reverse reaction (peak − products). Forward starts at the reactants.',[D.peak]:'That is the height of the peak itself. Ea is measured from the reactants up to the peak.'}});
@@ -471,6 +559,7 @@ const ARR=[
    hint:'The reverse reaction starts at the products and climbs the same hill: Ea(rev) = peak − products.',why:`Ea(rev) = ${D.peak} − ${D.P} = <b>${D.peak-D.P} kJ/mol</b>. Check: Ea(fwd) − ΔH = ${D.Ea} − (${D.dH}) = ${D.peak-D.P}.`,trap:{[D.Ea]:'That is the forward Ea. The reverse reaction starts at the products.'}});
   if(kind==='cat')return Object.assign(base,{type:'num',answer:D.cat-D.R,tol:0,abs:0.5,unit:'kJ/mol',prompt:'The dashed path is the same reaction with a catalyst. What is Ea WITH the catalyst?',
    hint:'Ea = (top of the dashed hill) − reactants.',why:`Ea(catalyzed) = ${D.cat} − ${D.R} = <b>${D.cat-D.R} kJ/mol</b>, lower than ${D.Ea} kJ/mol without it. ΔH (${D.dH} kJ/mol) is the same either way.`,trap:{[D.Ea]:'That is Ea for the solid (uncatalyzed) path.'}});
+  if(kind==='ts')return Object.assign(base,mc('The activated complex (transition state)',[['An intermediate','Intermediates sit in the valleys between hills. The top of a hill is a transition state, which never lasts long enough to collect.'],['The products','The products are the flat level at the right end.'],['The catalyst','A catalyst is not a point on this curve; it gives a different, lower path.']],{prompt:'What is at the very top of the hill?',hint:'The peak is the highest-energy arrangement of the atoms, part way between reactants and products.',why:'The top of the hill is the <b>activated complex</b> (transition state): old bonds half broken, new bonds half formed. Getting there takes Ea.'}));
   const ex=D.dH<0;return Object.assign(base,mc(ex?'Exothermic: products are lower than reactants':'Endothermic: products are higher than reactants',
    [[ex?'Endothermic: products are higher than reactants':'Exothermic: products are lower than reactants','Compare the products with the reactants (the two flat ends), not with the peak.'],['Endothermic, because it needs Ea to start','Every reaction has an activation energy. Exo or endo depends only on products vs reactants.'],['Neither: ΔH depends on the height of the hill','ΔH = products − reactants. The hill (Ea) sets the speed, not ΔH.']]),
    {prompt:'Is this reaction exothermic or endothermic?',hint:'ΔH = products − reactants.',why:`ΔH = ${D.P} − ${D.R} = ${D.dH} kJ/mol, so it is <b>${ex?'exothermic':'endothermic'}</b>.`})},
@@ -495,7 +584,9 @@ const ARR=[
    prompt:`A plot of ln k vs 1/T for a reaction is a straight line with slope = ${fmt(slope,3)} K. What is Ea?`,
    hint:'ln k = −(Ea/R)(1/T) + ln A, so slope = −Ea/R and Ea = −slope × R. R = 8.314 J/(mol·K); give kJ/mol.',
    why:`Ea = −(${fmt(slope,3)} K)(8.314 J/(mol·K)) = ${fmt(ea*1000,3)} J/mol = <b>${fmt(ea,3)} kJ/mol</b>.`,traps:[[ea*1000,'That is in J/mol. Divide by 1000 for kJ/mol.'],[-slope/R_GAS,'Multiply by R, don\'t divide: Ea = −slope × R.']]}},
- ()=>{const k=pick(['sens','why','slope','cat']);
+ ()=>{const k=pick(['sens','why','slope','cat','freq']);
+  if(k==='freq')return mc('How often molecules collide with the right orientation',[['The fraction of collisions with enough energy','That is the e^(−Ea/RT) part of the equation.'],['The activation energy','Ea sits in the exponent, separate from A.'],['The temperature','T sits in the exponent; A barely changes with T.']],
+   {topic:'Temperature ideas',sec:'12.5',video:'collide',chk:{kind:'idea'},prompt:'In k = A·e<sup>−Ea/RT</sup>, what does the frequency factor A stand for?',hint:'k = A × (fraction of collisions with enough energy). What is left for A to count?',why:'<b>A</b> (the frequency factor) counts how often molecules collide <b>and</b> are lined up correctly. e<sup>−Ea/RT</sup> is the fraction of those collisions with enough energy.'});
   if(k==='sens'){const a=rnd(4,8)*10,b=a+rnd(3,8)*10,hi=Math.random()<0.5;return mc(`The one with Ea = ${b} kJ/mol`,[[`The one with Ea = ${a} kJ/mol`,'A bigger Ea means a steeper ln k vs 1/T line (slope −Ea/R), so k changes MORE with temperature.'],['Both speed up by the same factor','The factor e^(Ea/R·(1/T₁ − 1/T₂)) depends on Ea.'],['Neither: Ea does not change with T','True that Ea is fixed, but how much k changes with T depends on Ea.']],
    {topic:'Temperature ideas',sec:'12.5',chk:{kind:'sens',a,b},prompt:`Two reactions are heated from 300 K to 320 K. One has Ea = ${hi?b:a} kJ/mol, the other Ea = ${hi?a:b} kJ/mol. Whose rate constant goes up by the bigger factor?`,
     hint:'ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂). The temperatures are the same for both reactions, so which part of the equation is different?',why:`With the same temperatures, ln(k₂/k₁) is proportional to Ea, so the reaction with <b>Ea = ${b} kJ/mol</b> speeds up more.`})}
@@ -505,6 +596,35 @@ const ARR=[
    {topic:'Temperature ideas',sec:'12.5',chk:{kind:'idea'},prompt:'In the Arrhenius equation written as ln k = −(Ea/R)(1/T) + ln A, the slope of a ln k vs 1/T plot is…',hint:'Match it to y = mx + b with y = ln k and x = 1/T.',why:'y = ln k, x = 1/T, so the slope m = <b>−Ea/R</b> and the intercept b = ln A.'});
   return mc('It lowers Ea, so k gets bigger at the same temperature',[['It raises T, so k gets bigger','A catalyst does not heat the reaction.'],['It raises the concentrations','A catalyst is not a reactant and does not change [A].'],['It changes ΔH, so the reaction is more favorable','ΔH is unchanged. Only the path (and Ea) changes.']],
    {topic:'Temperature ideas',sec:'12.7',video:'pes',chk:{kind:'idea'},prompt:'In k = A·e<sup>−Ea/RT</sup>, how does a catalyst make k bigger?',hint:'Which symbol in k = A·e^(−Ea/RT) does a catalyst change?',why:'A catalyst gives a path with a lower <b>Ea</b>, so e<sup>−Ea/RT</sup> is larger at the same T.'})}];
+
+
+/* Energy distribution (Maxwell–Boltzmann, 3-D) at one or two temperatures, with the Ea line; shaded = molecules with
+   energy ≥ Ea. Energies are in units of kT at the cooler temperature. o: {Ts:[1,1.6], Ea:5, cat:3?, names:[…]} */
+function mbFrac(t,Ea){let s=0,a=0;const n=4000,Em=40;for(let k=1;k<=n;k++){const E=Em*k/n,v=Math.sqrt(E)*Math.exp(-E/t);s+=v;if(E>=Ea)a+=v}return a/s}
+function mbSVG(o){const W=360,H=214,x0=40,y0=180,xw=310,Em=10,X=E=>(x0+E/Em*xw).toFixed(1),f=(E,t)=>Math.sqrt(E)*Math.exp(-E/t)/t**1.5,ymax=Math.max(...o.Ts.map(t=>f(t/2,t)))*1.12,Y=v=>(y0-v/ymax*160).toFixed(1),cols=o.cols||['#3d8fd0','#e0675a'];
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Energy distribution of the molecules, with the activation energy marked'}"><path d="M${x0} 8V${y0}H${W-6}" fill="none" stroke="#8796a2" stroke-width="2"/><text x="14" y="${y0/2+6}" transform="rotate(-90 14 ${y0/2+6})" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">How many molecules</text><text x="${x0+xw/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">Kinetic energy →</text>`;
+ const eaMain=o.cat!=null&&o.shadeCat?o.cat:o.Ea;
+ o.Ts.forEach((t,i)=>{let d='',a=`M${X(eaMain)} ${y0}`;for(let k=0;k<=120;k++){const E=Em*k/120;d+=(k?'L':'M')+X(E)+' '+Y(f(E,t));if(E>=eaMain)a+=`L${X(E)} ${Y(f(E,t))}`}
+  s+=`<path d="${a}L${X(Em)} ${y0}Z" fill="${cols[i]}" opacity=".28"/><path d="${d}" fill="none" stroke="${cols[i]}" stroke-width="3"/>`;
+  if(o.names){const E=t*0.5+0.15;s+=`<text x="${(+X(E)+(i?16:-6)).toFixed(1)}" y="${(+Y(f(t/2,t))-8).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="${cols[i]}">${o.names[i]}</text>`}
+  if(o.pct)s+=`<text x="${W-10}" y="${70+i*18}" text-anchor="end" font-size="12" font-weight="900" fill="${cols[i]}">${o.pct[i]}</text>`});
+ s+=`<line x1="${X(o.Ea)}" x2="${X(o.Ea)}" y1="14" y2="${y0}" stroke="#22313b" stroke-width="2" stroke-dasharray="5 4"/><text x="${X(o.Ea)}" y="12" text-anchor="middle" font-size="12.5" font-weight="900" fill="#22313b">Ea</text>`;
+ if(o.cat!=null)s+=`<line x1="${X(o.cat)}" x2="${X(o.cat)}" y1="30" y2="${y0}" stroke="#2e8a7e" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${X(o.cat)}" y="27" text-anchor="middle" font-size="12" font-weight="900" fill="#2e8a7e">Ea with catalyst</text>`;
+ return s+'</svg>'}
+const pctTxt=x=>x>=0.095?Math.round(x*100)+'%':(x*100).toFixed(1)+'%';
+ARR.push(()=>{const k=pick(['heat','cat','which','which']);
+ if(k==='heat'){const fa=mbFrac(1,5),fb=mbFrac(1.6,5),svg=mbSVG({Ts:[1,1.6],Ea:5,names:['cooler','hotter'],pct:[`cooler: ${pctTxt(fa)} past Ea`,`hotter: ${pctTxt(fb)} past Ea`]});
+  return mc('A much bigger share of its molecules have energy past Ea',[['Ea moves left when it gets hotter','The Ea line stays put: it belongs to the reaction path. Only a catalyst moves it.'],['Its curve is taller','The hotter curve is actually lower and wider. What matters is the shaded part past Ea.'],['Every molecule now has more energy than Ea','Most molecules are still left of the Ea line; only the shaded tail can react.']],
+   {topic:'Energy distribution',sec:'12.5',video:'collide',chk:{kind:'mb',k,fa,fb},html:svg,prompt:'The two curves show the energies of the molecules in a cool and a hot sample. Why does the hot sample react faster?',
+    hint:'Only molecules to the right of the Ea line can react. Compare the shaded areas.',why:`Heating spreads the curve toward higher energies, so the shaded tail past Ea grows a lot (${pctTxt(fa)} → ${pctTxt(fb)} here), even though the average energy rises only a little. That is why k rises so steeply with temperature.`})}
+ if(k==='cat'){const fa=mbFrac(1,5),fc=mbFrac(1,3),svg=mbSVG({Ts:[1],Ea:5,cat:3,shadeCat:true,pct:[`with catalyst: ${pctTxt(fc)} past Ea (vs ${pctTxt(fa)})`]});
+  return mc('It moves the Ea line left, so more of the same molecules have enough energy',[['It moves the curve to higher energies','That is what heating does. A catalyst leaves the molecules’ energies alone.'],['It adds more molecules to the curve','A catalyst does not add reactant molecules.'],['It makes every collision react','Even with a catalyst, only the molecules past the (lower) Ea line can react.']],
+   {topic:'Energy distribution',sec:'12.7',video:'pes',chk:{kind:'mb',k,fa,fc},html:svg,prompt:'Same temperature, same molecules. How does a catalyst show up on this picture?',
+    hint:'Did the curve change, or did the line that molecules must get past move?',why:`The curve is the same, but the catalyst gives a path with a lower Ea, so the line moves left and the shaded part grows (${pctTxt(fa)} → ${pctTxt(fc)}).`})}
+ const hot=pick([1,2]),Ts=hot===2?[1,1.6]:[1.6,1],svg=mbSVG({Ts,Ea:5,names:['①','②'],cols:['#3d8fd0','#8a5cc7']});
+ return mc(`Curve ${'①②'[hot-1]}: it is lower and spreads to higher energies`,[[`Curve ${'①②'[2-hot]}: its peak is taller`,'A taller, narrower curve means the molecules have more similar, lower energies: that is the cooler sample.'],['Both are the same temperature','The curves have different shapes, so the temperatures differ.'],['You cannot tell without Ea','The shape alone tells you: hotter molecules spread out to higher energies.']],
+  {topic:'Energy distribution',sec:'12.5',chk:{kind:'mbwhich',hot},html:svg,prompt:'Which curve shows the higher temperature?',
+   hint:'Hotter molecules move faster on average, and their energies spread out more.',why:`At a higher temperature the peak moves right and gets lower, and the curve spreads out: that is <b>curve ${'①②'[hot-1]}</b>. Its shaded tail past Ea is also bigger.`})});
 
 /* ============ 🧩 MECHANISM BUILDER ============ */
 const MECH=[
@@ -517,8 +637,12 @@ const MECH=[
  {id:'icl',title:'Hydrogen + iodine monochloride',steps:['H2 + ICl -> HI + HCl','HI + ICl -> I2 + HCl'],slow:0,overall:'H2 + 2 ICl -> I2 + 2 HCl',inter:['HI'],cat:[]},
  {id:'no2f',title:'NO₂ + fluorine',steps:['NO2 + F2 -> NO2F + F','NO2 + F -> NO2F'],slow:0,overall:'2 NO2 + F2 -> 2 NO2F',inter:['F'],cat:[]},
  {id:'nobr',title:'NO + bromine',steps:['NO + Br2 <=> NOBr2','NOBr2 + NO -> 2 NOBr'],slow:1,fastEq:true,overall:'2 NO + Br2 -> 2 NOBr',inter:['NOBr2'],cat:[]},
- {id:'noh2',title:'NO + hydrogen',steps:['NO + NO <=> N2O2','N2O2 + H2 -> N2O + H2O','N2O + H2 -> N2 + H2O'],slow:1,fastEq:true,overall:'2 NO + 2 H2 -> N2 + 2 H2O',inter:['N2O2','N2O'],cat:[]}];
-function mechHTML(M){return `<ol class="mech">${M.steps.map((s,i)=>`<li><span>${eqStr(parseEq(s),/<=>/.test(s)?' ⇌ ':' → ')}</span><em class="${i===M.slow?'slow':''}">${i===M.slow?'slow':'fast'}</em></li>`).join('')}</ol>`}
+ {id:'noh2',title:'NO + hydrogen',steps:['NO + NO <=> N2O2','N2O2 + H2 -> N2O + H2O','N2O + H2 -> N2 + H2O'],slow:1,fastEq:true,overall:'2 NO + 2 H2 -> N2 + 2 H2O',inter:['N2O2','N2O'],cat:[]},
+ {id:'nocl',title:'NO + chlorine',steps:['NO + Cl2 <=> NOCl2','NOCl2 + NO -> 2 NOCl'],slow:1,fastEq:true,overall:'2 NO + Cl2 -> 2 NOCl',inter:['NOCl2'],cat:[]},
+ {id:'noox',title:'NO + oxygen',steps:['NO + NO <=> N2O2','N2O2 + O2 -> 2 NO2'],slow:1,fastEq:true,overall:'2 NO + O2 -> 2 NO2',inter:['N2O2'],cat:[]},
+ {id:'hi',title:'Hydrogen + iodine',steps:['I2 <=> 2 I','H2 + 2 I -> 2 HI'],slow:1,fastEq:true,overall:'H2 + I2 -> 2 HI',inter:['I'],cat:[]},
+ {id:'o3',title:'Ozone breaks down',steps:['O3 <=> O2 + O','O + O3 -> 2 O2'],slow:1,fastEq:true,overall:'2 O3 -> 3 O2',inter:['O'],cat:[]}];
+function mechHTML(M){return mechFlow(M)+`<ol class="mech">${M.steps.map((s,i)=>`<li><span>${eqStr(parseEq(s),/<=>/.test(s)?' ⇌ ':' → ')}</span><em class="${i===M.slow?'slow':''}">${i===M.slow?'slow':/<=>/.test(s)?'fast ⇌':'fast'}</em></li>`).join('')}</ol>`}
 function mechSum(M){const L={},R={};M.steps.forEach(s=>{const e=parseEq(s);for(const k in e.l)L[k]=(L[k]||0)+e.l[k];for(const k in e.r)R[k]=(R[k]||0)+e.r[k]});return {l:L,r:R}}
 function slowLaw(M){const e=parseEq(M.steps[M.slow]);return 'rate = k'+Object.entries(e.l).map(([s,n])=>`[${spU(s)}]${n>1?sup(n):''}`).join('')}
 const MECHQ=[
@@ -556,7 +680,107 @@ const MECHQ=[
   const opts=[...Array(n).keys()].map(i=>`Step ${i+1}`);
   return mc(`Step ${slow+1}`,[...opts.filter((o,i)=>i!==slow).map(o=>[o,'That hill is lower: its transition state is not the highest point on the path.']),['All the steps are equally fast','The hills have different heights, so the steps have different speeds.'],['The last step, always','The slow step can be anywhere. Find the highest hill.']],
    {topic:'Reading a mechanism diagram',sec:'12.6',chk:{kind:'slowhill',slow,peaks},html:svg,prompt:'Which step is the slow (rate-determining) step?',hint:'The slow step has the highest hill (the highest-energy transition state).',why:`Step ${slow+1} has the highest peak, so it has the largest activation energy and is the <b>slow, rate-determining step</b>.`})}];
-const GEN={track:()=>TRACK[pick([0,0,0,1,1,2,2,3,3,4,5,6])](),   /* the sim questions come up most; the no-sim factors question (6) least */rates:()=>pick(RATES)(),plots:()=>pick(PLOTS)(),arr:()=>pick(ARR)(),mech:()=>pick(MECHQ)()};
+/* The rate law a mechanism predicts. The slow step sets the rate; an intermediate in it is replaced using the fast
+   equilibrium that makes it: forward rate = reverse rate, so [I]^c = K × Π[left side] ÷ Π[other right-side species]. */
+function mechLaw(M){const S=M.steps.map(parseEq),slow=S[M.slow],ex={},add=(s,n)=>{ex[s]=(ex[s]||0)+n};
+ for(const [s,n] of Object.entries(slow.l)){const ei=S.findIndex((e,i)=>i<M.slow&&e.r[s]);
+  if(ei<0||!M.inter.includes(s)){add(s,n);continue}
+  const e=S[ei],p=n/e.r[s];for(const [x,a] of Object.entries(e.l))add(x,a*p);for(const [y,b] of Object.entries(e.r))if(y!==s)add(y,-b*p)}
+ for(const k in ex)if(!ex[k])delete ex[k];return ex}
+const brk=(s,n)=>`[${spU(s)}]${n>1?sup(n):''}`;
+function lawStr(ex){const pos=Object.entries(ex).filter(([,n])=>n>0),neg=Object.entries(ex).filter(([,n])=>n<0);
+ return 'rate = k'+pos.map(([s,n])=>brk(s,n)).join('')+(neg.length?'/'+neg.map(([s,n])=>brk(s,-n)).join(''):'')}
+const sideBr=(m,skip)=>Object.entries(m).filter(([s])=>s!==skip).map(([s,n])=>brk(s,n)).join('');
+/* the fast-equilibrium step, the intermediate it makes for the slow step, and [I]^c = K…, as text */
+function feParts(M){const e=M.steps.findIndex(s=>/<=>/.test(s)),E=parseEq(M.steps[e]),slow=parseEq(M.steps[M.slow]),I=Object.keys(slow.l).find(s=>E.r[s]&&M.inter.includes(s)),c=E.r[I],L=sideBr(E.l),O=sideBr(E.r,I);
+ return {e,E,slow,I,c,L,O,lhs:brk(I,c),rhs:`K${L}${O?'/'+O:''}`}}
+/* worked picture of the fast-equilibrium method, shown after the answer */
+function feDerive(M){const F=feParts(M),iv=x=>`<span class="iv">${x}</span>`,law=lawStr(mechLaw(M));
+ const slowT=Object.entries(F.slow.l).map(([s,n])=>s===F.I?iv(brk(s,n)):brk(s,n)).join(''),n=F.slow.l[F.I];
+ const sub=Object.entries(F.slow.l).map(([s,m])=>s===F.I?iv(m===F.c?`(${F.rhs})`:`(${F.rhs})${sup(m/F.c)}`):brk(s,m)).join('');
+ return `<div class="derive"><div class="dstep fe"><b>① Step ${F.e+1} is a fast equilibrium (⇌)</b>Forward rate = reverse rate:<br>k₁${F.L} = k₋₁${sideBr(F.E.r)}<br>so ${iv(F.lhs)} = ${F.rhs} &nbsp;<small>(K = k₁/k₋₁)</small></div>`
+  +`<div class="dstep sl"><b>② Step ${M.slow+1} is slow, so it sets the rate</b>rate = k₂${slowT}<br><small>${spU(F.I)} is an intermediate: you can't measure it, so swap it out.</small></div>`
+  +`<div class="dstep sw"><b>③ Swap in step ①</b>rate = k₂${sub}<br>= <b>${law.replace('rate = ','')}</b> &nbsp;<small>(k = k₂K${n!==F.c?sup(n/F.c):''})</small></div></div>`}
+/* "traffic" picture: molecules zip through fast steps, rock back and forth in a fast equilibrium, and pile up before the slow step */
+function mechFlow(M){const n=M.steps.length,W=360,H=104,L=40,gap=36,w=(W-L-8-gap*(n-1))/n,cy=40,still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dot=(x1,x2,dur,begin,bounce)=>still?`<circle cx="${((x1+x2)/2).toFixed(1)}" cy="${cy}" r="5" fill="#f39a2b" stroke="#a35f12" stroke-width="1"/>`:`<circle cx="${x1.toFixed(1)}" cy="${cy}" r="5" fill="#f39a2b" stroke="#a35f12" stroke-width="1"><animate attributeName="cx" values="${bounce?`${x1.toFixed(1)};${x2.toFixed(1)};${x1.toFixed(1)}`:`${x1.toFixed(1)};${x2.toFixed(1)}`}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></circle>`;
+ let s=`<svg class="flow" viewBox="0 0 ${W} ${H}" role="img" aria-label="Molecules move quickly through the fast steps but pile up before the slow step, which sets the overall rate">`;
+ for(let i=0;i<n;i++){const x=L+i*(w+gap),sl=i===M.slow,eq=/<=>/.test(M.steps[i]),h=sl?20:46,y=cy-h/2;
+  s+=`<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" rx="10" fill="${sl?'#ffe1dc':eq?'#e6f2ff':'#e7f6e9'}" stroke="${sl?'#e0675a':eq?'#6fa3d6':'#6fb07f'}" stroke-width="2"/>`;
+  s+=`<text x="${(x+w/2).toFixed(1)}" y="${cy+42}" text-anchor="middle" font-size="12" font-weight="900" fill="#22313b">Step ${i+1}</text><text x="${(x+w/2).toFixed(1)}" y="${cy+58}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${sl?'#c0453a':eq?'#3f78b0':'#2f6e3f'}">${sl?'slow 🐌':eq?'fast ⇌':'fast ⚡'}</text>`;
+  if(sl){for(let j=0;j<6;j++)s+=`<circle cx="${(x-8-(j%2)*11).toFixed(1)}" cy="${cy-14+Math.floor(j/2)*14}" r="5" fill="#f39a2b" stroke="#a35f12" stroke-width="1"/>`;s+=dot(x+6,x+w-6,6,0)}
+  else if(eq){s+=dot(x+8,x+w-8,1.4,0,true)+dot(x+w-8,x+8,1.4,0.35,true)}
+  else{s+=dot(x+6,x+w-6,0.9,0)+dot(x+6,x+w-6,0.9,0.45)}
+  if(i<n-1&&i+1!==M.slow)s+=`<path d="M${(x+w+3).toFixed(1)} ${cy}h${gap-9}" stroke="#8796a2" stroke-width="2.5"/><path d="M${(x+w+gap-4).toFixed(1)} ${cy}l-6 -4v8z" fill="#8796a2"/>`}
+ return s+'</svg><p class="flowcap">🐌 Molecules pile up in front of the slow step, like cars at a one-lane bridge. The slow step sets the overall rate.</p>'}
+/* 12.7 catalysts: homogeneous (same phase) or heterogeneous (different phase, usually a solid surface) */
+const CATS=[{t:'Solid platinum, palladium and rhodium in a car’s catalytic converter turn CO and NO gases into CO₂ and N₂.',c:'s',r:'g'},
+ {t:'Solid nickel speeds up adding H₂ gas to liquid vegetable oil (to make margarine).',c:'s',r:'l'},
+ {t:'Solid iron speeds up N₂ + 3 H₂ → 2 NH₃ (all gases) in the Haber process.',c:'s',r:'g'},
+ {t:'Solid V₂O₅ speeds up 2 SO₂ + O₂ → 2 SO₃ (all gases) when sulfuric acid is made.',c:'s',r:'g'},
+ {t:'Dissolved I⁻ ions speed up the breakdown of hydrogen peroxide in water.',c:'aq',r:'aq'},
+ {t:'Chlorine atoms (a gas) speed up the breakdown of ozone gas high in the atmosphere.',c:'g',r:'g'},
+ {t:'NO gas speeds up the breakdown of ozone gas.',c:'g',r:'g'},
+ {t:'Dissolved H⁺ ions (an acid) speed up the breakdown of sucrose dissolved in water.',c:'aq',r:'aq'}];
+const HET=[['Adsorption: the reactants stick to the metal surface','The molecules land on the metal and stick (they are adsorbed).'],['Activation: bonds break on the surface','The H–H bond breaks; the H atoms sit on the metal, ready to react.'],['Reaction: atoms on the surface join to make the product','The H atoms move over and bond to the carbon atoms.'],['Desorption: the product leaves the surface','The finished C₂H₆ lets go of the metal, freeing the spot for new molecules.']];
+/* hydrogen + ethylene on nickel, in four panels (my own drawing of the textbook sequence) */
+function hetSVG(hi){const W=360,H=132,pw=88,metal=(x)=>{let m='';for(let k=0;k<6;k++)m+=`<circle cx="${x+8+k*14.4}" cy="112" r="7.5" fill="#b8c2ca" stroke="#6b7a86" stroke-width="1.2"/>`;return m},
+  Hh=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#22313b" stroke-width="1.4"/>`,C=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#3a3f44" stroke="#22313b" stroke-width="1.2"/>`,bond=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#22313b" stroke-width="2.2"/>`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Four panels: hydrogen and ethylene meet on a nickel surface and leave as ethane">`;
+ for(let i=0;i<4;i++){const x=2+i*(pw+2);if(i===hi)s+=`<rect x="${x}" y="2" width="${pw}" height="${H-4}" rx="10" fill="#fff6d8" stroke="#e6b93c" stroke-width="2.5"/>`;else s+=`<rect x="${x}" y="2" width="${pw}" height="${H-4}" rx="10" fill="#f6f9fb" stroke="#dbe5ee"/>`;
+  s+=`<text x="${x+10}" y="20" font-size="15" font-weight="900" fill="#22313b">${'①②③④'[i]}</text>`+metal(x)}
+ let x=2;s+=bond(x+22,48,x+34,48)+Hh(x+22,48)+Hh(x+34,48)+`<path d="M${x+28} 58v14" stroke="#8796a2" stroke-width="2" marker-end=""/><path d="M${x+28} 76l-4 -6h8z" fill="#8796a2"/>`+bond(x+56,78,x+70,78)+bond(x+56,82,x+70,82)+C(x+56,80)+C(x+70,80)+`<path d="M${x+63} 88v8" stroke="#8796a2" stroke-width="2"/>`;
+ x=92;s+=Hh(x+16,100)+Hh(x+34,100)+bond(x+52,96,x+68,96)+bond(x+52,100,x+68,100)+C(x+52,98)+C(x+68,98)+`<text x="${x+25}" y="80" text-anchor="middle" font-size="13" font-weight="900" fill="#e0675a">✂</text>`;
+ x=182;s+=bond(x+40,96,x+58,96)+C(x+40,96)+C(x+58,96)+bond(x+28,84,x+40,96)+Hh(x+28,84)+`<path d="M${x+16} 100 q4 -14 12 -16" fill="none" stroke="#8796a2" stroke-width="1.8" stroke-dasharray="3 3"/>`+Hh(x+72,100)+`<path d="M${x+72} 100 q-4 -10 -12 -6" fill="none" stroke="#8796a2" stroke-width="1.8" stroke-dasharray="3 3"/>`;
+ x=272;s+=bond(x+38,52,x+56,52)+C(x+38,52)+C(x+56,52)+[[26,42],[26,62],[68,42],[68,62]].map(([a,b])=>bond(x+(a<40?38:56),52,x+a,b)+Hh(x+a,b)).join('')+`<path d="M${x+47} 92v-22" stroke="#8796a2" stroke-width="2"/><path d="M${x+47} 66l-4 6h8z" fill="#8796a2"/>`;
+ return s+'</svg>'}
+/* enzyme (green) with its active site; the substrate (orange) fits like a key in a lock */
+function enzymeSVG(){return `<svg viewBox="0 0 300 130" role="img" aria-label="An enzyme with a pocket, the active site, and a substrate that fits into it"><path d="M30 120 C10 70 40 20 100 26 C130 28 140 56 150 56 C160 56 172 28 200 26 C260 20 290 70 270 120 Z" fill="#9fd8b0" stroke="#2f6e3f" stroke-width="3"/>`
+ +`<path d="M126 34 h48 v34 l-24 18 l-24 -18 z" fill="#f39a2b" stroke="#a35f12" stroke-width="2.5"/><path d="M84 18 L126 40" stroke="#5a3208" stroke-width="1.6"/><text x="80" y="16" text-anchor="end" font-size="12" font-weight="900" fill="#5a3208">substrate</text>`
+ +`<text x="150" y="108" text-anchor="middle" font-size="14" font-weight="900" fill="#1f4f2d">enzyme</text><path d="M216 18 L176 52" stroke="#22313b" stroke-width="1.6"/><text x="220" y="16" font-size="12" font-weight="800" fill="#22313b">active site</text></svg>`}
+MECHQ.push(
+ /* fast equilibrium, then slow step: the predicted rate law */
+ ()=>{const M=pick(MECH.filter(m=>m.fastEq)),F=feParts(M),ex=mechLaw(M),A=lawStr(ex),ov=parseEq(M.overall),tw=[];
+  Object.keys(ex).forEach(s=>[1,-1].forEach(d=>{const e2=Object.assign({},ex,{[s]:ex[s]+d});if(!e2[s])delete e2[s];if(Object.values(e2).some(v=>v>0))tw.push([lawStr(e2),`Check the exponent on [${spU(s)}]: swap the intermediate out carefully and count every ${spU(s)}.`])}));
+  return mc(A,[[slowLaw(M),`That still has ${spU(F.I)} in it, an intermediate. You can’t measure it, so replace it using the fast equilibrium in step ${F.e+1}.`],['rate = k'+sideBr(F.E.l),`That is the rate of the fast step ${F.e+1}. The slow step sets the overall rate.`],[lawStr(ov.l),'That copies the coefficients of the overall equation. Work it out from the slow step instead.'],...shuf(tw)],
+   {topic:'Fast equilibrium, then slow step',sec:'12.6',chk:{kind:'felaw',id:M.id},prompt:`${M.title}: step ${F.e+1} is a fast equilibrium and step ${M.slow+1} is slow. What rate law does this mechanism predict?`,html:mechHTML(M),
+    hint:`The slow step sets the rate, but it contains ${spU(F.I)}, an intermediate. Use the fast equilibrium (forward rate = reverse rate) to write [${spU(F.I)}] with reactants, then substitute.`,why:feDerive(M)})},
+ /* step ① of that method on its own */
+ ()=>{const M=pick(MECH.filter(m=>m.fastEq)),F=feParts(M),Ls=Object.entries(F.E.l),A=`${F.lhs} = ${F.rhs}`,W=[];
+  if(F.O)W.push([`${F.lhs} = K${F.L}${F.O}`,`${F.O} is made in the same fast step as ${spU(F.I)}, so it goes on the bottom: K = (products of the step) ÷ (reactants of the step).`]);
+  W.push([`${F.lhs} = ${F.L}${F.O?'/'+F.O:''}/K`,`K = k₁/k₋₁ = [products of the step]/[reactants of the step]. Solve that for ${F.lhs}: multiply by K, don’t divide.`]);
+  W.push([`${F.lhs} = k₂${F.L}`,'k₂ belongs to the slow step. A fast equilibrium gives K = k₁/k₋₁.']);
+  if(Ls.length>1)W.push([`${F.lhs} = K${brk(...Ls[0])}`,`Every reactant of the fast step counts: k₁${F.L} = k₋₁${sideBr(F.E.r)}.`]);else W.push([`${F.lhs} = K${brk(Ls[0][0],Ls[0][1]+1)}`,`Count the ${spU(Ls[0][0])} in the fast step: its exponent is its coefficient, ${Ls[0][1]}.`]);
+  return mc(A,W,{topic:'Fast equilibrium, then slow step',sec:'12.6',chk:{kind:'iexpr',id:M.id},prompt:`${M.title}: step ${F.e+1} is a fast equilibrium. Write the intermediate ${spU(F.I)} in terms of things you can measure.`,html:mechHTML(M),
+   hint:`In a fast equilibrium, forward rate = reverse rate: k₁${F.L} = k₋₁${sideBr(F.E.r)}. Solve for ${F.lhs} and call k₁/k₋₁ = K.`,why:`k₁${F.L} = k₋₁${sideBr(F.E.r)}, so <b>${A}</b> with K = k₁/k₋₁.<br>${feDerive(M)}`})},
+ /* does a mechanism fit the experimental rate law? */
+ ()=>{const M=pick(MECH),ex=mechLaw(M),law=lawStr(ex),yes=Math.random()<0.5,ov=parseEq(M.overall);let given=law;
+  if(!yes){const o=[];if(lawStr(ov.l)!==law)o.push(lawStr(ov.l));Object.keys(ex).forEach(s=>[1,-1].forEach(d=>{const e2=Object.assign({},ex,{[s]:ex[s]+d});if(!e2[s])delete e2[s];if(Object.values(e2).some(v=>v>0)&&lawStr(e2)!==law)o.push(lawStr(e2))}));given=pick(o)}
+  const Y='Yes: the steps add up to the overall equation, and they predict this rate law',N='No: the mechanism predicts a different rate law';
+  return mc(yes?Y:N,[[yes?N:Y,yes?`It does match: the mechanism predicts ${law}.`:`The mechanism predicts ${law}, not ${given}.`],['No: the steps do not add up to the overall equation','Add the steps and cancel what appears on both sides: they do give the overall equation.'],['Yes: adding up proves a mechanism is right','Adding up is not enough: the predicted rate law must also match the experiment. Even then, a mechanism is only consistent with the data, never proven.']],
+   {topic:'Does the mechanism fit?',sec:'12.6',chk:{kind:'consistent',id:M.id,given},prompt:`${M.title}: experiments give <b>${given}</b>. Is this mechanism consistent with that?`,html:mechHTML(M),
+    hint:'Two tests: (1) do the steps add up to the overall equation? (2) does the slow step (after swapping out any intermediate) give the experimental rate law?',
+    why:`The steps add up to ${eqStr(ov)}. The mechanism predicts <b>${law}</b>, so it ${yes?'<b>is consistent</b> with':'<b>does not fit</b>'} the experiment.${M.fastEq?feDerive(M):''}`})},
+ /* catalysts: homogeneous or heterogeneous, the four surface steps, enzymes */
+ ()=>{const k=pick(['type','type','surface','enzyme','enzyme2']);
+  if(k==='type'){const C=pick(CATS),hom=C.c===C.r,H='Homogeneous: the catalyst is in the same phase as the reactants',T='Heterogeneous: the catalyst is in a different phase from the reactants';
+   return mc(hom?H:T,[[hom?T:H,hom?'The catalyst and reactants are in the same phase here (all gases, or all dissolved in water).':'The catalyst is a solid, but the reactants are gases or liquids: different phases.'],['It is not a catalyst, because it takes part in the reaction','Catalysts do take part: they are used in one step and made again in a later one.'],['It is an intermediate, because it is made during the reaction','The catalyst is there from the start and comes back at the end. An intermediate is made and then used up.']],
+    {topic:'Types of catalysts',sec:'12.7',video:'pes',chk:{kind:'cattype',c:C.c,r:C.r},prompt:`${C.t}<br>What kind of catalyst is this?`,
+     hint:'Compare the phase (solid, liquid, gas, dissolved) of the catalyst with the phase of the reactants.',
+     why:hom?'Same phase as the reactants, so it is a <b>homogeneous</b> catalyst: it mixes right in and takes part in the steps.':'A solid catalyst with gas or liquid reactants is <b>heterogeneous</b>: the reaction happens on its surface (as in the picture: adsorption → bonds break → reaction → desorption).'+hetSVG(-1)})}
+  if(k==='surface'){const i=rnd(0,3);
+   return mc(HET[i][0],HET.filter((h,j)=>j!==i).map(h=>[h[0],`That is panel ${'①②③④'[HET.indexOf(h)]}. ${h[1]}`]),
+    {topic:'Types of catalysts',sec:'12.7',chk:{kind:'surface',i},prompt:`Hydrogen + ethylene on a nickel surface: C₂H₄ + H₂ → C₂H₆. What is happening in panel ${'①②③④'[i]}?`,html:hetSVG(i),
+     hint:'The four steps on a solid catalyst, in order: the molecules stick, bonds break, atoms join, the product leaves.',why:`Panel ${'①②③④'[i]}: <b>${HET[i][0]}</b>. ${HET[i][1]}`})}
+  if(k==='enzyme')return mc('The active site',[['The transition state','The transition state is the top of the energy hill, not a place on the enzyme.'],['An intermediate','An intermediate is a species made and then used up, not a part of the enzyme.'],['The product','The product is what the substrate becomes. It leaves the enzyme afterward.']],
+   {topic:'Enzymes',sec:'12.7',chk:{kind:'enzyme'},prompt:'Enzymes are biological catalysts. What is the pocket where the substrate binds called?',html:enzymeSVG(),
+    hint:'It is the “active” part of the enzyme, where the reaction happens.',why:'The substrate binds in the enzyme’s <b>active site</b>, which fits it like a lock fits a key. Held there, it reacts by a path with a much lower Ea.'});
+  return mc('It holds the substrate in a good position, giving a path with a lower Ea',[['It raises the temperature of the cell','Enzymes work at body temperature. They lower Ea; they do not heat anything.'],['It changes ΔH so more energy is released','Like any catalyst, an enzyme leaves ΔH unchanged. Only the path (and Ea) changes.'],['It is used up, so the cell must keep making more','An enzyme is regenerated after every reaction, so one enzyme can work over and over.']],
+   {topic:'Enzymes',sec:'12.7',video:'pes',chk:{kind:'enzyme'},prompt:'How does an enzyme speed up a reaction?',html:enzymeSVG(),
+    hint:'An enzyme is a catalyst. What does every catalyst change on the energy diagram?',why:'The active site holds the substrate in just the right orientation and strains its bonds, opening a path with a <b>lower activation energy</b>. The enzyme is released unchanged.'})});
+
+const GEN={track:()=>TRACK[pick([0,0,0,1,1,2,2,3,3,4,5,6])](),   /* the sim questions come up most; the no-sim factors question (6) least */rates:()=>RATES[pick([0,0,1,1,2,3,4,5,5,6,7,7,8,8])](),   /* 0–4 rate laws from data · 5–8 reaction rates (12.1) */
+ plots:()=>pick(PLOTS)(),arr:()=>ARR[pick([0,0,1,2,3,4,5,5])](),mech:()=>MECHQ[pick([0,1,1,2,3,4,5,6,6,6,7,7,8,8,9,9,9])]()};
 /*CORE-END*/
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#e0675a','#f7c968','#43b6a8','#3d8fd0','#263840'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
@@ -564,7 +788,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,modes:{},badges:{},quizBest:0});let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
 const BADGES=[['first','🌱 First Answer','Answer a question',j=>j.correct>=1],['ten','🔟 Ten Correct','10 on your own',j=>j.correct>=10],['fifty','🏅 Fifty Correct','50 on your own',j=>j.correct>=50],
  ['s5','🔥 Hot Streak','5 in a row',j=>j.best>=5],['s10','⚡ On Fire','10 in a row',j=>j.best>=10],['racer','🏁 Track Star','10 in Collision Track',j=>(j.modes.track||0)>=10],
- ['rates','📊 Rate Detective','10 in Initial Rates',j=>(j.modes.rates||0)>=10],['plots','📈 Straight Shooter','10 in Straight-Line Plots',j=>(j.modes.plots||0)>=10],
+ ['rates','📊 Rate Detective','10 in Rates & Rate Laws',j=>(j.modes.rates||0)>=10],['plots','📈 Straight Shooter','10 in Straight-Line Plots',j=>(j.modes.plots||0)>=10],
  ['hill','🔥 Hill Climber','10 in Arrhenius Hill',j=>(j.modes.arr||0)>=10],['mech','🧩 Master Mechanic','10 in Mechanism Builder',j=>(j.modes.mech||0)>=10],
  ['skill','🎯 Skill Check 8+','8 or more of 10',j=>j.quizBest>=8],['all','🧭 Explorer','Every practice mode',j=>MODES.filter(m=>m.id!=='quiz').every(m=>j.modes[m.id])]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}

@@ -2,9 +2,45 @@
   "title": "Rate Race! — ItsDrDan",
   "author": "Dr. Dan (ItsDrDan)",
   "course": "CHEM 1B",
-  "description": "Chemical kinetics for CHEM 1B (OpenStax Chemistry 2e, Chapter 12). Five modes: Collision Track (a live collision simulation of A + B → AB: slide [A], [B] and temperature or switch on a catalyst, and a rate meter counts collisions, the fraction with enough energy, and reactions per second; questions on concentration and rate, temperature, catalysts, orientation, what changes k, and the factors that affect rate), Initial Rates (orders, rate laws, k with units, predicted rates and overall order from tables of real reactions with their experimental orders), Straight-Line Plots (pick the straight plot of [A], ln[A] or 1/[A] vs t, k from the slope, half-lives, concentration after time t, time to reach a concentration, half-life ideas), Arrhenius Hill (read energy diagrams for Ea, ΔH, reverse Ea and the catalyzed path; Ea from two temperatures, k at a new temperature, Ea from the slope of ln k vs 1/T) and Mechanism Builder (overall equation from the steps, tap the intermediates, find the catalyst, rate law from the slow step, molecularity, slow step and intermediates from a multi-step energy diagram), plus a 10-question Skill Check with a study plan. Every question has a hint, an explanation and a reason for each wrong choice.",
-  "tags": ["chemistry", "CHEM 1B", "kinetics", "reaction rates", "rate law", "method of initial rates", "reaction order", "rate constant", "units of k", "integrated rate laws", "half-life", "zero order", "first order", "second order", "collision theory", "activation energy", "Arrhenius equation", "energy diagram", "catalyst", "reaction mechanisms", "rate-determining step", "intermediates", "molecularity", "simulation", "skill check"],
-  "version": "1.2",
+  "description": "Chemical kinetics for CHEM 1B (OpenStax Chemistry 2e, Chapter 12, all of 12.1–12.7; Collision Track is also linked from CHEM 3A Ch 13). Five modes: Collision Track (a live collision simulation of A + B → AB: slide [A], [B] and temperature or switch on a catalyst, and a rate meter counts collisions, the fraction with enough energy, and reactions per second; questions on concentration and rate, temperature, catalysts, orientation, the nature of the reactants, what changes k, and the factors that affect rate), Rates & Rate Laws (relative rates from coefficients with a molecule picture, writing the rate expression, average rate from a data table with a Δ[ ]/Δt triangle on the curve, instantaneous vs average and initial rate from tangent lines, plus orders, rate laws, k with units and predicted rates from tables of real reactions), Straight-Line Plots (pick the straight plot of [A], ln[A] or 1/[A] vs t, k from the slope, half-lives, concentration after time t, time to reach a concentration, half-life ideas), Arrhenius Hill (energy diagrams for Ea, ΔH, reverse Ea, the activated complex and the catalyzed path; energy-distribution curves showing how heating or a catalyst raises the fraction past Ea; Ea from two temperatures, k at a new temperature, Ea from the slope of ln k vs 1/T, the frequency factor) and Mechanism Builder (an animated step-flow picture where molecules pile up at the slow step; overall equation, intermediates, catalysts, rate law from a slow first step, rate law when a fast equilibrium comes before the slow step with a 3-card derivation, writing the intermediate from K, is a mechanism consistent with a measured rate law, homogeneous vs heterogeneous catalysts with a surface picture, enzymes and the active site), plus a 10-question Skill Check with a study plan. Every question has a hint, an explanation and a reason for each wrong choice.",
+  "tags": [
+    "chemistry",
+    "CHEM 1B",
+    "kinetics",
+    "reaction rates",
+    "rate law",
+    "method of initial rates",
+    "reaction order",
+    "rate constant",
+    "units of k",
+    "integrated rate laws",
+    "half-life",
+    "zero order",
+    "first order",
+    "second order",
+    "collision theory",
+    "activation energy",
+    "Arrhenius equation",
+    "energy diagram",
+    "catalyst",
+    "reaction mechanisms",
+    "rate-determining step",
+    "intermediates",
+    "molecularity",
+    "simulation",
+    "skill check",
+    "average rate",
+    "instantaneous rate",
+    "fast equilibrium",
+    "pre-equilibrium",
+    "heterogeneous catalyst",
+    "homogeneous catalyst",
+    "enzymes",
+    "Maxwell–Boltzmann distribution",
+    "activated complex",
+    "CHEM 3A"
+  ],
+  "version": "1.3",
   "status": "working",
   "provides": [
     {
@@ -18,9 +54,19 @@
       "use": "hillSVG([reactants, intermediates…, products], [peak per step], {labels, cat, steps}) returns an SVG string"
     },
     {
-      "what": "Kinetics data: 9 reactions with their experimental rate laws, 8 integrated-rate-law reactions, 10 multi-step mechanisms (slow step, intermediates, catalysts) and a checker that balances atoms and charge and adds the steps",
-      "where": "index.html (RATE_RX, PLOT_RX, MECH) + tools/check.js (atoms/balanced/analyze)",
+      "what": "Kinetics data: 9 reactions with their experimental rate laws, 8 integrated-rate-law reactions, 14 multi-step mechanisms (6 with a fast equilibrium before the slow step), 4 average-rate data tables and 10 balanced equations for relative rates, and a checker that balances atoms and charge and adds the steps",
+      "where": "index.html (RATE_RX, PLOT_RX, MECH, AVG_RX, STOICH, CATS) + tools/check.js (atoms/balanced/analyze)",
       "use": "Copy the arrays; tools/check.js has an independent formula parser and mechanism analyzer"
+    },
+    {
+      "what": "Mechanism rate-law engine: rate law from any mechanism (slow first step, or fast equilibria before the slow step with the intermediate swapped out), a step-by-step derivation, and an animated step-flow SVG where molecules pile up in front of the slow step",
+      "where": "index.html (mechLaw, feParts, feDerive, mechFlow in the CORE block)",
+      "use": "Give a mechanism object like those in MECH; tools/check.js checks the laws numerically (solves the equilibria and doubles each concentration) and against literature rate laws"
+    },
+    {
+      "what": "Kinetics pictures: concentration-vs-time curve with an average-rate secant, tangent line and Δ triangle; Maxwell–Boltzmann energy-distribution curves with the area past Ea shaded and its exact %; reactant/product molecule picture for relative rates; heterogeneous-catalysis surface panels; enzyme active site",
+      "where": "index.html (curveSVG, mbSVG/mbFrac, stoichSVG, hetSVG, enzymeSVG in the CORE block)",
+      "use": "Each returns an SVG string; mbFrac(T, Ea) is the exact fraction past Ea (erfc tail)"
     }
   ]
 }
