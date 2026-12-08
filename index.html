@@ -58,9 +58,18 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
 .show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
 .prompt{font-size:21px;font-weight:800;margin:14px 0 8px}
+.qeq{display:block;width:fit-content;max-width:100%;margin:.45em auto .35em;padding:.2em .8em;text-align:center;font-weight:700;font-size:1.05em;background:#fff;border:2px solid #e1ebf3;border-radius:12px;overflow-x:auto;line-height:2.1;letter-spacing:.01em}
+.qeq .nw{margin:0 .1em}.fb .qeq,.hintbox .qeq,.dstep .qeq{background:#ffffffd0;border-color:#d6e6dc;font-weight:600;font-size:1em;line-height:1.95}.fb.bad .qeq{border-color:#efd3cf}
+.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.15;position:relative;font-size:.92em}
+.frac>.nu{border-bottom:.08em solid currentColor;padding:0 .2em .04em}.frac>.de{padding:.04em .2em 0}
+.frac>.fs{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.frac .frac{font-size:.9em}.bp{font-size:1.45em;line-height:0;vertical-align:-.1em;font-weight:400}.asst{display:block;margin-top:6px}.nw{white-space:nowrap;display:inline-block}.opt .ot{flex:1;min-width:0}.fb,.hintbox,.refcard,.dstep,.opt{line-height:1.6}
+:is(.prompt,.qbox,.opt,.fb,.hintbox,.refcard,.dstep) i{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.14em;line-height:1;padding-right:.05em}
+:is(.prompt,.qbox,.opt,.fb,.hintbox,.refcard,.dstep) sub{font-size:.7em;line-height:0}
 .qnum{display:inline-block;font-size:13px;font-weight:900;background:#263840;color:#fff;border-radius:999px;padding:3px 10px;margin-top:12px}
 .qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:8px 0;font-size:18px;text-align:center;overflow-x:auto}
 .qbox svg{max-width:100%;height:auto}
+.qbox svg text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:16px;padding:10px 14px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
 .opt .L{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e6f2ff;color:#3b82b4;font-size:14px;font-weight:900}
@@ -121,7 +130,7 @@ ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-siz
 @media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:68px;flex-basis:68px}.options{grid-template-columns:1fr}.stats{width:100%}.stat{flex:1}
  .btnrow{grid-template-columns:1fr 1fr}.btnrow .check{grid-column:1/-1}.toprow h2{font-size:23px}.prompt{font-size:18px}
  .qbox{padding:8px;font-size:16px}.dtable{font-size:13.5px}.dtable th,.dtable td{padding:4px 5px}.dtable th{font-size:12px}.plots{gap:4px}.plots figcaption{font-size:12px}
- ol.mech{font-size:16px;padding-left:22px}.meter b{font-size:18px}.meter small{font-size:11px}.sim{padding:6px}}
+ .fb .qeq,.hintbox .qeq,.dstep .qeq{font-size:.88em;padding:.15em .35em}.qeq .nw{margin:0} ol.mech{font-size:16px;padding-left:22px}.meter b{font-size:18px}.meter small{font-size:11px}.sim{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="toast" id="toast" role="status"></div>
@@ -181,16 +190,16 @@ const VIDEO_FOR={collide:['qatdA_ALnx8',130,'Collision theory: why some collisio
 
 
 const REFERENCE=[
- ['Reaction rate','For aA → cC: rate = −(1/a)Δ[A]/Δt = (1/c)Δ[C]/Δt. <b>Average rate</b>: slope of the line between two points on a [A] vs t curve. <b>Instantaneous rate</b>: slope of the tangent line at one time. <b>Initial rate</b>: the tangent at t = 0.'],
- ['Rate law','rate = k[A]<sup>m</sup>[B]<sup>n</sup>. The orders m and n come from experiments, <b>not</b> from the coefficients. Overall order = m + n.'],
+ ['Reaction rate','For aA → cC:<span class="qeq">rate = −(1/a)Δ[A]/Δt = (1/c)Δ[C]/Δt</span><b>Average rate</b>: slope of the line between two points on a [A] vs t curve. <b>Instantaneous rate</b>: slope of the tangent line at one time. <b>Initial rate</b>: the tangent at t = 0.'],
+ ['Rate law','<span class="qeq">rate = k[A]<sup><i>m</i></sup>[B]<sup><i>n</i></sup></span>'+'The orders <i>m</i> and <i>n</i> come from experiments, <b>not</b> from the coefficients. Overall order = <i>m</i> + <i>n</i>.'],
  ['Method of initial rates','Pick two trials where only one concentration changes: (concentration ratio)<sup>n</sup> = (rate ratio). Doubling [A] gives ×1 (zero order), ×2 (first), ×4 (second).'],
  ['Units of k (rate in M/s)','<table><tr><th>Overall order</th><th>k units</th></tr><tr><td>0</td><td>M/s</td></tr><tr><td>1</td><td>s⁻¹</td></tr><tr><td>2</td><td>M⁻¹·s⁻¹</td></tr><tr><td>3</td><td>M⁻²·s⁻¹</td></tr></table>'],
- ['Integrated rate laws','<table><tr><th>Order</th><th>Straight plot</th><th>Slope</th><th>t½</th></tr><tr><td>0</td><td>[A] vs t</td><td>−k</td><td>[A]₀/2k</td></tr><tr><td>1</td><td>ln[A] vs t</td><td>−k</td><td>0.693/k</td></tr><tr><td>2</td><td>1/[A] vs t</td><td>+k</td><td>1/(k[A]₀)</td></tr></table>[A] = [A]₀ − kt · ln[A] = ln[A]₀ − kt · 1/[A] = 1/[A]₀ + kt'],
+ ['Integrated rate laws','<table><tr><th>Order</th><th>Straight plot</th><th>Slope</th><th>t½</th></tr><tr><td>0</td><td>[A] vs t</td><td>−k</td><td>[A]₀/2k</td></tr><tr><td>1</td><td>ln[A] vs t</td><td>−k</td><td>0.693/k</td></tr><tr><td>2</td><td>1/[A] vs t</td><td>+k</td><td>1/(k[A]₀)</td></tr></table><span class="qeq">[A]ₜ = −kt + [A]₀</span><span class="qeq">ln[A]ₜ = −kt + ln[A]₀</span><span class="qeq">1/[A]ₜ = kt + 1/[A]₀</span>'],
  ['Collision theory','To react, molecules must ① collide, ② with energy ≥ Ea, ③ in the right orientation. Higher T: a bigger fraction have enough energy.'],
- ['Arrhenius equation','k = A·e<sup>−Ea/RT</sup> · ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂) · ln k vs 1/T: slope = −Ea/R. R = 8.314 J/(mol·K); T in kelvin (K = °C + 273.15); Ea in J/mol (÷1000 for kJ).'],
- ['Energy diagrams','Ea = peak − reactants · ΔH = products − reactants · Ea(reverse) = Ea(forward) − ΔH. A catalyst lowers Ea (both directions) but not ΔH.'],
+ ['Arrhenius equation','<span class="qeq">k = A·e<sup>−Ea/RT</sup></span><span class="qeq">ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂)</span><span class="qeq">ln k = (−Ea/R)(1/T) + ln A</span>A plot of ln k vs 1/T is straight with slope = −Ea/R. R = 8.314 J/(mol·K); T in kelvin (K = °C + 273.15); Ea in J/mol (÷1000 for kJ).'],
+ ['Energy diagrams','<span class="qeq">Ea = E<sub>peak</sub> − E<sub>reactants</sub></span><span class="qeq">ΔH = E<sub>products</sub> − E<sub>reactants</sub></span><span class="qeq">Ea(reverse) = Ea(forward) − ΔH</span>A catalyst lowers Ea (both directions) but not ΔH.'],
  ['Mechanisms','The slow step is rate-determining. For an elementary step, exponents = coefficients. Intermediate: made, then used up. Catalyst: used, then made again. Neither is in the overall equation.'],
- ['Fast equilibrium, then slow step','① Fast ⇌ step: forward rate = reverse rate, so [intermediate] = K × [reactants of that step] ÷ [its other products]. ② Write the slow step’s rate law. ③ Swap the intermediate out. The final rate law never contains an intermediate.'],
+ ['Fast equilibrium, then slow step','① Fast ⇌ step: forward rate = reverse rate, so [intermediate] = K × [reactants of that step] ÷ [its other products], with<span class="qeq">K = k₁/k₋₁</span> ② Write the slow step’s rate law. ③ Swap the intermediate out. The final rate law never contains an intermediate.'],
  ['Catalysts','<b>Homogeneous</b>: same phase as the reactants (I⁻ in H₂O₂(aq); Cl atoms in ozone gas). <b>Heterogeneous</b>: a different phase, usually a solid surface (Pt in a catalytic converter): adsorption → bonds break → reaction → desorption. <b>Enzymes</b>: biological catalysts; the substrate binds in the active site.'],
  ['Rearranging','Practice rearranging these equations step by step in <a href="https://itsdrdan.github.io/algebratrainer/" target="_blank" rel="noopener">Algebra Trainer</a>.']];
 const TOUR_STEPS=[
@@ -229,6 +238,35 @@ const R_GAS=8.314;
 const r3=(x,s=3)=>Number(Number(x).toPrecision(s));          /* the number the student sees */
 const SUB='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sup=n=>String(n).replace(/-/g,'⁻').replace(/\+/g,'⁺').replace(/\d/g,d=>SUPD[d]);
+/* ---- OpenStax-style typesetting (display only: answers are still compared as plain strings) ----
+   ts(html) sets the text between tags: stacked fractions (Δ[A]/Δt, ½, 0.693/k, (Ea/R), 1/T₁ …), italic variables
+   (k, k₁, K, t, T, R, Arrhenius A) and E_a, t_1/2. Kelvin ("300 K", "J/(mol·K)", "K = °C + 273") stays upright.
+   Same markup as the Final Boss stems (.qeq equation line, .frac nu/fs/de with a hidden slash), so present.js shows
+   it too and the plain text still reads "Δ[A]/Δt". Inside <svg> it only italicizes, with <tspan>s. */
+const ceq=x=>`<span class="qeq">${String(x).split(' = ').map((p,i)=>`<span class="nw">${i?'= ':''}${p}</span>`).join(' ')}</span>`;
+const F=(a,b)=>`<span class="frac"><span class="nu">${a}</span><span class="fs">/</span><span class="de">${b}</span></span>`;
+const UFR={'½':2,'⅓':3,'¼':4,'⅕':5,'⅙':6};
+const TS_IT=/(t½|t₁\/₂)|(?<![A-Za-z’'])(Ea)(?![A-Za-z])|(?<![A-Za-z’'&#])(k)(?=[₀-₉₋]|[tT](?![A-Za-z])|[^A-Za-z]|$)|(?<![A-Za-z’'])(R)(?=T(?![A-Za-z])|[^A-Za-z]|$)|(?<![A-Za-z’'·])(?<!\d )(K)(?![A-Za-z⁻⁺])(?! = °C)|(?<![A-QS-Za-jl-z’'])(T)(?![A-Za-z])|(?<![A-Za-jl-z’'#&])(t)(?![A-Za-z½₁])|(?<=ln |factor )(A)(?![A-Za-z])|(?<![A-Za-z[])(A)(?=·e)|(ₜ)/g;
+function tsIt(s,svg){const I=x=>svg?`<tspan font-style="italic">${x}</tspan>`:`<i>${x}</i>`,SB=x=>svg?`<tspan baseline-shift="sub" font-size="72%">${x}</tspan>`:`<sub>${x}</sub>`;
+ return s.replace(TS_IT,(m,half,ea)=>half?I('t')+SB('1/2'):ea?I('E')+SB('a'):m==='ₜ'?SB(I('t')):I(m))}
+const tsFrac=(a,b)=>`<span class="frac"><span class="nu">${tsIt(a)}</span><span class="fs">/</span><span class="de">${tsIt(b)}</span></span>`;
+const TS_RULES=[
+ [/([½⅓¼⅕⅙])\s?(?=Δ\[)/g,(m,f)=>tsFrac('1',String(UFR[f]))+' '],
+ [/\(1\/([a-c])\)\s?(?=Δ\[)/g,(m,a)=>tsFrac('1',a)+' '],
+ [/Δ\[([^\]<]*)\]\/Δt/g,(m,x)=>tsFrac('Δ['+x+']','Δt')],
+ [/\((−?Ea|1|k₂|k₁)\/(R|T[₁₂]?|k₁|k₂)\)/g,(m,a,b)=>'('+tsFrac(a,b)+')'],
+ [/(?<![\d.])1\/(T[₁₂]|\[[^\]<]+\][ₜ₀])/g,(m,b)=>tsFrac('1',b)],
+ [/(0\.693|ln 2|\[[^\]<]+\]₀)\/(2k|k)(?![A-Za-z₀-₉\[])/g,(m,a,b)=>tsFrac(a,b)],
+ [/(?<![\d.])1\/\((k\[[^\]<]+\]₀)\)/g,(m,b)=>tsFrac('1',b)],
+ [/(k₁)\/(k₋₁)/g,(m,a,b)=>tsFrac(a,b)],
+ [/× (\d+)\/(\d+)(?![\d.])/g,(m,a,b)=>'× '+tsFrac(a,b)]];
+function tsText(s){s=s.replace(/(^|[\s(=×])-(?=\d)/g,'$1−');const keep=[];for(const [re,f] of TS_RULES)s=s.replace(re,(...a)=>{keep.push(f(...a));return '\u0001'+(keep.length-1)+'\u0002'});
+ return tsIt(s).replace(/\u0001(\d+)\u0002/g,(m,i)=>keep[i])}
+function ts(html){if(html==null)return html;let svg=0,skip=0;
+ return String(html).split(/(<[^>]*>)/).map(p=>{if(p[0]==='<'){const t=p.match(/^<(\/?)\s*([a-zA-Z]+)/);if(t){const n=t[2].toLowerCase(),d=t[1]?-1:1;if(n==='svg')svg+=d;if(n==='style'||n==='script'||n==='title')skip+=d}return p}
+  return skip||!p?p:svg?tsIt(p.replace(/(^|[\s(=×])-(?=\d)/g,'$1−'),true):tsText(p)}).join('').replace(/\((?=<span class="frac">)/g,'<span class="bp">(</span>').replace(/(<\/span><\/span>)\)/g,'$1<span class="bp">)</span>')}
+/* plain text of ts() output, for the checker: tags off, t_1/2 back to t½ */
+const tsPlain=h=>String(h).replace(/<span class="bp">([()])<\/span>/g,'$1').replace(/<i>t<\/i><sub>1\/2<\/sub>/g,'t½').replace(/<sub><i>t<\/i><\/sub>/g,'ₜ').replace(/<[^>]*>/g,'');
 /* ASCII formula → Unicode: NO2 → NO₂, IO^- → IO⁻, S2O8^2- → S₂O₈²⁻, (CH3)3C^+ → (CH₃)₃C⁺ */
 function spU(f){const [b,c]=f.split('^');return b.replace(/([A-Za-z)])(\d+)/g,(m,a,d)=>a+d.replace(/\d/g,x=>SUB[x]))+(c?sup(c):'')}
 function parseSide(s){const m={};s.trim().split(/\s+\+\s+/).forEach(t=>{const x=t.trim().match(/^(\d+)\s+(.+)$/),n=x?+x[1]:1,k=x?x[2]:t.trim();m[k]=(m[k]||0)+n});return m}
@@ -365,35 +403,35 @@ function rateSet(){for(let tries=0;tries<200;tries++){const rx=pick(RATE_RX),a=p
   return {rx,k,n,f,g,trials,pairA:[order.indexOf(0),order.indexOf(1)],pairB:[order.indexOf(0),order.indexOf(2)]}}}
 function rateTable(D,extra){const [A,B]=D.rx.sp;return tbl(['Trial',`[${A}] (M)`,`[${B}] (M)`,'Initial rate (M/s)'],D.trials.map((t,i)=>[i+1,fmt(t[0],3),fmt(t[1],3),fmt(t[2],3)]).concat(extra||[]))}
 function orderWhy(D,which){const [i,j]=which===0?D.pairA:D.pairB,ti=D.trials[i],tj=D.trials[j],cr=tj[which]/ti[which],rr=tj[2]/ti[2],n=D.rx.o[which],s=D.rx.sp[which];
- return {i,j,cr,rr,n,s,text:`Compare trials ${i+1} and ${j+1}: only [${s}] changes, ×${ratio(cr)}. The rate changes ×${ratio(rr)}. Since ${ratio(cr)}<sup>n</sup> = ${ratio(rr)}, n = <b>${n}</b>.`}}
+ return {i,j,cr,rr,n,s,text:`Compare trials ${i+1} and ${j+1}: only [${s}] changes, ×${ratio(cr)}.${ceq(`${F(`rate<sub>${j+1}</sub>`,`rate<sub>${i+1}</sub>`)} = ${F(fmt(tj[2],3)+' M/s',fmt(ti[2],3)+' M/s')} = ${ratio(rr)} = (${ratio(cr)})<sup>n</sup>`)}so n = <b>${n}</b>: ${ord[n]} order in ${s}.`}}
 const RATES=[
  ()=>{const D=rateSet(),w=pick([0,1]),W=orderWhy(D,w);
   return mc(ORD_OPT(W.n),[0,1,2,3].filter(x=>x!==W.n).map(x=>[ORD_OPT(x),`If it were ${ord[x]} order, ×${ratio(W.cr)} in [${W.s}] would change the rate ×${ratio(W.cr**x)}. The data show ×${ratio(W.rr)}.`]),
-   {topic:'Order from data',sec:'12.3',chk:{kind:'order',w},data:D,prompt:`${D.rx.eq}<br>What is the order with respect to <b>${W.s}</b>?`,html:rateTable(D),
+   {topic:'Order from data',sec:'12.3',chk:{kind:'order',w},data:D,prompt:`${ceq(D.rx.eq)}What is the order with respect to <b>${W.s}</b>?`,html:rateTable(D),
     hint:`Find two trials where only [${W.s}] changes. Then (concentration ratio)<sup>n</sup> = (rate ratio).`,why:W.text})},
  ()=>{const D=rateSet(),[A,B]=D.rx.sp,o=D.rx.o,ans=rateLaw([A,B],o),w0=orderWhy(D,0),w1=orderWhy(D,1);
   const cand=[[rateLaw([A,B],D.rx.c),'That uses the coefficients from the balanced equation. Orders come from experiments, not from the equation.'],
    [rateLaw([A,B],[o[1],o[0]]),'The orders are swapped. Check which reactant changes in each pair of trials.'],[rateLaw([A,B],[1,1]),'Not every reactant is first order. Work out each order from the data.'],
    [rateLaw([A,B],[o[0],o[1]+1]),`Check [${B}] again: (concentration ratio)ⁿ = rate ratio.`],[rateLaw([A,B],[o[0]+1,o[1]]),`Check [${A}] again: (concentration ratio)ⁿ = rate ratio.`],[rateLaw([A,B],[Math.max(0,o[0]-1),o[1]]),`Check [${A}] again: (concentration ratio)ⁿ = rate ratio.`]];
-  return mc(ans,cand,{topic:'Rate law from data',sec:'12.3',chk:{kind:'law'},data:D,prompt:`${D.rx.eq}<br>Which rate law fits the data?`,html:rateTable(D),
-   hint:'Find the order of each reactant from a pair of trials where only that reactant changes. Ignore the coefficients in the equation.',why:w0.text+'<br>'+w1.text+`<br>So <b>${ans}</b>.`})},
+  return mc(ans,cand,{topic:'Rate law from data',sec:'12.3',chk:{kind:'law'},data:D,prompt:`${ceq(D.rx.eq)}Which rate law fits the data?`,html:rateTable(D),
+   hint:'Find the order of each reactant from a pair of trials where only that reactant changes. Ignore the coefficients in the equation.',why:w0.text+'<br>'+w1.text+`<br>So${ceq(`<b>${ans}</b>`)}`})},
  ()=>{const D=rateSet(),[A,B]=D.rx.sp,o=D.rx.o,t=D.trials[0],k=t[2]/(t[0]**o[0]*t[1]**o[1]),law=rateLaw([A,B],o);
   return {type:'num',answer:k,tol:0.02,sf:3,unit:kUnit(D.n),topic:'Rate constant k',sec:'12.3',chk:{kind:'k'},data:D,
-   prompt:`${D.rx.eq}<br>The rate law is <b>${law}</b>. Find k.`,html:rateTable(D),
+   prompt:`${ceq(D.rx.eq)}The rate law is <b>${law}</b>. Find k.`,html:rateTable(D),
    hint:'Pick any trial and solve the rate law for k: k = rate ÷ (the concentrations raised to their orders).',
-   why:`Trial 1: k = ${fmt(t[2],3)} ÷ (${[0,1].filter(i=>o[i]).map(i=>`${fmt(t[i],3)}${o[i]>1?sup(o[i]):''}`).join(' × ')||'1'}) = <b>${fmt(k,3)} ${kUnit(D.n)}</b>. Units: M/s ÷ M${D.n>1?sup(D.n):''} = ${kUnit(D.n)}.`}},
+   why:`Solve the rate law for k and put in trial 1:${ceq(`k = ${F('rate',law.replace(/^rate = k/,'')||'1')} = ${F(fmt(t[2],3)+' M/s',[0,1].filter(i=>o[i]).map(i=>`(${fmt(t[i],3)} M)${o[i]>1?sup(o[i]):''}`).join('')||'1')} = <b>${fmt(k,3)} ${kUnit(D.n)}</b>`)}Units: ${F('M/s','M'+(D.n>1?sup(D.n):''))} = ${kUnit(D.n)}.`}},
  ()=>{const D=rateSet(),[A,B]=D.rx.sp,o=D.rx.o,t=D.trials[0],k=t[2]/(t[0]**o[0]*t[1]**o[1]);
   const na=r3(pick(CBASE)*pick([0.5,1.5,4,2.5])),nb=r3(pick(CBASE)*pick([0.5,1.5,4,2.5])),rate=k*na**o[0]*nb**o[1];
   return {type:'num',answer:rate,tol:0.02,sf:3,unit:'M/s',topic:'Predict a rate',sec:'12.3',chk:{kind:'predict',na,nb},data:D,
-   prompt:`${D.rx.eq}<br>Predict the initial rate when [${A}] = ${fmt(na,3)} M and [${B}] = ${fmt(nb,3)} M.`,html:rateTable(D,[['4',fmt(na,3),fmt(nb,3),'?']]),
+   prompt:`${ceq(D.rx.eq)}Predict the initial rate when [${A}] = ${fmt(na,3)} M and [${B}] = ${fmt(nb,3)} M.`,html:rateTable(D,[['4',fmt(na,3),fmt(nb,3),'?']]),
    hint:'First get the rate law (the order of each reactant) and k from the table, then plug in the new concentrations.',
-   why:`${rateLaw([A,B],o)}, with k = ${fmt(k,3)} ${kUnit(D.n)} (from trial 1). Rate = ${fmt(k,3)} × ${[0,1].filter(i=>o[i]).map(i=>`(${fmt(i?nb:na,3)})${o[i]>1?sup(o[i]):''}`).join(' × ')||'1'} = <b>${fmt(rate,3)} M/s</b>.`}},
+   why:`From the table: <b>${rateLaw([A,B],o)}</b>, with k = ${fmt(k,3)} ${kUnit(D.n)} (trial 1). Put in the new concentrations:${ceq(`rate = (${fmt(k,3)} ${kUnit(D.n)})${[0,1].filter(i=>o[i]).map(i=>`(${fmt(i?nb:na,3)} M)${o[i]>1?sup(o[i]):''}`).join('')} = <b>${fmt(rate,3)} M/s</b>`)}`}},
  ()=>{const rx=pick(RATE_RX),n=rx.o[0]+rx.o[1],law=rateLaw(rx.sp,rx.o),asK=Math.random()<0.6;
   if(asK)return mc(kUnit(n),[0,1,2,3].filter(x=>x!==n).map(x=>[kUnit(x),`Those are the units for an overall ${ord[x]}-order reaction. Add the exponents: this one is overall ${ord[n]} order.`]),
    {topic:'Units of k',sec:'12.3',chk:{kind:'units',n},prompt:`For the rate law <b>${law}</b>, what are the units of k? (rate in M/s)`,
     hint:'k = rate ÷ [concentrations]ⁿ, where n is the overall order (the sum of the exponents).',why:`Overall order = ${rx.o.join(' + ')} = ${n}. k = (M/s) ÷ M${n>1?sup(n):n===0?'⁰':''} = <b>${kUnit(n)}</b>.`});
   return mc(ORD_OPT(n),[0,1,2,3,4].filter(x=>x!==n).map(x=>[ORD_OPT(x),x===rx.c[0]+rx.c[1]?'That adds the coefficients from the balanced equation. Add the exponents in the rate law instead.':'Add every exponent in the rate law (a reactant with no exponent written is first order).']),
-   {topic:'Overall order',sec:'12.3',chk:{kind:'overall',n},prompt:`${rx.eq}<br>Experiments show <b>${law}</b>. What is the overall order?`,
+   {topic:'Overall order',sec:'12.3',chk:{kind:'overall',n},prompt:`${ceq(rx.eq)}Experiments show <b>${law}</b>. What is the overall order?`,
     hint:'Overall order = the sum of the exponents in the rate law, not the coefficients in the equation.',why:`${rx.o.filter(x=>x).join(' + ')||'0'} = <b>${n}</b>, so the reaction is ${ord[n]} order overall.`})}];
 
 
@@ -404,12 +442,12 @@ const FR={1:'',2:'½ ',3:'⅓ ',4:'¼ ',5:'⅕ ',6:'⅙ '};
 function rateExpr(E,mode='ok'){const t=(s,n,neg)=>`${(mode==='sign'?!neg:neg)?'−':''}${mode==='nofrac'?'':mode==='times'?(n>1?n+' ':''):FR[n]}Δ[${spU(s)}]/Δt`;
  return 'rate = '+[...Object.entries(E.l).map(([s,n])=>t(s,n,true)),...Object.entries(E.r).map(([s,n])=>t(s,n,false))].join(' = ')}
 /* dot picture of the coefficients: for every 2 used up, 1 is made… */
-function stoichSVG(E,hi=[]){const L=Object.entries(E.l),R=Object.entries(E.r),cols=[...L.map(x=>[...x,0]),...R.map(x=>[...x,1])],n=cols.length,W=360,H=150,gA=34,cw=(W-20-gA)/n;
+function stoichSVG(E,hi=[]){const L=Object.entries(E.l),R=Object.entries(E.r),cols=[...L.map(x=>[...x,0]),...R.map(x=>[...x,1])],n=cols.length,W=360,rows=Math.ceil(Math.max(...cols.map(c=>c[1]))/2),H=74+rows*19,gA=34,cw=(W-20-gA)/n,mid=14+rows*19/2;
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="For every ${L.map(([a,b])=>b+' '+a).join(' and ')} used up, ${R.map(([a,b])=>b+' '+a).join(' and ')} form">`,x=10;
- cols.forEach(([sp,c,side],i)=>{if(i===L.length){s+=`<text x="${x+gA/2}" y="58" text-anchor="middle" font-size="28" font-weight="900" fill="#8796a2">→</text>`;x+=gA}
+ cols.forEach(([sp,c,side],i)=>{if(i===L.length){s+=`<path d="M${x+5} ${mid}H${x+gA-7}M${x+gA-14} ${mid-7}L${x+gA-6} ${mid}L${x+gA-14} ${mid+7}" fill="none" stroke="#8796a2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;x+=gA}
   const cx=x+cw/2,col=side?'#8a5cc7':'#3d8fd0';
   if(hi.includes(sp))s+=`<rect x="${(x+3).toFixed(1)}" y="3" width="${(cw-6).toFixed(1)}" height="${H-6}" rx="12" fill="#fff6d8" stroke="#e6b93c" stroke-width="2"/>`;
-  for(let j=0;j<c;j++){const r=Math.floor(j/2),cxx=c===1?cx:cx+(j%2?9:-9);s+=`<circle cx="${cxx.toFixed(1)}" cy="${22+r*17}" r="7.5" fill="${col}" stroke="#22313b" stroke-width="1.2"/>`}
+  for(let j=0;j<c;j++){const r=Math.floor(j/2),cxx=c===1?cx:cx+(j%2?9:-9);s+=`<circle cx="${cxx.toFixed(1)}" cy="${22+r*19}" r="8" fill="${col}" stroke="#22313b" stroke-width="1.2"/><circle cx="${(cxx-2.6).toFixed(1)}" cy="${22+r*19-2.8}" r="2.6" fill="#fff" opacity=".55"/>`}
   s+=`<text x="${cx.toFixed(1)}" y="${H-30}" text-anchor="middle" font-size="14" font-weight="900" fill="#22313b">${c>1?c+' ':''}${spU(sp)}</text><text x="${cx.toFixed(1)}" y="${H-13}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">${side?'made':'used up'}</text>`;x+=cw});
  return s+'</svg>'}
 /* concentration–time data: real reactions with their real orders; the curve falls to 15–30% in four steps */
@@ -420,59 +458,68 @@ function avgSet(){const rx=pick(AVG_RX),E=parseEq(rx.eq),A0=pick([1.00,0.800,0.5
 const avgTable=D=>tbl([`t (${D.rx.u})`,`[${spU(D.rx.sp)}] (M)`],D.pts.map(p=>[p[0],fmt(p[1],3)]));
 /* [A] vs t curve. opt.sec=[i,j]: dashed line through two data points (average rate); opt.tri: draw Δt and Δ[A];
    opt.tan=t: green tangent line at time t (instantaneous rate); opt.labels: number the two lines ① ② */
-function curveSVG(D,opt={}){const W=360,H=224,x0=50,y0=188,xw=294,yh=168,T=4*D.dt,X=t=>(x0+t/T*xw).toFixed(1),Y=c=>(y0-c/D.A0*yh*0.95).toFixed(1),o=D.rx.o,cf=t=>conc(o,D.A0,D.k,t);
- let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria||'Graph: the concentration of '+D.rx.sp+' falls quickly at first, then more slowly'}"><path d="M${x0} 6V${y0}H${W-6}" fill="none" stroke="#8796a2" stroke-width="2"/>`
-  +`<text x="13" y="${y0/2}" transform="rotate(-90 13 ${y0/2})" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">[${spU(D.rx.sp)}] (M)</text><text x="${x0+xw/2}" y="${H-3}" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">time (${D.rx.u}) →</text>`;
+/* shared look for every graph: soft panel, light grid, axes with arrow tips, glow under the main line */
+const AXC='#6f7f8c',AXT=(x,y,t,rot)=>`<text x="${x}" y="${y}"${rot?` transform="rotate(-90 ${x} ${y})"`:''} text-anchor="middle" font-size="12" font-weight="800" fill="#4c5a65">${t}</text>`;
+function plotBG(x0,yT,x1,y0,gx=0,gy=0){let s=`<rect x="${x0}" y="${yT}" width="${x1-x0}" height="${y0-yT}" rx="5" fill="#f5f9fd"/>`;
+ for(let i=1;i<gy;i++){const y=(y0-(y0-yT)*i/gy).toFixed(1);s+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#e2eaf1"/>`}
+ for(let i=1;i<gx;i++){const x=(x0+(x1-x0)*i/gx).toFixed(1);s+=`<line x1="${x}" x2="${x}" y1="${yT}" y2="${y0}" stroke="#e2eaf1"/>`}
+ return s+`<path d="M${x0} ${yT-3}V${y0}H${x1+3}" fill="none" stroke="${AXC}" stroke-width="2"/><path d="M${x0-4} ${yT+4}L${x0} ${yT-4}L${x0+4} ${yT+4}M${x1-4} ${y0-4}L${x1+4} ${y0}L${x1-4} ${y0+4}" fill="none" stroke="${AXC}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`}
+const glow=(d,c,w=3.5,extra='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w+6}" stroke-opacity=".16" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+const grad=(id,c)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".26"/><stop offset="1" stop-color="${c}" stop-opacity=".02"/></linearGradient></defs>`;
+function curveSVG(D,opt={}){const W=360,H=230,x0=64,y0=192,xw=280,yh=170,T=4*D.dt,X=t=>(x0+t/T*xw).toFixed(1),Y=c=>(y0-c/D.A0*yh*0.94).toFixed(1),o=D.rx.o,cf=t=>conc(o,D.A0,D.k,t);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria||'Graph: the concentration of '+D.rx.sp+' falls quickly at first, then more slowly'}">${grad('gC','#3d8fd0')}${plotBG(x0,10,x0+xw,y0,4,4)}`
+  +[0,0.5,1].map(f=>`<text x="${x0-9}" y="${(+Y(D.A0*f)+4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="#5c6a75">${f?fmt(D.A0*f,3):'0'}</text>`).join('')
+  +AXT(11,y0/2+6,`[${spU(D.rx.sp)}] (M)`,1)+AXT(x0+xw/2,H-4,`time (${D.rx.u}) →`);
  let d='';for(let i=0;i<=60;i++){const t=T*i/60;d+=(i?'L':'M')+X(t)+' '+Y(cf(t))}
- s+=`<path d="${d}" fill="none" stroke="#3d8fd0" stroke-width="3.5" stroke-linecap="round"/>`;
+ s+=`<path d="${d}L${X(T)} ${y0}L${x0} ${y0}Z" fill="url(#gC)"/>`+glow(d,'#3d8fd0');
  if(opt.sec){const [i,j]=opt.sec,a=D.pts[i],b=D.pts[j],m=(b[1]-a[1])/(b[0]-a[0]),ta=Math.max(0,a[0]-D.dt*0.35),tb=Math.min(T,b[0]+D.dt*0.35);
-  if(opt.tri)s+=`<path d="M${X(a[0])} ${Y(a[1])}H${X(b[0])}V${Y(b[1])}" fill="none" stroke="#e09a52" stroke-width="2.5"/><text x="${((+X(a[0])+ +X(b[0]))/2).toFixed(1)}" y="${(+Y(a[1])-6).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#b8692a">Δt</text><text x="${(+X(b[0])+5).toFixed(1)}" y="${((+Y(a[1])+ +Y(b[1]))/2+4).toFixed(1)}" font-size="12.5" font-weight="900" fill="#b8692a">Δ[${spU(D.rx.sp)}]</text>`;
-  s+=`<line x1="${X(ta)}" y1="${Y(a[1]+m*(ta-a[0]))}" x2="${X(tb)}" y2="${Y(a[1]+m*(tb-a[0]))}" stroke="#e0675a" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  if(opt.tri)s+=`<path d="M${X(a[0])} ${Y(a[1])}H${X(b[0])}V${Y(b[1])}Z" fill="#fbe3c8" fill-opacity=".75" stroke="none"/><path d="M${X(a[0])} ${Y(a[1])}H${X(b[0])}V${Y(b[1])}" fill="none" stroke="#d98a3d" stroke-width="2.5" stroke-linejoin="round"/><text x="${((+X(a[0])+ +X(b[0]))/2).toFixed(1)}" y="${(+Y(a[1])-6).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#b8692a">Δt</text><text x="${(+X(b[0])+5).toFixed(1)}" y="${((+Y(a[1])+ +Y(b[1]))/2+4).toFixed(1)}" font-size="12.5" font-weight="900" fill="#b8692a">Δ[${spU(D.rx.sp)}]</text>`;
+  s+=`<line x1="${X(ta)}" y1="${Y(a[1]+m*(ta-a[0]))}" x2="${X(tb)}" y2="${Y(a[1]+m*(tb-a[0]))}" stroke="#e0675a" stroke-width="3" stroke-dasharray="8 5" stroke-linecap="round"/>`+[a,b].map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="none" stroke="#e0675a" stroke-width="2.5"/>`).join('');
   if(opt.labels){const tm=(a[0]+b[0])/2;s+=`<text x="${(+X(tm)+4).toFixed(1)}" y="${(+Y(a[1]+m*(tm-a[0]))-8).toFixed(1)}" font-size="17" font-weight="900" fill="#e0675a">①</text>`}}
  if(opt.tan!=null){const t=opt.tan,c=cf(t),m=-D.k*c**o;let ta=Math.max(0,t-D.dt*0.8),tb=Math.min(T,t+D.dt*0.8);if(c+m*(tb-t)<0)tb=t-c/m;
-  s+=`<line x1="${X(ta)}" y1="${Y(c+m*(ta-t))}" x2="${X(tb)}" y2="${Y(c+m*(tb-t))}" stroke="#2e8a7e" stroke-width="3"/><circle cx="${X(t)}" cy="${Y(c)}" r="5.5" fill="#2e8a7e"/>`;
+  s+=`<line x1="${X(ta)}" y1="${Y(c+m*(ta-t))}" x2="${X(tb)}" y2="${Y(c+m*(tb-t))}" stroke="#2e8a7e" stroke-width="9" stroke-opacity=".16" stroke-linecap="round"/><line x1="${X(ta)}" y1="${Y(c+m*(ta-t))}" x2="${X(tb)}" y2="${Y(c+m*(tb-t))}" stroke="#2e8a7e" stroke-width="3.2" stroke-linecap="round"/><circle cx="${X(t)}" cy="${Y(c)}" r="6" fill="#2e8a7e" stroke="#fff" stroke-width="2"/>`;
   if(opt.labels)s+=`<text x="${(+X(ta)-4).toFixed(1)}" y="${(+Y(c+m*(ta-t))+20).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="900" fill="#2e8a7e">②</text>`}
- D.pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="#fff" stroke="#3d8fd0" stroke-width="2.5"/><text x="${X(p[0])}" y="${y0+15}" text-anchor="middle" font-size="11" fill="#5c6a75">${p[0]}</text>`});
+ D.pts.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="#fff" stroke="#2f7fbf" stroke-width="2.8"/><text x="${X(p[0])}" y="${y0+15}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5c6a75">${p[0]}</text>`});
  return s+'</svg>'}
 RATES.push(
  /* relative rates from the coefficients */
  ()=>{for(;;){const raw=pick(STOICH),E=parseEq(raw),all=[...Object.entries(E.l).map(([s,n])=>[s,n,0]),...Object.entries(E.r).map(([s,n])=>[s,n,1])],[X,Y]=shuf(all).slice(0,2);if(X[1]===Y[1])continue;
   const rx=r3((1+Math.random()*8.99)*10**rnd(-4,-1)),ans=rx*Y[1]/X[1],v=z=>z[2]?'formed':'used up',sx=spU(X[0]),sy=spU(Y[0]);
   return {type:'num',answer:ans,tol:0.01,sf:3,unit:'M/s',topic:'Relative rates',sec:'12.1',chk:{kind:'rel',eq:raw,X:X[0],Y:Y[0],rx},
-   prompt:`${eqStr(E)}<br>${sx} is ${v(X)} at ${fmt(rx,3)} M/s. At what rate is ${sy} ${v(Y)}?`,html:stoichSVG(E,[X[0],Y[0]]),
+   prompt:`${ceq(eqStr(E))}${sx} is ${v(X)} at ${fmt(rx,3)} M/s. At what rate is ${sy} ${v(Y)}?`,html:stoichSVG(E,[X[0],Y[0]]),
    hint:`Read the coefficients as a ratio: for every ${X[1]} ${sx}, ${Y[1]} ${sy}. Rate of ${sy} = ${fmt(rx,3)} × ${Y[1]}/${X[1]}.`,
-   why:`For every <b>${X[1]}</b> ${sx} ${v(X)}, <b>${Y[1]}</b> ${sy} ${Y[1]>1?'are':'is'} ${v(Y)}. So ${fmt(rx,3)} M/s × ${Y[1]}/${X[1]} = <b>${fmt(ans,3)} M/s</b>.<br>One rate for the whole reaction: ${rateExpr(E)}`,
+   why:`For every <b>${X[1]}</b> ${sx} ${v(X)}, <b>${Y[1]}</b> ${sy} ${Y[1]>1?'are':'is'} ${v(Y)}:${ceq(`rate of ${sy} = (${fmt(rx,3)} M/s)(${F(`${Y[1]} ${sy}`,`${X[1]} ${sx}`)}) = <b>${fmt(ans,3)} M/s</b>`)}One rate for the whole reaction:${ceq(rateExpr(E))}`,
    traps:[[rx*X[1]/Y[1],`The ratio is upside down. ${sy} goes on top: ${Y[1]} ${sy} for every ${X[1]} ${sx}.`],[rx,`${sx} and ${sy} have different coefficients (${X[1]} and ${Y[1]}), so they change at different rates.`]]}}},
  /* the rate expression */
  ()=>{const raw=pick(STOICH),E=parseEq(raw),A=rateExpr(E);
   return mc(A,[[rateExpr(E,'sign'),'Reactants are used up, so Δ[reactant] is negative. The minus sign goes on the reactants to make the rate positive.'],[rateExpr(E,'nofrac'),'Divide each term by its coefficient, so every species gives the same number for the rate.'],[rateExpr(E,'times'),'Divide by the coefficient, don’t multiply: a species with coefficient 2 changes twice as fast as the reaction rate.']],
-   {topic:'Writing the rate expression',sec:'12.1',chk:{kind:'rexpr',eq:raw},prompt:`${eqStr(E)}<br>Which expression gives the rate of this reaction?`,html:stoichSVG(E),
+   {topic:'Writing the rate expression',sec:'12.1',chk:{kind:'rexpr',eq:raw},prompt:`${ceq(eqStr(E))}Which expression gives the rate of this reaction?`,html:stoichSVG(E),
     hint:'Reactants get a minus sign (their concentration goes down). Every term is divided by its coefficient: (1/coefficient) × Δ[ ]/Δt.',
-    why:`<b>${A}</b>. Minus signs on the reactants make every term positive, and dividing by each coefficient makes all the terms equal.`})},
+    why:`${ceq(A)}Minus signs on the reactants make every term positive, and dividing by each coefficient makes all the terms equal.`})},
  /* average rate between two times, read off the table and the curve */
  ()=>{const D=avgSet(),i=rnd(0,2),j=rnd(i+1,Math.min(4,i+2)),a=D.pts[i],b=D.pts[j],dA=r3(a[1]-b[1],6),dT=b[0]-a[0],r=dA/dT,A=D.rx.sp,cA=D.E.l[A],PS=Object.entries(D.E.r).filter(([,n])=>n!==D.E.l[D.rx.sp]),[P,cP]=pick(PS),ask=pick(['A','A','P','rxn']);
   const ans=ask==='A'?r:ask==='P'?r*cP/cA:r/cA,u=`M/${D.rx.u}`,sa=spU(A),sp=spU(P),span=`${a[0]} and ${b[0]} ${D.rx.u}`;
   const prompt=ask==='A'?`What is the average rate at which ${sa} is used up between ${span}?`:ask==='P'?`What is the average rate at which ${sp} forms between ${span}?`:`What is the average rate of reaction between ${span}? (rate = −${FR[cA]}Δ[${sa}]/Δt)`;
   const traps=[[dA,'That is just the change in concentration. Divide it by the time: rate = Δ[ ]/Δt.']];if(ask!=='A')traps.push([r,`That is the rate for ${sa}. Use the coefficients (${cA} ${sa}${ask==='P'?` : ${cP} ${sp}`:''}).`]);if(ask==='P')traps.push([r*cA/cP,`The ratio is upside down: ${cP} ${sp} form for every ${cA} ${sa} used up.`]);
   return {type:'num',answer:ans,tol:0.01,sf:3,unit:u,topic:'Average rate from data',sec:'12.1',chk:{kind:'avg',i,j,ask,A,P,eq:D.rx.eq},
-   prompt:`${eqStr(D.E)}<br>${prompt}`,html:avgTable(D)+curveSVG(D,{sec:[i,j],tri:true,aria:`Graph of [${D.rx.sp}] falling over time, with a dashed line between t = ${a[0]} and t = ${b[0]}`}),
+   prompt:`${ceq(eqStr(D.E))}${prompt}`,html:avgTable(D)+curveSVG(D,{sec:[i,j],tri:true,aria:`Graph of [${D.rx.sp}] falling over time, with a dashed line between t = ${a[0]} and t = ${b[0]}`}),
    hint:`Average rate = −Δ[${sa}]/Δt = (${fmt(a[1],3)} − ${fmt(b[1],3)}) M ÷ (${b[0]} − ${a[0]}) ${D.rx.u}.${ask==='P'?` Then × ${cP}/${cA} for ${sp}.`:ask==='rxn'?` Then ÷ ${cA} (its coefficient).`:''}`,
-   why:`The dashed line's slope is the average rate: ${sa} drops ${fmt(dA,3)} M in ${dT} ${D.rx.u}, so −Δ[${sa}]/Δt = ${ask==='A'?`<b>${fmt(r,3)} ${u}</b>.`:`${fmt(r,3)} ${u}.`}${ask==='P'?` ${sp} forms ${cP}/${cA} as fast: <b>${fmt(ans,3)} ${u}</b>.`:ask==='rxn'?` Divide by the coefficient ${cA}: rate = <b>${fmt(ans,3)} ${u}</b>.`:''}`,traps}},
+   why:`The dashed line's slope is the average rate. ${sa} drops from ${fmt(a[1],3)} M to ${fmt(b[1],3)} M:${ceq(`−${F(`Δ[${sa}]`,'Δt')} = −${F(`${fmt(b[1],3)} M − ${fmt(a[1],3)} M`,`${b[0]} ${D.rx.u} − ${a[0]} ${D.rx.u}`)} = ${ask==='A'?`<b>${fmt(r,3)} ${u}</b>`:`${fmt(r,3)} ${u}`}`)}${ask==='P'?`${sp} forms ${cP} for every ${cA} ${sa} used up:${ceq(`rate of ${sp} = (${fmt(r,3)} ${u})(${F(`${cP} ${sp}`,`${cA} ${sa}`)}) = <b>${fmt(ans,3)} ${u}</b>`)}`:ask==='rxn'?`Divide by the coefficient of ${sa}:${ceq(`rate = ${F(1,cA)}(${fmt(r,3)} ${u}) = <b>${fmt(ans,3)} ${u}</b>`)}`:''}`,traps}},
  /* reading rates off the curve */
  ()=>{const D=avgSet(),k=pick(['inst','inst','init','flat','compare']),sa=spU(D.rx.sp),u=D.rx.u;
   if(k==='inst'){const t=D.pts[2][0];
    return mc('② the tangent line, which touches the curve at one point',[['① the line through two data points','That line joins two points, so its slope is an AVERAGE rate over that stretch of time.'],['Either one: they have the same slope','Look again: the two lines have different slopes. A long-stretch average is not the rate at one instant.'],['Neither: rates only come from tables','A rate is a slope on this graph: rate = −Δ[A]/Δt.']],
-    {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'curve',k},html:curveSVG(D,{sec:[0,4],tan:t,labels:true}),prompt:`${eqStr(D.E)}<br>Which line's slope gives the <b>instantaneous</b> rate at t = ${t} ${u}?`,
+    {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'curve',k},html:curveSVG(D,{sec:[0,4],tan:t,labels:true}),prompt:`${ceq(eqStr(D.E))}Which line's slope gives the <b>instantaneous</b> rate at t = ${t} ${u}?`,
      hint:'Instantaneous means at one moment. Which line touches the curve at just one point?',why:`The <b>tangent line</b> ② touches the curve only at t = ${t} ${u}; its slope (made positive) is the instantaneous rate there. Line ① joins two data points, so its slope is the <b>average</b> rate between them.`})}
   if(k==='init')return mc('The initial rate',[['The average rate over the whole run','That would be the line from the first data point to the last one.'],['The rate constant k','k is a constant in the rate law. A slope on this graph is a rate, in M per unit time.'],['The half-life','A half-life is a time you read along the time axis, not a slope.']],
-   {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'curve',k},html:curveSVG(D,{tan:0}),prompt:`${eqStr(D.E)}<br>The green line touches the curve at t = 0. What does its slope (made positive) give?`,
+   {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'curve',k},html:curveSVG(D,{tan:0}),prompt:`${ceq(eqStr(D.E))}The green line touches the curve at t = 0. What does its slope (made positive) give?`,
     hint:'A tangent line gives the rate at one instant. Which instant is t = 0?',why:'The tangent at t = 0 gives the <b>initial rate</b>: the rate the moment the reactants are mixed. The method of initial rates compares exactly these.'});
   if(k==='flat')return mc('Less reactant is left, so collisions happen less often',[['The rate constant k gets smaller','k stays the same at a fixed temperature. The concentration is what changes.'],['The molecules slow down','The temperature stays the same, so the molecules move just as fast.'],['The products block the reactants','The products do not get in the way here. The rate drops because [reactant] drops.']],
-   {topic:'Why rates slow down',sec:'12.1',video:'collide',chk:{kind:'curve',k},html:curveSVG(D),prompt:`${eqStr(D.E)}<br>The curve gets flatter as time goes on, so the rate drops. Why?`,
+   {topic:'Why rates slow down',sec:'12.1',video:'collide',chk:{kind:'curve',k},html:curveSVG(D),prompt:`${ceq(eqStr(D.E))}The curve gets flatter as time goes on, so the rate drops. Why?`,
     hint:'rate = k[A]ⁿ. Which part of that changes as the reaction runs?',why:`As ${sa} is used up there are fewer molecules per liter, so fewer collisions each second. The steepness (the rate) drops even though k stays the same.`});
   const early=r3(D.pts[0][1]-D.pts[2][1],6),late=r3(D.pts[2][1]-D.pts[4][1],6),t2=D.pts[2][0],t4=D.pts[4][0];
   return mc(`From 0 to ${t2} ${u}`,[[`From ${t2} to ${t4} ${u}`,`${sa} drops ${fmt(early,3)} M in the first stretch but only ${fmt(late,3)} M in the second, over the same time.`],['They are the same','Both stretches are equally long, but the curve is steeper early on.'],['You cannot tell without k','Compare the drops over equal times: the bigger drop is the bigger average rate.']],
-   {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'compare',early,late},html:avgTable(D)+curveSVG(D),prompt:`${eqStr(D.E)}<br>Over which stretch of time is the average rate bigger?`,
+   {topic:'Average vs instantaneous rate',sec:'12.1',chk:{kind:'compare',early,late},html:avgTable(D)+curveSVG(D),prompt:`${ceq(eqStr(D.E))}Over which stretch of time is the average rate bigger?`,
     hint:`Average rate = −Δ[${sa}]/Δt. Both stretches last ${t2} ${u}, so compare how much ${sa} drops in each.`,why:`From 0 to ${t2} ${u}, ${sa} drops ${fmt(early,3)} M; from ${t2} to ${t4} ${u} only ${fmt(late,3)} M. Same Δt, bigger drop: the <b>early</b> stretch is faster, because there is more ${sa} to collide.`})});
 
 /* ============ 📈 STRAIGHT-LINE PLOTS (integrated rate laws) ============ */
@@ -495,35 +542,35 @@ function plotSet(order){const rx=order==null?pick(PLOT_RX):pick(PLOT_RX.filter(r
 function plotsSVG(pts){const f=[c=>c,c=>Math.log(c),c=>1/c];
  return `<div class="plots">${f.map((fn,j)=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>fn(p[1])),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   const X=x=>18+(x-x0)/(x1-x0||1)*150,Y=y=>104-(y-y0)/(y1-y0||1)*84;
-  return `<figure><svg viewBox="0 0 180 120" role="img" aria-label="Plot of ${PLOT_NAME[j]}"><path d="M14 8V108H176" fill="none" stroke="#8796a2" stroke-width="2"/>
-   <line x1="${X(xs[0]).toFixed(1)}" y1="${Y(ys[0]).toFixed(1)}" x2="${X(xs[5]).toFixed(1)}" y2="${Y(ys[5]).toFixed(1)}" stroke="#b8c4ce" stroke-width="2" stroke-dasharray="5 4"/>
-   ${xs.map((x,i)=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="5" fill="${['#e0675a','#3d8fd0','#8a5cc7'][j]}"/>`).join('')}</svg><figcaption>${PLOT_NAME[j]}</figcaption></figure>`}).join('')}</div>`}
+  return `<figure><svg viewBox="0 0 180 120" role="img" aria-label="Plot of ${PLOT_NAME[j]}">${plotBG(14,8,174,108,5,4)}
+   <line x1="${X(xs[0]).toFixed(1)}" y1="${Y(ys[0]).toFixed(1)}" x2="${X(xs[5]).toFixed(1)}" y2="${Y(ys[5]).toFixed(1)}" stroke="#9aa9b5" stroke-width="2" stroke-dasharray="5 4"/>
+   ${xs.map((x,i)=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(ys[i]).toFixed(1)}" r="5.2" fill="${['#e0675a','#3d8fd0','#8a5cc7'][j]}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg><figcaption>${PLOT_NAME[j]}</figcaption></figure>`}).join('')}</div>`}
 const plotTable=D=>tbl(['t ('+D.u+')',`[${D.rx.sp}] (M)`],D.pts.map(p=>[p[0],fmt(p[1],3)]));
-const INT_LAW=['[A] = [A]₀ − kt','ln[A] = ln[A]₀ − kt','1/[A] = 1/[A]₀ + kt'],HALF=['t½ = [A]₀ / 2k','t½ = 0.693 / k','t½ = 1 / (k[A]₀)'];
+const INT_LAW=['[A]ₜ = −kt + [A]₀','ln[A]ₜ = −kt + ln[A]₀','1/[A]ₜ = kt + 1/[A]₀'],HALF=['t½ = [A]₀/2k','t½ = 0.693/k','t½ = 1/(k[A]₀)'];
 const PLOTS=[
  ()=>{const D=plotSet(pick([0,1,2])),A=['Zero order: [A] vs t is straight','First order: ln[A] vs t is straight','Second order: 1/[A] vs t is straight'];
   return mc(A[D.o],[...A.filter((x,i)=>i!==D.o).map(x=>[x,'Look again: on that plot the points bend away from the dashed line through the first and last points.']),['All three are straight','Only one way of plotting the data gives a straight line; the other two curve.']],
-   {topic:'Which plot is straight',sec:'12.4',chk:{kind:'which'},data:D,prompt:`${D.rx.eq}<br>Here is the same data plotted three ways. What is the order?`,html:plotTable(D)+plotsSVG(D.pts),
+   {topic:'Which plot is straight',sec:'12.4',chk:{kind:'which'},data:D,prompt:`${ceq(D.rx.eq)}Here is the same data plotted three ways. What is the order?`,html:plotTable(D)+plotsSVG(D.pts),
     hint:'The dashed line joins the first and last points. On the straight plot, every point sits on that line.',why:`The <b>${PLOT_NAME[D.o]}</b> plot is a straight line, so the reaction is <b>${ord[D.o]} order</b>: ${INT_LAW[D.o]} has the form y = mx + b.`})},
  ()=>{const D=plotSet(),p0=D.pts[0],p5=D.pts[5],fn=[c=>c,c=>Math.log(c),c=>1/c][D.o],slope=(fn(p5[1])-fn(p0[1]))/(p5[0]-p0[0]),k=D.o===2?slope:-slope;
   return {type:'num',answer:k,tol:0.03,sf:3,unit:kUnit(D.o,D.u),topic:'k from a straight-line plot',sec:'12.4',chk:{kind:'kslope'},data:D,
-   prompt:`${D.rx.eq}<br>Find k from the straight plot. Use the first and last points.`,html:plotTable(D)+plotsSVG(D.pts),
+   prompt:`${ceq(D.rx.eq)}Find k from the straight plot. Use the first and last points.`,html:plotTable(D)+plotsSVG(D.pts),
    hint:`First find which plot is straight. Then slope = Δy/Δt between the first and last points: zero order slope = −k, first order (ln[A]) slope = −k, second order (1/[A]) slope = +k.`,
-   why:`${PLOT_NAME[D.o]} is straight (${ord[D.o]} order). Slope = (${D.o===0?fmt(p5[1],3):D.o===1?`ln ${fmt(p5[1],3)}`:`1/${fmt(p5[1],3)}`} − ${D.o===0?fmt(p0[1],3):D.o===1?`ln ${fmt(p0[1],3)}`:`1/${fmt(p0[1],3)}`}) ÷ ${p5[0]} ${D.u} = ${fmt(slope,3)}, so k = <b>${fmt(k,3)} ${kUnit(D.o,D.u)}</b>.`}},
+   why:`The <b>${PLOT_NAME[D.o]}</b> plot is straight (${ord[D.o]} order). Its slope from the first and last points:${ceq(`slope = ${F(`${[p5,p0].map(p=>D.o===0?fmt(p[1],3)+' M':D.o===1?`ln(${fmt(p[1],3)})`:fmt(1/p[1],3)+' M⁻¹').join(' − ')}`,`${p5[0]} ${D.u} − ${p0[0]} ${D.u}`)} = ${fmt(slope,3)} ${kUnit(D.o,D.u)}`)}${D.o===2?'For second order the slope is +k:':'For this plot the slope is −k:'}${ceq(`k = <b>${fmt(k,3)} ${kUnit(D.o,D.u)}</b>`)}`}},
  ()=>{const D=plotSet(),t=halfLife(D.o,D.A0,D.k);
   return {type:'num',answer:t,tol:0.01,sf:3,unit:D.u,topic:'Half-life',sec:'12.4',video:D.o===1?'half':undefined,chk:{kind:'half',o:D.o,A0:D.A0,k:D.k},
-   prompt:`${D.rx.eq}<br>This reaction is <b>${ord[D.o]} order</b> with k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}${D.o===1?'':` and [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M`}. What is its half-life?`,
-   hint:`${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order: ${HALF[D.o]}.`,why:`${HALF[D.o]} = <b>${fmt(t,3)} ${D.u}</b>.${D.o===1?' A first-order half-life does not depend on the starting concentration.':''}`}},
+   prompt:`${ceq(D.rx.eq)}This reaction is <b>${ord[D.o]} order</b> with k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}${D.o===1?'':` and [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M`}. What is its half-life?`,
+   hint:`${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order: ${HALF[D.o]}.`,why:`${ceq(`${HALF[D.o]} = ${[F(`${fmt(D.A0,3)} M`,`2(${fmt(D.k,3)} ${kUnit(0,D.u)})`),F('0.693',`${fmt(D.k,3)} ${kUnit(1,D.u)}`),F('1',`(${fmt(D.k,3)} ${kUnit(2,D.u)})(${fmt(D.A0,3)} M)`)][D.o]} = <b>${fmt(t,3)} ${D.u}</b>`)}${D.o===1?'A first-order half-life does not depend on the starting concentration.':''}`}},
  ()=>{const D=plotSet(),t=r3(D.dt*(1+Math.random()*4),2),A=conc(D.o,D.A0,D.k,t);
   return {type:'num',answer:A,tol:0.015,sf:3,unit:'M',topic:'Concentration after time t',sec:'12.4',chk:{kind:'conc',o:D.o,A0:D.A0,k:D.k,t},
-   prompt:`${D.rx.eq}<br>${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order, k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}, [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M. What is [${D.rx.sp}] after ${t} ${D.u}?`,
+   prompt:`${ceq(D.rx.eq)}${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order, k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}, [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M. What is [${D.rx.sp}] after ${t} ${D.u}?`,
    hint:`Use ${INT_LAW[D.o]} and solve for [A].${D.o===1?' Then [A] = e^(ln[A]).':''}`,
-   why:`${INT_LAW[D.o]}: ${D.o===0?`[A] = ${fmt(D.A0,3)} − (${fmt(D.k,3)})(${t})`:D.o===1?`ln[A] = ln(${fmt(D.A0,3)}) − (${fmt(D.k,3)})(${t}) = ${fmt(Math.log(A),3)}`:`1/[A] = 1/${fmt(D.A0,3)} + (${fmt(D.k,3)})(${t}) = ${fmt(1/A,3)}`}, so [A] = <b>${fmt(A,3)} M</b>.`}},
+   why:`Use the ${ord[D.o]}-order integrated rate law:${ceq(INT_LAW[D.o])}${D.o===0?ceq(`[A]ₜ = −(${fmt(D.k,3)} ${kUnit(0,D.u)})(${t} ${D.u}) + ${fmt(D.A0,3)} M = <b>${fmt(A,3)} M</b>`):D.o===1?ceq(`ln[A]ₜ = −(${fmt(D.k,3)} ${kUnit(1,D.u)})(${t} ${D.u}) + ln(${fmt(D.A0,3)}) = ${fmt(Math.log(A),3)}`)+ceq(`[A]ₜ = e<sup>${fmt(Math.log(A),3)}</sup> = <b>${fmt(A,3)} M</b>`):ceq(`${F(1,'[A]ₜ')} = (${fmt(D.k,3)} ${kUnit(2,D.u)})(${t} ${D.u}) + ${F(1,fmt(D.A0,3)+' M')} = ${fmt(1/A,3)} M⁻¹`)+ceq(`[A]ₜ = ${F(1,fmt(1/A,3)+' M⁻¹')} = <b>${fmt(A,3)} M</b>`)}`}},
  ()=>{const D=plotSet(),pc=pick([50,25,10,75,40,20]),A=D.A0*pc/100,t=D.o===0?(D.A0-A)/D.k:D.o===1?Math.log(D.A0/A)/D.k:(1/A-1/D.A0)/D.k;
   return {type:'num',answer:t,tol:0.015,sf:3,unit:D.u,topic:'Time to reach a concentration',sec:'12.4',chk:{kind:'time',o:D.o,A0:D.A0,k:D.k,pc},
-   prompt:`${D.rx.eq}<br>${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order, k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}, [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M. How long until only ${pc}% of the ${D.rx.sp} is left?`,
+   prompt:`${ceq(D.rx.eq)}${ord[D.o][0].toUpperCase()+ord[D.o].slice(1)} order, k = ${fmt(D.k,3)} ${kUnit(D.o,D.u)}, [${D.rx.sp}]₀ = ${fmt(D.A0,3)} M. How long until only ${pc}% of the ${D.rx.sp} is left?`,
    hint:`${pc}% left means [A] = ${pc/100} × [A]₀ = ${fmt(A,3)} M. Put it into ${INT_LAW[D.o]} and solve for t.`,
-   why:`[A] = ${fmt(A,3)} M. ${D.o===0?`t = ([A]₀ − [A]) / k`:D.o===1?`t = ln([A]₀/[A]) / k = ln(${100/pc===Math.round(100/pc)?100/pc:fmt(100/pc,3)}) / k`:`t = (1/[A] − 1/[A]₀) / k`} = <b>${fmt(t,3)} ${D.u}</b>.`}},
+   why:`${pc}% left: [A]ₜ = (${pc/100})(${fmt(D.A0,3)} M) = ${fmt(A,3)} M. Solve ${INT_LAW[D.o]} for t:${ceq(D.o===0?`t = ${F('[A]₀ − [A]ₜ','k')} = ${F(`${fmt(D.A0,3)} M − ${fmt(A,3)} M`,`${fmt(D.k,3)} ${kUnit(0,D.u)}`)} = <b>${fmt(t,3)} ${D.u}</b>`:D.o===1?`t = ${F(`ln(${F('[A]₀','[A]ₜ')})`,'k')} = ${F(`ln(${F(fmt(D.A0,3)+' M',fmt(A,3)+' M')})`,`${fmt(D.k,3)} ${kUnit(1,D.u)}`)} = <b>${fmt(t,3)} ${D.u}</b>`:`t = ${F(`${F(1,'[A]ₜ')} − ${F(1,'[A]₀')}`,'k')} = ${F(`${fmt(1/A,3)} M⁻¹ − ${fmt(1/D.A0,3)} M⁻¹`,`${fmt(D.k,3)} ${kUnit(2,D.u)}`)} = <b>${fmt(t,3)} ${D.u}</b>`)}`}},
  ()=>{const k=pick(['indep','frac','second','zero','unitsk']);
   if(k==='indep')return mc('First order',[['Zero order','t½ = [A]₀/2k depends on [A]₀: each half-life is shorter than the one before.'],['Second order','t½ = 1/(k[A]₀) depends on [A]₀: each half-life is longer than the one before.'],['All orders','Only one integrated law gives a half-life without [A]₀ in it.']],
    {topic:'Half-life ideas',sec:'12.4',video:'half',chk:{kind:'idea'},prompt:'For which order is the half-life the same no matter how much you start with?',hint:'Look at the three half-life formulas. Which has no [A]₀?',why:'First order: t½ = 0.693/k, with no [A]₀. That is why radioactive decay (first order) has a fixed half-life.'});
@@ -540,11 +587,12 @@ const PLOTS=[
 /* energy profile: levels = [reactants, (intermediates…), products], peaks = one per step. cat = catalyzed peak (one step). */
 function hillSVG(levels,peaks,opt={}){const W=360,H=230,xs=[],n=peaks.length,all=[...levels,...peaks,...(opt.cat!=null?[opt.cat]:[])],lo=Math.min(...all)-15,hi=Math.max(...all)+15,Y=e=>H-30-(e-lo)/(hi-lo)*(H-50),seg=(W-80)/n;
  let d=`M56 ${Y(levels[0]).toFixed(1)} h18`;for(let i=0;i<n;i++){const x0=74+i*seg,x1=x0+seg-18,xm=(x0+x1)/2;d+=` C${(x0+seg*0.2).toFixed(1)} ${Y(levels[i]).toFixed(1)} ${(xm-seg*0.18).toFixed(1)} ${Y(peaks[i]).toFixed(1)} ${xm.toFixed(1)} ${Y(peaks[i]).toFixed(1)} S${(x1-seg*0.2).toFixed(1)} ${Y(levels[i+1]).toFixed(1)} ${x1.toFixed(1)} ${Y(levels[i+1]).toFixed(1)} h18`}
- let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria||'Energy diagram'}"><path d="M44 10V${H-24}H${W-6}" fill="none" stroke="#8796a2" stroke-width="2"/><text x="14" y="${H/2}" transform="rotate(-90 14 ${H/2})" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">Energy (kJ/mol)</text><text x="${W/2+20}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">Reaction progress →</text>`;
- if(opt.labels){const marks=[...new Set(all)];marks.forEach(e=>{s+=`<line x1="44" x2="${W-8}" y1="${Y(e).toFixed(1)}" y2="${Y(e).toFixed(1)}" stroke="#d8e0e6" stroke-dasharray="3 4"/><text x="40" y="${(Y(e)+4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="#22313b">${e}</text>`})}
- if(opt.cat!=null){const x0=74,x1=W-24,xm=(x0+x1)/2;s+=`<path d="M74 ${Y(levels[0]).toFixed(1)} C${x0+50} ${Y(levels[0]).toFixed(1)} ${xm-50} ${Y(opt.cat).toFixed(1)} ${xm} ${Y(opt.cat).toFixed(1)} S${x1-50} ${Y(levels[1]).toFixed(1)} ${x1} ${Y(levels[1]).toFixed(1)}" fill="none" stroke="#43b6a8" stroke-width="3" stroke-dasharray="7 5"/><text x="${xm}" y="${(Y(opt.cat)+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#2e8a7e">with catalyst</text>`}
- s+=`<path d="${d}" fill="none" stroke="#e0675a" stroke-width="4" stroke-linecap="round"/>`;
- if(opt.names!==false){s+=`<text x="64" y="${(Y(levels[0])+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#3d8fd0">reactants</text><text x="${W-30}" y="${(Y(levels[n])+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#8a5cc7">products</text>`}
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria||'Energy diagram'}">${grad('gH','#e0675a')}${plotBG(44,10,W-8,H-24)}${AXT(14,H/2,'Energy (kJ/mol)',1)}${AXT(W/2+20,H-5,'Reaction progress →')}`;
+ if(opt.labels){const marks=[...new Set(all)];marks.forEach(e=>{s+=`<line x1="44" x2="${W-8}" y1="${Y(e).toFixed(1)}" y2="${Y(e).toFixed(1)}" stroke="#cfdbe5" stroke-dasharray="3 4"/><text x="40" y="${(Y(e)+4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="#22313b">${e}</text>`})}
+ if(opt.cat!=null){const x0=74,x1=W-24,xm=(x0+x1)/2;s+=`<path d="M74 ${Y(levels[0]).toFixed(1)} C${x0+50} ${Y(levels[0]).toFixed(1)} ${xm-50} ${Y(opt.cat).toFixed(1)} ${xm} ${Y(opt.cat).toFixed(1)} S${x1-50} ${Y(levels[1]).toFixed(1)} ${x1} ${Y(levels[1]).toFixed(1)}" fill="none" stroke="#2fa595" stroke-width="3.2" stroke-dasharray="8 5" stroke-linecap="round"/><text x="${xm}" y="${(Y(opt.cat)+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#237a6f">with catalyst</text>`}
+ s+=`<path d="${d} V${H-24} H56 Z" fill="url(#gH)"/>`+glow(d,'#e0675a',4);
+ const lab=(x,e,t,c,anc)=>{const y=Y(e)+17>H-30?Y(e)-8:Y(e)+17;return `<text x="${x}" y="${y.toFixed(1)}" text-anchor="${anc}" font-size="12" font-weight="900" fill="${c}">${t}</text>`};
+ if(opt.names!==false)s+=lab(50,levels[0],'reactants','#2f7fbf','start')+lab(W-10,levels[n],'products','#7b4fc0','end');
  if(opt.steps)for(let i=0;i<n;i++){const xm=74+i*seg+(seg-18)/2;s+=`<text x="${xm.toFixed(1)}" y="${(Y(peaks[i])-8).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#22313b">step ${i+1}</text>`}
  return s+'</svg>'}
 function hillSet(){const R=rnd(2,10)*10,dH=pick([-1,1])*rnd(2,12)*10,P=R+dH,Ea=dH>0?dH+rnd(6,20)*5:rnd(6,24)*5,peak=R+Ea,catEa=Math.max(dH,0)+rnd(3,Math.max(3,Math.floor((Ea-Math.max(dH,0)-15)/5)))*5;return {R,P,dH,Ea,peak,cat:R+Math.min(catEa,Ea-15)}}
@@ -562,28 +610,28 @@ const ARR=[
   if(kind==='ts')return Object.assign(base,mc('The activated complex (transition state)',[['An intermediate','Intermediates sit in the valleys between hills. The top of a hill is a transition state, which never lasts long enough to collect.'],['The products','The products are the flat level at the right end.'],['The catalyst','A catalyst is not a point on this curve; it gives a different, lower path.']],{prompt:'What is at the very top of the hill?',hint:'The peak is the highest-energy arrangement of the atoms, part way between reactants and products.',why:'The top of the hill is the <b>activated complex</b> (transition state): old bonds half broken, new bonds half formed. Getting there takes Ea.'}));
   const ex=D.dH<0;return Object.assign(base,mc(ex?'Exothermic: products are lower than reactants':'Endothermic: products are higher than reactants',
    [[ex?'Endothermic: products are higher than reactants':'Exothermic: products are lower than reactants','Compare the products with the reactants (the two flat ends), not with the peak.'],['Endothermic, because it needs Ea to start','Every reaction has an activation energy. Exo or endo depends only on products vs reactants.'],['Neither: ΔH depends on the height of the hill','ΔH = products − reactants. The hill (Ea) sets the speed, not ΔH.']]),
-   {prompt:'Is this reaction exothermic or endothermic?',hint:'ΔH = products − reactants.',why:`ΔH = ${D.P} − ${D.R} = ${D.dH} kJ/mol, so it is <b>${ex?'exothermic':'endothermic'}</b>.`})},
+   {prompt:'Is this reaction exothermic or endothermic?',hint:'ΔH = products − reactants.',why:`${ceq(`ΔH = E<sub>products</sub> − E<sub>reactants</sub> = ${D.P} kJ/mol − ${D.R} kJ/mol = ${D.dH} kJ/mol`)}ΔH is ${ex?'negative':'positive'}, so it is <b>${ex?'exothermic':'endothermic'}</b>.`})},
  ()=>{for(;;){const Ea=rnd(30,150),useC=Math.random()<0.5,T1=useC?rnd(2,8)*5:rnd(56,66)*5,T2=T1+rnd(2,8)*5,K1=useC?T1+273.15:T1,K2=useC?T2+273.15:T2;
    const k1=r3((1+Math.random()*8.99)*10**rnd(-5,1)),k2=r3(k1*Math.exp(Ea*1000/R_GAS*(1/K1-1/K2)));if(k2/k1<1.15)continue;
    const ea=R_GAS*Math.log(k2/k1)/(1/K1-1/K2)/1000,u=useC?' °C':' K';
    return {type:'num',answer:ea,tol:0.01,sf:3,unit:'kJ/mol',topic:'Ea from two temperatures',sec:'12.5',video:'logs',chk:{kind:'ea2',k1,k2,K1,K2},
     prompt:`A reaction has k = ${fmt(k1,3)} s⁻¹ at ${T1}${u} and k = ${fmt(k2,3)} s⁻¹ at ${T2}${u}. Find Ea.`,html:tbl(['T','k (s⁻¹)'],[[T1+u,fmt(k1,3)],[T2+u,fmt(k2,3)]]),
     hint:`ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂), with R = 8.314 J/(mol·K) and T in kelvin${useC?' (K = °C + 273.15)':''}. Ea comes out in J/mol: divide by 1000 for kJ/mol.`,
-    why:`${useC?`T₁ = ${K1} K, T₂ = ${K2} K. `:''}ln(${fmt(k2,3)}/${fmt(k1,3)}) = ${fmt(Math.log(k2/k1),3)}; 1/T₁ − 1/T₂ = ${fmt(1/K1-1/K2,3)} K⁻¹. Ea = 8.314 × ${fmt(Math.log(k2/k1),3)} ÷ ${fmt(1/K1-1/K2,3)} = <b>${fmt(ea,3)} kJ/mol</b>.`,
+    why:`${useC?`Kelvin first: T₁ = ${K1} K, T₂ = ${K2} K. `:''}Use the two-point form of the Arrhenius equation:${ceq(`ln ${F('k₂','k₁')} = ${F('Ea','R')}(${F(1,'T₁')} − ${F(1,'T₂')})`)}Here ln${F(fmt(k2,3),fmt(k1,3))} = ${fmt(Math.log(k2/k1),3)} and ${F(1,K1+' K')} − ${F(1,K2+' K')} = ${fmt(1/K1-1/K2,3)} K⁻¹, so${ceq(`Ea = ${F(`(8.314 J/(mol·K))(${fmt(Math.log(k2/k1),3)})`,`${fmt(1/K1-1/K2,3)} K⁻¹`)} = ${fmt(ea*1000,3)} J/mol = <b>${fmt(ea,3)} kJ/mol</b>`)}`,
     traps:useC?[[R_GAS*Math.log(k2/k1)/(1/T1-1/T2)/1000,'Convert to kelvin first: K = °C + 273.15. The Arrhenius equation only works in kelvin.']]:[[ea*1000,'That is in J/mol. Divide by 1000 for kJ/mol.']]}}},
  ()=>{const Ea=r3(rnd(400,1400)/10),T1=rnd(56,64)*5,T2=T1+pick([10,15,20,25,30,-10,-20]),k1=r3((1+Math.random()*8.99)*10**rnd(-4,0)),k2=k1*Math.exp(Ea*1000/R_GAS*(1/T1-1/T2));
   return {type:'num',answer:k2,tol:0.015,sf:3,unit:'s⁻¹',topic:'k at a new temperature',sec:'12.5',video:'logs',chk:{kind:'k2',Ea,k1,T1,T2},
    prompt:`Ea = ${fmt(Ea,3)} kJ/mol and k = ${fmt(k1,3)} s⁻¹ at ${T1} K. What is k at ${T2} K?`,
    hint:`ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂). Use Ea in J/mol (${fmt(Ea*1000,3)}), solve for k₂/k₁ with eˣ, then multiply by k₁.`,
-   why:`ln(k₂/k₁) = (${fmt(Ea*1000,3)} / 8.314)(1/${T1} − 1/${T2}) = ${fmt(Math.log(k2/k1),3)}, so k₂/k₁ = ${fmt(k2/k1,3)} and k₂ = <b>${fmt(k2,3)} s⁻¹</b>. ${T2>T1?'Hotter → bigger k.':'Colder → smaller k.'}`,traps:[[k1*Math.exp(Ea/R_GAS*(1/T1-1/T2)),'Ea must be in J/mol to match R = 8.314 J/(mol·K): multiply kJ by 1000.'],[k1*Math.exp(-Ea*1000/R_GAS*(1/T1-1/T2)),'Check the sign: going to a higher T must give a bigger k.']]}},
+   why:`${ceq(`ln ${F('k₂','k₁')} = ${F('Ea','R')}(${F(1,'T₁')} − ${F(1,'T₂')}) = ${F(fmt(Ea*1000,3)+' J/mol','8.314 J/(mol·K)')}(${F(1,T1+' K')} − ${F(1,T2+' K')}) = ${fmt(Math.log(k2/k1),3)}`)}${ceq(`${F('k₂','k₁')} = e<sup>${fmt(Math.log(k2/k1),3)}</sup> = ${fmt(k2/k1,3)}`)}${ceq(`k₂ = (${fmt(k2/k1,3)})(${fmt(k1,3)} s⁻¹) = <b>${fmt(k2,3)} s⁻¹</b>`)}${T2>T1?'Hotter → bigger k.':'Colder → smaller k.'}`,traps:[[k1*Math.exp(Ea/R_GAS*(1/T1-1/T2)),'Ea must be in J/mol to match R = 8.314 J/(mol·K): multiply kJ by 1000.'],[k1*Math.exp(-Ea*1000/R_GAS*(1/T1-1/T2)),'Check the sign: going to a higher T must give a bigger k.']]}},
  ()=>{const Ea=r3(rnd(250,1500)/10),slope=r3(-Ea*1000/R_GAS),lnA=rnd(20,32),Ts=[300,310,320,330].map(t=>t+rnd(0,2)*5);
   const pts=Ts.map(T=>[1/T,lnA+slope/T]),x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
   const X=x=>40+(x-x0)/(x1-x0)*230,Y=y=>150-(y-y0)/(y1-y0)*120,ea=-slope*R_GAS/1000;
-  const svg=`<svg viewBox="0 0 320 190" role="img" aria-label="Arrhenius plot: ln k vs 1/T, a straight line sloping down"><path d="M30 8V165H312" fill="none" stroke="#8796a2" stroke-width="2"/><line x1="${X(x0)}" y1="${Y(pts.find(p=>p[0]===x0)[1])}" x2="${X(x1)}" y2="${Y(pts.find(p=>p[0]===x1)[1])}" stroke="#e0675a" stroke-width="3"/>${pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="6" fill="#3d8fd0"/>`).join('')}<text x="170" y="184" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">1/T (K⁻¹)</text><text x="14" y="90" transform="rotate(-90 14 90)" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">ln k</text><text x="200" y="40" font-size="14" font-weight="900" fill="#22313b">slope = ${fmt(slope,3)} K</text></svg>`;
+  const svg=`<svg viewBox="0 0 320 190" role="img" aria-label="Arrhenius plot: ln k vs 1/T, a straight line sloping down">${plotBG(30,8,310,165,5,4)}${glow(`M${X(x0)} ${Y(pts.find(p=>p[0]===x0)[1])}L${X(x1)} ${Y(pts.find(p=>p[0]===x1)[1])}`,'#e0675a',3)}${pts.map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="6" fill="#3d8fd0" stroke="#fff" stroke-width="2"/>`).join('')}${AXT(170,186,'1/T (K⁻¹)')}${AXT(14,90,'ln k',1)}<rect x="172" y="22" width="134" height="26" rx="13" fill="#fff" stroke="#e0675a" stroke-width="1.5"/><text x="239" y="40" text-anchor="middle" font-size="13" font-weight="900" fill="#22313b">slope = ${fmt(slope,3).replace(/^-/,'−')} K</text></svg>`;
   return {type:'num',answer:ea,tol:0.01,sf:3,unit:'kJ/mol',topic:'Arrhenius plot',sec:'12.5',chk:{kind:'aplot',slope},html:svg,
    prompt:`A plot of ln k vs 1/T for a reaction is a straight line with slope = ${fmt(slope,3)} K. What is Ea?`,
    hint:'ln k = −(Ea/R)(1/T) + ln A, so slope = −Ea/R and Ea = −slope × R. R = 8.314 J/(mol·K); give kJ/mol.',
-   why:`Ea = −(${fmt(slope,3)} K)(8.314 J/(mol·K)) = ${fmt(ea*1000,3)} J/mol = <b>${fmt(ea,3)} kJ/mol</b>.`,traps:[[ea*1000,'That is in J/mol. Divide by 1000 for kJ/mol.'],[-slope/R_GAS,'Multiply by R, don\'t divide: Ea = −slope × R.']]}},
+   why:`ln k = −${F('Ea','R')}(${F(1,'T')}) + ln A, so the slope is −${F('Ea','R')}:${ceq(`Ea = −(slope)(R) = −(${fmt(slope,3)} K)(8.314 J/(mol·K)) = ${fmt(ea*1000,3)} J/mol = <b>${fmt(ea,3)} kJ/mol</b>`)}`,traps:[[ea*1000,'That is in J/mol. Divide by 1000 for kJ/mol.'],[-slope/R_GAS,'Multiply by R, don\'t divide: Ea = −slope × R.']]}},
  ()=>{const k=pick(['sens','why','slope','cat','freq']);
   if(k==='freq')return mc('How often molecules collide with the right orientation',[['The fraction of collisions with enough energy','That is the e^(−Ea/RT) part of the equation.'],['The activation energy','Ea sits in the exponent, separate from A.'],['The temperature','T sits in the exponent; A barely changes with T.']],
    {topic:'Temperature ideas',sec:'12.5',video:'collide',chk:{kind:'idea'},prompt:'In k = A·e<sup>−Ea/RT</sup>, what does the frequency factor A stand for?',hint:'k = A × (fraction of collisions with enough energy). What is left for A to count?',why:'<b>A</b> (the frequency factor) counts how often molecules collide <b>and</b> are lined up correctly. e<sup>−Ea/RT</sup> is the fraction of those collisions with enough energy.'});
@@ -602,10 +650,10 @@ const ARR=[
    energy ≥ Ea. Energies are in units of kT at the cooler temperature. o: {Ts:[1,1.6], Ea:5, cat:3?, names:[…]} */
 function mbFrac(t,Ea){let s=0,a=0;const n=4000,Em=40;for(let k=1;k<=n;k++){const E=Em*k/n,v=Math.sqrt(E)*Math.exp(-E/t);s+=v;if(E>=Ea)a+=v}return a/s}
 function mbSVG(o){const W=360,H=214,x0=40,y0=180,xw=310,Em=10,X=E=>(x0+E/Em*xw).toFixed(1),f=(E,t)=>Math.sqrt(E)*Math.exp(-E/t)/t**1.5,ymax=Math.max(...o.Ts.map(t=>f(t/2,t)))*1.12,Y=v=>(y0-v/ymax*160).toFixed(1),cols=o.cols||['#3d8fd0','#e0675a'];
- let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Energy distribution of the molecules, with the activation energy marked'}"><path d="M${x0} 8V${y0}H${W-6}" fill="none" stroke="#8796a2" stroke-width="2"/><text x="14" y="${y0/2+6}" transform="rotate(-90 14 ${y0/2+6})" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">How many molecules</text><text x="${x0+xw/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#5c6a75">Kinetic energy →</text>`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Energy distribution of the molecules, with the activation energy marked'}">${plotBG(x0,10,W-10,y0)}${AXT(14,y0/2+6,'How many molecules',1)}${AXT(x0+xw/2,H-5,'Kinetic energy →')}`;
  const eaMain=o.cat!=null&&o.shadeCat?o.cat:o.Ea;
  o.Ts.forEach((t,i)=>{let d='',a=`M${X(eaMain)} ${y0}`;for(let k=0;k<=120;k++){const E=Em*k/120;d+=(k?'L':'M')+X(E)+' '+Y(f(E,t));if(E>=eaMain)a+=`L${X(E)} ${Y(f(E,t))}`}
-  s+=`<path d="${a}L${X(Em)} ${y0}Z" fill="${cols[i]}" opacity=".28"/><path d="${d}" fill="none" stroke="${cols[i]}" stroke-width="3"/>`;
+  s+=`<path d="${a}L${X(Em)} ${y0}Z" fill="${cols[i]}" opacity=".3"/>`+glow(d,cols[i],3);
   if(o.names){const E=t*0.5+0.15;s+=`<text x="${(+X(E)+(i?16:-6)).toFixed(1)}" y="${(+Y(f(t/2,t))-8).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="${cols[i]}">${o.names[i]}</text>`}
   if(o.pct)s+=`<text x="${W-10}" y="${70+i*18}" text-anchor="end" font-size="12" font-weight="900" fill="${cols[i]}">${o.pct[i]}</text>`});
  s+=`<line x1="${X(o.Ea)}" x2="${X(o.Ea)}" y1="14" y2="${y0}" stroke="#22313b" stroke-width="2" stroke-dasharray="5 4"/><text x="${X(o.Ea)}" y="12" text-anchor="middle" font-size="12.5" font-weight="900" fill="#22313b">Ea</text>`;
@@ -770,7 +818,7 @@ MECHQ.push(
      why:hom?'Same phase as the reactants, so it is a <b>homogeneous</b> catalyst: it mixes right in and takes part in the steps.':'A solid catalyst with gas or liquid reactants is <b>heterogeneous</b>: the reaction happens on its surface (as in the picture: adsorption → bonds break → reaction → desorption).'+hetSVG(-1)})}
   if(k==='surface'){const i=rnd(0,3);
    return mc(HET[i][0],HET.filter((h,j)=>j!==i).map(h=>[h[0],`That is panel ${'①②③④'[HET.indexOf(h)]}. ${h[1]}`]),
-    {topic:'Types of catalysts',sec:'12.7',chk:{kind:'surface',i},prompt:`Hydrogen + ethylene on a nickel surface: C₂H₄ + H₂ → C₂H₆. What is happening in panel ${'①②③④'[i]}?`,html:hetSVG(i),
+    {topic:'Types of catalysts',sec:'12.7',chk:{kind:'surface',i},prompt:`Hydrogen + ethylene on a nickel surface:${ceq('C₂H₄ + H₂ → C₂H₆')}What is happening in panel ${'①②③④'[i]}?`,html:hetSVG(i),
      hint:'The four steps on a solid catalyst, in order: the molecules stick, bonds break, atoms join, the product leaves.',why:`Panel ${'①②③④'[i]}: <b>${HET[i][0]}</b>. ${HET[i][1]}`})}
   if(k==='enzyme')return mc('The active site',[['The transition state','The transition state is the top of the energy hill, not a place on the enzyme.'],['An intermediate','An intermediate is a species made and then used up, not a part of the enzyme.'],['The product','The product is what the substrate becomes. It leaves the enzyme afterward.']],
    {topic:'Enzymes',sec:'12.7',chk:{kind:'enzyme'},prompt:'Enzymes are biological catalysts. What is the pocket where the substrate binds called?',html:enzymeSVG(),
@@ -798,7 +846,9 @@ function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.b
 function award(assisted){const before=Math.floor(J.xp/100),m=state.mode==='quiz'?(state.q.from||'quiz'):state.mode;if(assisted)J.xp+=2;else{J.xp+=10+Math.min(state.streak,5)*2;J.correct++;J.best=Math.max(J.best,state.streak);J.modes[m]=(J.modes[m]||0)+1}
  badgeCheck();if(Math.floor(J.xp/100)>before)toast('Level up!');saveJ();renderJ()}
 function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist',state.assist]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
-function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
+/* math choices break only between the "=" terms, never inside one */
+function optHTML(o){const h=ts(esc(o));return /^(rate|\[|k|t½|ln|1\/)/.test(o)&&o.length<110?h.split(' = ').map((x,i)=>`<span class="nw">${i?'= ':''}${x}</span>`).join(' '):h}
+function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=ts(h)}
 function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=1;if(!window.ddTrack)return;const m=MODES.find(x=>x.id===state.mode);
  window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
 function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
@@ -849,8 +899,8 @@ function makeQ(){if(state.mode!=='quiz'){let q=GEN[state.mode]();for(let k=0;k<8
 function next(){simStop();if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n)return results();
  const q=makeQ();state.q=q;state.sel=null;state.tap=new Set();state.done=false;state.missed=false;state.t0=Date.now();$('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title;
  $('hintBox').className='hintbox';fb('','');$('nextBottom').classList.add('hidden');
- let h=(state.mode==='quiz'?`<span class="qnum">Question ${state.quiz.i+1} of ${state.quiz.n}</span>`:'')+`<p class="prompt">${q.prompt}</p>${q.sim?simHTML():''}${q.html?`<div class="qbox">${q.html}</div>`:''}`;
- if(q.type==='mc')h+=`<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-k="${esc(o)}"><span class="L" aria-hidden="true">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
+ let h=(state.mode==='quiz'?`<span class="qnum">Question ${state.quiz.i+1} of ${state.quiz.n}</span>`:'')+`<p class="prompt">${ts(q.prompt)}</p>${q.sim?simHTML():''}${q.html?`<div class="qbox">${ts(q.html)}</div>`:''}`;
+ if(q.type==='mc')h+=`<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-k="${esc(o)}"><span class="L" aria-hidden="true">${i+1}</span><span class="ot">${optHTML(o)}</span></button>`).join('')}</div>`;
  else if(q.type==='tap')h+=`<div class="chips" role="group" aria-label="Species">${q.chips.map(c=>`<button type="button" class="chip" aria-pressed="false" data-k="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
  else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="${q.answer<0||q.neg?'text':'decimal'}" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">Scientific notation: type 6.02E23 or 6.02e-3.${q.sf?` Round to <b>${q.sf} significant figures</b>. A round number like 200 also counts.`:''}</p>`;
  $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});
@@ -863,7 +913,7 @@ function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEa
  $('qArea').querySelectorAll('.chip').forEach(b=>{b.disabled=true;b.classList.remove('sel','wrong');if(q.answerSet.includes(b.dataset.k))b.classList.add('right')});
  if($('numIn'))$('numIn').disabled=true;
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i){state.quiz.res.push({topic:q.topic,from:q.from,ok:!revealed&&!state.missed});state.quiz.i++}
- if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<br><small>Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read OpenStax ${q.sec}</a>`}</small>`);award(true)}
+ if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<small class="asst">Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read OpenStax ${q.sec}</a>`}</small>`);award(true)}
  else{state.correct++;state.streak++;confetti();fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why);award(state.missed)}
  stats();const last=state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n;
  $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden');$('newBtn').textContent=last?'See results →':'New Question ↻'}
@@ -895,7 +945,7 @@ function results(){const z=state.quiz,s=z.res.filter(r=>r.ok).length;state.done=
  $('again').onclick=()=>{startQuiz();next();goTop()};$('newBtn').textContent='New Skill Check ↻';
  if(s>J.quizBest){J.quizBest=s;badgeCheck();saveJ();renderJ()}
  if(s>=8){if(window.ddParty&&ddParty.big)ddParty.big();confetti()}}
-function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+state.q.hint+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 OpenStax ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
+function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+ts(state.q.hint)+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 OpenStax ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
 /* matched video, or the OpenStax section when Dr. Dan has no matching video */
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function video(){const q=state.q;if(!q)return;const v=VIDEO_FOR[q.video],r=READ[q.sec];
@@ -904,7 +954,7 @@ function video(){const q=state.q;if(!q)return;const v=VIDEO_FOR[q.video],r=READ[
  $('player').dataset.want=src;if(v&&$('videoPanel').open&&$('player').src!==src)$('player').src=src}
 function openVideo(){$('videoPanel').open=true;if($('player').dataset.want)$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src&&$('player').dataset.want)$('player').src=$('player').dataset.want});
-$('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`).join('');
+$('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${ts(d)}</div></div>`).join('');
 function revealFb(){if(!window.ddView||!$('fb').innerHTML)return;const nb=$('nextBottom');ddView.reveal(nb.classList.contains('hidden')?$('fb'):nb,{keep:$('qArea').querySelector('.prompt')||$('practice')})}/* show Next too, so it is not hidden under a phone's browser bar */
 function checkShow(){check();revealFb()}
 $('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;
@@ -934,7 +984,7 @@ if(window.ddTour)ddTour.init({id:'kinetics',button:'#tourSlot',steps:TOUR_STEPS,
 function cgpMake(n){const out=[],seen=new Set(),mc=MODES.filter(m=>m.id!=='quiz'&&m.id!=='track');
  for(let k=0;k<n*25&&out.length<n;k++){const m=mc[k%mc.length];let q;try{q=GEN[m.id]()}catch(e){continue}if(!q||q.type!=='mc'||!Array.isArray(q.options)||q.sim)continue;
   const wrong=q.options.filter(o=>o!==q.answer);if(wrong.length<3||seen.has(q.prompt+q.answer))continue;seen.add(q.prompt+q.answer);const w3=shuf(wrong).slice(0,3);
-  out.push({t:q.topic||m.title,q:q.prompt+(q.html?`<div>${q.html}</div>`:''),c:[q.answer,...w3],x:['',...w3.map(o=>(q.whyNot&&q.whyNot[o])||'')],h:q.hint,w:q.why})}
+  out.push({t:q.topic||m.title,q:ts(q.prompt)+(q.html?`<div>${ts(q.html)}</div>`:''),c:[q.answer,...w3],x:['',...w3.map(o=>(q.whyNot&&q.whyNot[o])||'')],h:ts(q.hint),w:ts(q.why)})}
  return out}
 addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return state.course},make:cgpMake,hostIn:'#qArea'})});
 </script>

@@ -32,7 +32,7 @@ if (!fs.existsSync(cpPath)) { console.error('chemparse.v2.js not found next to t
 vm.runInNewContext(fs.readFileSync(cpPath, 'utf8'), sandbox);
 const CP = sandbox.window.ChemParse || sandbox.ChemParse;
 sandbox.fmt = (x, s = 3) => CP.fmt(x, s);
-vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,AVG_RX,STOICH,CATS,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,simModel,sfAmbigOK,spU,eqStr});', sandbox);
+vm.runInNewContext(settings + core + '\n;Object.assign(globalThis,{GEN,TRACK,RATES,PLOTS,ARR,MECHQ,MECH,RATE_RX,PLOT_RX,AVG_RX,STOICH,CATS,READ,VIDEO_FOR,SIM,simNew,simSet,simStep,simModel,sfAmbigOK,spU,eqStr,ts,tsPlain});', sandbox);
 const G = sandbox;
 
 let fails = 0, checks = 0, ambigN = 0; const seen = new Set();
@@ -44,6 +44,12 @@ const num = s => CP.parseValue(String(s).trim());
 /* ---------- generic question checks ---------- */
 function generic(q, tag) {
   ok(q.prompt && q.hint && q.why, tag + ': missing prompt/hint/why');
+  /* v1.4 typesetting: ts() may only change how text looks, never what it says */
+  const norm = x => String(x).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[½⅓¼⅕⅙]/g, c => '1/' + { '½': 2, '⅓': 3, '¼': 4, '⅕': 5, '⅙': 6 }[c]).replace(/−/g, '-').replace(/[\s()]/g, '');
+  const texts = [q.prompt, q.hint, q.why, q.html || '', ...(q.options || []), ...Object.values(q.whyNot || {})];
+  texts.forEach(x => { const outSvg = String(x).replace(/<svg[\s\S]*?<\/svg>/g, ''); ok(norm(G.tsPlain(G.ts(outSvg))) === norm(outSvg), tag + ': typesetting changed the text: ' + strip(outSvg).slice(0, 80)); });
+  ok(!/<(div|p|table|ol)\b/.test(q.prompt), tag + ': block element inside the <p class="prompt">');
+  if (q.type === 'num' && q.sf) { const bs = [...String(q.why).matchAll(/<b>([\s\S]*?)<\/b>/g)], last = bs.length ? strip(bs[bs.length - 1][1]) : ''; ok(last.includes(CP.fmt(q.answer, q.sf)), tag + ': explanation does not end on the answer ' + CP.fmt(q.answer, q.sf) + ' (last bold: ' + last + ')'); }
   ok(G.READ[q.sec], tag + ': unknown section ' + q.sec);
   if (q.video) ok(G.VIDEO_FOR[q.video], tag + ': unknown video ' + q.video);
   if (q.type === 'mc') {

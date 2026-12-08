@@ -2,8 +2,9 @@
 
 Study game for CHEM 1B, matched to OpenStax *Chemistry 2e* Chapter 12 (12.1–12.7: rates, factors, rate laws, integrated rate laws, collision theory, mechanisms, catalysis). Live at https://itsdrdan.github.io/kinetics/ (after it is published).
 
-Current version: 1.3
+Current version: 1.4
 
+- v1.4: equations typeset the way OpenStax prints them (italic *k*, *t*, *T*, *E*ₐ, *t*₁/₂; stacked fractions; true minus signs), chemical equations centered in their own box, worked answers shown as centered step-by-step equations with units, and every diagram restyled (grid, axis values, arrow axes, shaded curves, labels that clear the lines). `tools/check.js` now also checks that typesetting never changes the text and that each worked answer ends on the keyed value.
 - `index.html`: the whole game (standalone). Built from `Study Games/game-template.html` with Crystal Field Day!'s engine; loads the shared `chemparse.v2.js`, `tour.v2.js`, `games/track.js`, `present.js`, `icons.js`, `embed.js` (Canvas height + `ddView`) and `party.v1.js`.
 - Modes:
   - 🏁 Collision Track (also linked from CHEM 3A Ch 13 with `?course=3A&mode=track`): a live simulation of A + B → AB (rate = k[A][B]). Sliders for [A], [B] and temperature, plus a 🧪 catalyst switch. Particles have thermal speeds and bounce elastically; an A–B collision reacts only with energy ≥ Ea **and** a hit on A's dark (reactive) side. The meter shows 💥 A–B collisions per second, ⚡ the % with enough energy, ✅ reactions per second, and "× vs last setting". The meter shows the box's long-run average (calibrated from long headless runs, ±2% jitter), because a 4 s count of a few reactions swings ×1.2–×3.1; so ×2 [A] reads ×1.9–×2.1 every time. Ea is 2.5 kT at 300 K, so 300 → 400 K roughly doubles the rate. Questions are predictions the student can test: concentration ×2/×3/×½, both ×2, heating vs cooling, what a catalyst does, orientation, what changes k, surface area, the nature of the reactants (Ag⁺ + Cl⁻ vs a slow organic reaction), which factor does not set the rate.
