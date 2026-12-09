@@ -132,7 +132,10 @@ ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-siz
  .qbox{padding:8px;font-size:16px}.dtable{font-size:13.5px}.dtable th,.dtable td{padding:4px 5px}.dtable th{font-size:12px}.plots{gap:4px}.plots figcaption{font-size:12px}
  .fb .qeq,.hintbox .qeq,.dstep .qeq{font-size:.88em;padding:.15em .35em}.qeq .nw{margin:0} ol.mech{font-size:16px;padding-left:22px}.meter b{font-size:18px}.meter small{font-size:11px}.sim{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+/* button + directions standard (2026-12-08): mode groups span the grid; Skip sits by the title */
+.modes>.dd-group{grid-column:1/-1;margin:6px 0 0}.modes>.dd-group:first-child{margin-top:0}.toprow h2{flex:1 1 auto}
+</style>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css"></head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
 <section class="hero"><div>
@@ -142,21 +145,23 @@ ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-siz
 </div>
 <div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="112" height="112" style="width:100%;height:auto;display:block"></div>
 </section>
-<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
- <li><b>Pick a mode</b> below. <b>🎯 Skill Check</b> gives you a study plan.</li>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>New here? Start with <b>🏁 Collision Track</b>, then move down the list: <b>Learn → Practice → Test yourself</b>.</li>
  <li>In <b>🏁 Collision Track</b>, move the sliders and watch the rate meter before you answer.</li>
  <li><b>Answer</b>, then press <b>Check Answer</b>. Wrong? Read why, then try again.</li>
- <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.</li></ul></details><span id="tourSlot"></span></div>
+ <li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point.</li>
+ <li><b>Skip ↻</b> gives you a different question (not in the Skill Check).</li>
+ <li><b>🎯 Skill Check</b> gives you a study plan.</li></ul></details></div>
 <nav class="modes" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle">Mode</h2><div class="stats">
-  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span>
-  <button class="btn dark" id="newBtn">New Question ↻</button></div></div>
+ <div class="toprow"><h2 id="modeTitle">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
+  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span></div></div>
  <div id="qArea"></div>
- <div class="btnrow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
+ <div class="btnrow dd-answer"><button class="btn check dd-btn" id="checkBtn">Check Answer</button><button class="btn hint dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn show dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
- <button class="btn dark hidden" id="nextBottom">Next question →</button>
+ <button class="btn dd-btn dd-wide hidden" id="nextBottom">Next question →</button>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
@@ -203,10 +208,11 @@ const REFERENCE=[
  ['Catalysts','<b>Homogeneous</b>: same phase as the reactants (I⁻ in H₂O₂(aq); Cl atoms in ozone gas). <b>Heterogeneous</b>: a different phase, usually a solid surface (Pt in a catalytic converter): adsorption → bonds break → reaction → desorption. <b>Enzymes</b>: biological catalysts; the substrate binds in the active site.'],
  ['Rearranging','Practice rearranging these equations step by step in <a href="https://itsdrdan.github.io/algebratrainer/" target="_blank" rel="noopener">Algebra Trainer</a>.']];
 const TOUR_STEPS=[
- ['#modes','Pick a mode: Collision Track, Rates & Rate Laws, Straight-Line Plots, Arrhenius Hill, Mechanism Builder, or a 10-question Skill Check with a study plan.'],
+ ['#modes','The modes go in order: <b>Learn</b> (Collision Track), then <b>Practice</b> (Rates & Rate Laws, Straight-Line Plots, Arrhenius Hill, Mechanism Builder), then <b>Test yourself</b> (a 10-question Skill Check with a study plan).'],
  ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. The meter then measures the new rate and compares it with your last setting.'],
  ['#qArea','Answer here: tap a choice or type a number (6.02E23 works). In 🧩 Mechanism Builder you sometimes tap the species instead.'],
- ['.btnrow','Check your answer. 💡 Hint gives a clue; 👀 Show Answer reveals it (no point). Then tap Next question, or New Question ↻ at the top to skip.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','Open the Reference for reaction rates, rate laws, units of k, fast equilibria, catalysts, integrated rate laws, half-lives and the Arrhenius equation.'],
  ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
  ['#journey','Your XP, level and badges. Saved on this device.']];
@@ -863,7 +869,8 @@ function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=ts(h)}
 function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=1;if(!window.ddTrack)return;const m=MODES.find(x=>x.id===state.mode);
  window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
 function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
-function buildModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
+const MODE_GROUPS=[['Learn',['track']],['Practice',['rates','plots','arr','mech']],['Test yourself',['quiz']]];/* learning order (button standard 2026-12-08); ids and ?mode= links unchanged */
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m.id==='track'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()})}
 /* Scrolling: only through ddView (embed.js), never scrollIntoView */
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
@@ -918,7 +925,7 @@ function next(){simStop();if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=stat
  $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=b.dataset.k;$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);x.classList.remove('wrong')})});
  $('qArea').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(state.done)return;const k=b.dataset.k;state.tap.has(k)?state.tap.delete(k):state.tap.add(k);b.classList.toggle('sel',state.tap.has(k));b.setAttribute('aria-pressed',state.tap.has(k));b.classList.remove('wrong')});
  if(q.sim)simStart(q.sim);
- $('newBtn').textContent='New Question ↻';video();stats()}
+ $('newBtn').hidden=state.mode==='quiz';/* Skip: not in the Skill Check, where it would swap out a hard question */video();stats()}
 function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});
  $('qArea').querySelectorAll('.chip').forEach(b=>{b.disabled=true;b.classList.remove('sel','wrong');if(q.answerSet.includes(b.dataset.k))b.classList.add('right')});
@@ -927,7 +934,9 @@ function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEa
  if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<small class="asst">Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read OpenStax ${q.sec}</a>`}</small>`);award(true)}
  else{state.correct++;state.streak++;confetti();fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why);award(state.missed)}
  stats();const last=state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n;
- $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden');$('newBtn').textContent=last?'See results →':'New Question ↻'}
+ /* one filled button at a time (button standard 2026-12-08): Check, Hint, Show answer and Skip hide; Next question → shows under the explanation */
+ ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).classList.add('hidden'));$('newBtn').hidden=true;
+ $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden')}
 function check(){if(state.done)return;const q=state.q;
  if(q.type==='mc'){if(!state.sel)return fb('bad','Choose an answer first.');if(state.sel!==q.answer){$('qArea').querySelector(`.opt[data-k="${CSS.escape(state.sel)}"]`)?.classList.add('wrong');const pk=state.sel;state.sel=null;return miss('',(q.whyNot&&q.whyNot[pk]?'🔎 '+q.whyNot[pk]+'<br>':'🔎 Not quite. ')+'💡 '+q.hint)}return finish(false)}
  if(q.type==='tap'){const sel=[...state.tap];if(!sel.length)return fb('bad','Tap at least one species first.');
@@ -951,9 +960,9 @@ function results(){const z=state.quiz,s=z.res.filter(r=>r.ok).length;state.done=
  const missed={};z.res.forEach(r=>{if(!r.ok)(missed[r.topic]=missed[r.topic]||{n:0,from:r.from}).n++});
  const plan=Object.entries(missed).map(([t,v])=>`<li><b>${esc(t)}</b>${v.n>1?` (×${v.n})`:''}: practice in <button type="button" class="linkbtn" data-go="${v.from}">${MODES.find(m=>m.id===v.from).icon} ${MODES.find(m=>m.id===v.from).title}</button></li>`).join('');
  $('qArea').innerHTML=`<div class="results"><p class="prompt">Skill Check done!</p><div class="score">${s} / ${z.n}</div><p>${s>=9?'Outstanding. You crossed the finish line first.':s>=8?'Great work: ready for the exam.':s>=6?'Close! Practice the topics below.':'Good start. Work through the topics below, then try again.'}</p>
-  ${plan?`<p><b>Your study plan:</b></p><ul class="plan">${plan}</ul>`:'<p>No misses. 🎉</p>'}<button type="button" class="btn check" id="again">Start a new Skill Check</button></div>`;
+  ${plan?`<p><b>Your study plan:</b></p><ul class="plan">${plan}</ul>`:'<p>No misses. 🎉</p>'}<button type="button" class="btn check dd-btn" id="again">Start a new Skill Check</button></div>`;
  $('qArea').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.go;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()});
- $('again').onclick=()=>{startQuiz();next();goTop()};$('newBtn').textContent='New Skill Check ↻';
+ $('again').onclick=()=>{startQuiz();next();goTop()};$('newBtn').hidden=true;
  if(s>J.quizBest){J.quizBest=s;badgeCheck();saveJ();renderJ()}
  if(s>=8){if(window.ddParty&&ddParty.big)ddParty.big();confetti()}}
 function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+ts(state.q.hint)+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 OpenStax ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
