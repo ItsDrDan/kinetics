@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Rate Race! v1.7. CHEM 1B Ch 12 (OpenStax Chemistry 2e): chemical kinetics. ?course=3A = the qualitative CHEM 3A Ch 13 view (no rate-law math).
+<!-- Rate Race! v1.8. CHEM 1B Ch 12 (OpenStax Chemistry 2e): chemical kinetics. ?course=3A = the qualitative CHEM 3A Ch 13 view (no rate-law math).
  Built from Study Games/game-template.html (2026-12-08), engine pattern from Crystal Field Day! Shared pieces: chemparse v2,
  tour v2, track.js, present.js, icons, embed.js (ddView), party.v1.js. The chemistry data, the collision simulation and the
  question makers sit between CORE-START and CORE-END so tools/check.js can load them in Node and re-derive every keyed answer. -->
@@ -13,6 +13,7 @@
 <script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script><!-- shared "How we solve it in class" method cards (Dr. Dan's class steps) -->
 <style>
 :root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -220,7 +221,7 @@ const TOUR_STEPS=[
  ['#modes','The modes go in order: <b>Learn</b> (Collision Track), then <b>Practice</b> (Rates & Rate Laws, Straight-Line Plots, Arrhenius Hill, Mechanism Builder), then <b>Test yourself</b> (a 10-question Skill Check with a study plan).'],
  ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. The meter then measures the new rate and compares it with your last setting.'],
  ['#qArea','Answer here: tap a choice or type a number (6.02E23 works). In 🧩 Mechanism Builder you sometimes tap the species instead.'],
- ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). Concept answers (catalysts, collisions, energy diagrams) also get <b>📋 How we solve it in class</b>: Dr. Dan\'s class steps. After you check, <b>Next question →</b> shows up right under the explanation.'],
  ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','Open the Reference for reaction rates, rate laws, units of k, fast equilibria, catalysts, integrated rate laws, half-lives and the Arrhenius equation.'],
  ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
@@ -236,7 +237,7 @@ const TOUR_STEPS_3A=[
  ['#modes','The modes go in order: <b>Learn</b> (🏁 Collision Track), then <b>Practice</b> (⚡ Rate Factors and ⛰️ Energy Hill), then <b>Test yourself</b> (a 10-question Skill Check with a study plan).'],
  ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. Watch 💥 collisions, ⚡ the share with enough energy, and ✅ the rate. Then answer: faster, slower or no change, and why.'],
  ['#qArea','Tap the answer you think is right. In ⛰️ Energy Hill, read the diagram first: reactants on the left, products on the right, the hill in between.'],
- ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
  ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','Open the Reference for collision theory, activation energy, what changes the rate, energy diagrams, and catalysts and enzymes.'],
  ['#videoPanel','Watch the matching Dr. Dan video, or read the CHEM 3A textbook section.'],
@@ -1243,13 +1244,25 @@ function next(){simStop();if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=stat
  $('qArea').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(state.done)return;const k=b.dataset.k;state.tap.has(k)?state.tap.delete(k):state.tap.add(k);b.classList.toggle('sel',state.tap.has(k));b.setAttribute('aria-pressed',state.tap.has(k));b.classList.remove('wrong')});
  if(q.sim)simStart(q.sim);
  $('newBtn').hidden=state.mode==='quiz';/* Skip: not in the Skill Check, where it would swap out a hard question */video();stats()}
+/* v1.8 "📋 How we solve it in class" card (shared games/brand/methods.v1.js, cards rate.*): his CHEM 3A qualitative method, picked from the question topic.
+   CHEM 3A view: every item except surface area (not in his class materials). CHEM 1B view: only the items his 3A class teaches the same way
+   (catalysts, enzymes, collision orientation, reading exo/endo and the transition state); no card on rate laws, orders, k, Arrhenius or mechanisms.
+   Shown only after a right answer or Show answer (a wrong pick is retried), as a closed box: no scrolling. */
+const METHOD_3A={'Collision theory':'rate.collide','Collision orientation':'rate.collide','Enough energy':'rate.collide','Collisions vs reactions':'rate.collide',
+ 'Concentration and rate':'rate.factors','Temperature and rate':'rate.factors','Temperature in real life':'rate.factors','Putting the factors together':'rate.factors','What slows a reaction':'rate.factors','What sets the rate':'rate.factors','Gas in a smaller container':'rate.factors',
+ 'Catalyst':'rate.catalyst','Catalyst used up?':'rate.catalyst','Catalysts: true or false':'rate.catalyst','Enzymes':'rate.catalyst','Catalyst and equilibrium':'rate.catalyst','The catalyzed path':'rate.catalyst',
+ 'Activation energy':'rate.energy','Barrier height and rate':'rate.energy','Exothermic or endothermic':'rate.energy','Heat as a reactant or product':'rate.energy','Top of the hill':'rate.energy','Find Ea on the diagram':'rate.energy','Find ΔH on the diagram':'rate.energy','Ea vs ΔH':'rate.energy'};
+function methodId(q){if(!q)return '';if(state.course==='3A')return METHOD_3A[q.topic]||'';
+ if(q.topic==='Catalyst'||q.topic==='Collision orientation')return METHOD_3A[q.topic];if(q.topic==='Enzymes'&&q.video==='pes')return 'rate.catalyst';
+ if(q.topic==='Energy diagrams'&&q.chk&&(q.chk.ask==='exo'||q.chk.ask==='ts'))return 'rate.energy';return ''}
+function methodCard(q){const id=methodId(q);return id&&window.ddMethod?ddMethod.html(id):''}
 function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});
  $('qArea').querySelectorAll('.chip').forEach(b=>{b.disabled=true;b.classList.remove('sel','wrong');if(q.answerSet.includes(b.dataset.k))b.classList.add('right')});
  if($('numIn'))$('numIn').disabled=true;
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i){state.quiz.res.push({topic:q.topic,from:q.from,ok:!revealed&&!state.missed});state.quiz.i++}
- if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<small class="asst">Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read ${bookOf(q.sec)} ${q.sec}</a>`}</small>`);award(true)}
- else{state.correct++;state.streak++;confetti();fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why);award(state.missed)}
+ if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}${methodCard(q)}<small class="asst">Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read ${bookOf(q.sec)} ${q.sec}</a>`}</small>`);award(true)}
+ else{state.correct++;state.streak++;confetti();fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why+methodCard(q));award(state.missed)}
  stats();const last=state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n;
  /* one filled button at a time (button standard 2026-12-08): Check, Hint, Show answer and Skip hide; Next question → shows under the explanation */
  ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).classList.add('hidden'));$('newBtn').hidden=true;
