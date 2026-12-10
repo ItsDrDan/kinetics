@@ -37,6 +37,8 @@ const G = sandbox;
 
 let fails = 0, checks = 0, ambigN = 0, avg2 = 0; const seen = new Set();
 function ok(cond, msg) { checks++; if (!cond) { fails++; if (!seen.has(msg) && seen.size < 60) { seen.add(msg); console.log('FAIL  ' + msg); } } }
+/* v1.7: no regex lookbehind in the game (iOS Safari < 16.4 cannot parse one, so the whole script would fail); use lbReplace */
+ok(!/\(\?<[=!]/.test(html), 'index.html has a regex lookbehind again: rewrite it with lbReplace (old iPhones cannot load the game)');
 const close = (a, b, rel = 0.005) => Math.abs(a - b) <= Math.abs(b) * rel + 1e-12;
 const strip = s => String(s).replace(/<[^>]+>/g, ' ');
 const num = s => CP.parseValue(String(s).trim());

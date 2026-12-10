@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Rate Race! CHEM 1B Ch 12 (OpenStax Chemistry 2e): chemical kinetics.
+<!-- Rate Race! v1.7. CHEM 1B Ch 12 (OpenStax Chemistry 2e): chemical kinetics. ?course=3A = the qualitative CHEM 3A Ch 13 view (no rate-law math).
  Built from Study Games/game-template.html (2026-12-08), engine pattern from Crystal Field Day! Shared pieces: chemparse v2,
  tour v2, track.js, present.js, icons, embed.js (ddView), party.v1.js. The chemistry data, the collision simulation and the
  question makers sit between CORE-START and CORE-END so tools/check.js can load them in Node and re-derive every keyed answer. -->
@@ -69,6 +69,7 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .qnum{display:inline-block;font-size:13px;font-weight:900;background:#263840;color:#fff;border-radius:999px;padding:3px 10px;margin-top:12px}
 .qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:8px 0;font-size:18px;text-align:center;overflow-x:auto}
 .qbox svg{max-width:100%;height:auto}
+.hill3s{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.hill3s figure{margin:0}.hill3s figcaption{font-weight:900;font-size:15px;color:#3d4c57}
 .qbox svg text{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:16px;padding:10px 14px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
@@ -177,10 +178,13 @@ const GAME_ICON='🏁';
 const GAME_KEY='itsdrdan-kinetics';
 const MODES=[
  {id:'track',title:'Collision Track',short:'Sim: concentration, T, catalyst',icon:'🏁',mb:'#e7f6e9',ma:'#6fb07f'},
- {id:'rates',title:'Rates & Rate Laws',short:'Average rates, rate laws, k',icon:'📊',mb:'#e6f2ff',ma:'#6fa3d6'},
- {id:'plots',title:'Straight-Line Plots',short:'Integrated rate laws, half-life',icon:'📈',mb:'#f1ebff',ma:'#9a7fd4'},
- {id:'arr',title:'Arrhenius Hill',short:'Energy diagrams, Ea, ln k vs 1/T',icon:'🔥',mb:'#fff1e3',ma:'#e09a52'},
- {id:'mech',title:'Mechanism Builder',short:'Slow steps, fast equilibria, catalysts',icon:'🧩',mb:'#fff8dc',ma:'#d1a93c'},
+ {id:'rates',title:'Rates & Rate Laws',short:'Average rates, rate laws, k',icon:'📊',mb:'#e6f2ff',ma:'#6fa3d6',c:'1B'},
+ {id:'plots',title:'Straight-Line Plots',short:'Integrated rate laws, half-life',icon:'📈',mb:'#f1ebff',ma:'#9a7fd4',c:'1B'},
+ {id:'arr',title:'Arrhenius Hill',short:'Energy diagrams, Ea, ln k vs 1/T',icon:'🔥',mb:'#fff1e3',ma:'#e09a52',c:'1B'},
+ {id:'mech',title:'Mechanism Builder',short:'Slow steps, fast equilibria, catalysts',icon:'🧩',mb:'#fff8dc',ma:'#d1a93c',c:'1B'},
+ /* v1.7 CHEM 3A view (?course=3A, ruling 19, 2026-12-09): qualitative only, no rate laws, k or Arrhenius math */
+ {id:'factors',title:'Rate Factors',short:'Collisions, Ea, catalysts, T, surface area',icon:'⚡',mb:'#eef7e1',ma:'#8bbf5a',c:'3A',art:''},
+ {id:'energy',title:'Energy Hill',short:'Read an energy diagram',icon:'⛰️',mb:'#fff1e3',ma:'#e09a52',c:'3A',art:'arr'},
  {id:'quiz',title:'Skill Check',short:'10 questions + a study plan',icon:'🎯',mb:'#ffe9ec',ma:'#d9707e'}];
 const READ={'12.1':['12.1 Chemical reaction rates','https://openstax.org/books/chemistry-2e/pages/12-1-chemical-reaction-rates'],
  '12.2':['12.2 Factors affecting reaction rates','https://openstax.org/books/chemistry-2e/pages/12-2-factors-affecting-reaction-rates'],
@@ -188,7 +192,12 @@ const READ={'12.1':['12.1 Chemical reaction rates','https://openstax.org/books/c
  '12.4':['12.4 Integrated rate laws','https://openstax.org/books/chemistry-2e/pages/12-4-integrated-rate-laws'],
  '12.5':['12.5 Collision theory','https://openstax.org/books/chemistry-2e/pages/12-5-collision-theory'],
  '12.6':['12.6 Reaction mechanisms','https://openstax.org/books/chemistry-2e/pages/12-6-reaction-mechanisms'],
- '12.7':['12.7 Catalysis','https://openstax.org/books/chemistry-2e/pages/12-7-catalysis']};
+ '12.7':['12.7 Catalysis','https://openstax.org/books/chemistry-2e/pages/12-7-catalysis'],
+ /* CHEM 3A: his FCC textbook (LibreTexts), Ch 13. The third item names the book in the links. */
+ '13.1':['13.1 Collision Theory and Reaction Rates','https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/13%3A_Chemical_Equilibrium/13.1%3A_Collision_Theory_and_Reaction_Rates','the CHEM 3A textbook'],
+ '13.1.1':['13.1.1 Effects of Temperature, Concentration, and Catalysts on Rates','https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/13%3A_Chemical_Equilibrium/13.1%3A_Collision_Theory_and_Reaction_Rates/13.1.1%3A_Effects_of_Temperature_Concentration_and_Catalysts_on_Reaction_Rates','the CHEM 3A textbook'],
+ '13.4':['13.4 Le Chatelier’s Principle','https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/13%3A_Chemical_Equilibrium/13.4%3A_Le_Chatelier\'s_Principle','the CHEM 3A textbook']};
+const bookOf=sec=>(READ[sec]&&READ[sec][2])||'OpenStax';
 /* Dr. Dan's videos that match (start times from games/data/hub.js moments). Others show the OpenStax section. */
 const VIDEO_FOR={collide:['qatdA_ALnx8',130,'Collision theory: why some collisions react'],pes:['qatdA_ALnx8',256,'Activation energy on an energy diagram'],
  half:['tjAebD_t8PA',0,'Half-life, step by step (nuclear examples: same first-order math)'],logs:['AAOXGkcrUMg',0,'Logarithms and antilogs for chemistry']};
@@ -216,14 +225,33 @@ const TOUR_STEPS=[
  ['#refPanel','Open the Reference for reaction rates, rate laws, units of k, fast equilibria, catalysts, integrated rate laws, half-lives and the Arrhenius equation.'],
  ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
  ['#journey','Your XP, level and badges. Saved on this device.']];
+/* CHEM 3A view (v1.7): his words from Lecture 28–29, the Ch 13 KEY (Q1, Q2) and the collision-theory and Le Châtelier videos */
+const REFERENCE_3A=[
+ ['Collision theory','For a reaction to happen, the particles must ① <b>collide</b>, ② with <b>enough energy</b> (the activation energy), and ③ in the <b>right orientation</b>. Miss any one and they just bounce apart. Rate = how many collisions work over the amount of time.'],
+ ['Activation energy (Ea)','The energy that <b>needs to be added to initiate the reaction</b>: the mountain the reactants have to climb. The higher the barrier, the harder it is to happen, so the slower the reaction.'],
+ ['What changes the rate','<table><tr><th>Change</th><th>Rate</th><th>Why</th></tr><tr><td>More reactant (concentration)</td><td>faster</td><td>more particles → more collisions</td></tr><tr><td>Higher temperature</td><td>faster</td><td>particles move faster → collide more often and with more energy</td></tr><tr><td>More surface area (powder)</td><td>faster</td><td>more particles exposed to be hit</td></tr><tr><td>Catalyst or enzyme</td><td>faster</td><td>lowers the activation energy</td></tr></table>'],
+ ['Energy diagram','Reactants on the left, products on the right, the hill in between. The top of the hill is the <b>transition state</b>.<br><b>Ea</b> = reactants up to the top of the hill.<br><b>ΔH</b> = reactants to products.<br><b>Exothermic</b>: products lower, heat released (ΔH negative, heat is a product).<br><b>Endothermic</b>: products higher, heat absorbed (ΔH positive, heat is a reactant).'],
+ ['Catalysts and enzymes','A catalyst <b>speeds up</b> a reaction by <b>lowering the activation energy</b> (an easier path around the mountain). It is not a reactant and is <b>not used up</b>. It does not change ΔH. <b>Enzymes</b> are the catalysts for biological reactions. In a reversible reaction it speeds up both directions, so equilibrium comes faster but does not shift.']];
+const TOUR_STEPS_3A=[
+ ['#modes','The modes go in order: <b>Learn</b> (🏁 Collision Track), then <b>Practice</b> (⚡ Rate Factors and ⛰️ Energy Hill), then <b>Test yourself</b> (a 10-question Skill Check with a study plan).'],
+ ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. Watch 💥 collisions, ⚡ the share with enough energy, and ✅ the rate. Then answer: faster, slower or no change, and why.'],
+ ['#qArea','Tap the answer you think is right. In ⛰️ Energy Hill, read the diagram first: reactants on the left, products on the right, the hill in between.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
+ ['#refPanel','Open the Reference for collision theory, activation energy, what changes the rate, energy diagrams, and catalysts and enzymes.'],
+ ['#videoPanel','Watch the matching Dr. Dan video, or read the CHEM 3A textbook section.'],
+ ['#journey','Your XP, level and badges. Saved on this device.']];
 
 /* ============================ ENGINE ============================ */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
 const QS=new URLSearchParams(location.search),deep=QS.get('mode');
-const state={mode:MODES.some(m=>m.id===deep)?deep:MODES.some(m=>m.id===ui.mode)?ui.mode:MODES[0].id,course:(QS.get('course')||'').toUpperCase()==='3A'?'3A':'1B',q:null,sel:null,done:false,correct:0,streak:0,assist:0,quiz:null};
-if(state.course==='3A'){document.title=document.title.replace('CHEM 1B','CHEM 3A');document.querySelectorAll('.badge').forEach(b=>{b.textContent=b.textContent.replace('CHEM 1B','CHEM 3A')})}
+/* course: ?course=3A (Study Hub CHEM 3A Ch 13 link) shows only the 3A modes; anything else is the full CHEM 1B game */
+const COURSE=(QS.get('course')||'').toUpperCase()==='3A'?'3A':'1B',CMODES=MODES.filter(m=>!m.c||m.c===COURSE);
+const state={mode:CMODES.some(m=>m.id===deep)?deep:CMODES.some(m=>m.id===ui.mode)?ui.mode:CMODES[0].id,course:COURSE,q:null,sel:null,done:false,correct:0,streak:0,assist:0,quiz:null};
+if(state.course==='3A'){document.title=document.title.replace('CHEM 1B','CHEM 3A');document.querySelectorAll('.badge').forEach(b=>{b.textContent=b.textContent.replace('CHEM 1B','CHEM 3A')});
+ const st=document.querySelector('.subtitle');if(st)st.textContent='Crash molecules, see what makes a reaction faster or slower, and climb the activation-energy hill.'}
 const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',CP=window.ChemParse||null;
 const parseNum=t=>CP?CP.parseValue(t):parseNumLocal(t),sfCount=s=>CP?CP.sfCount(s):sfCountLocal(s),fmt=(x,s=3)=>CP&&Number.isFinite(x)?CP.fmt(x,s):fmtLocal(x,s);
 function parseNumLocal(t){t=String(t).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>c==='⁻'?'-':c==='⁺'?'+':String(SUPS.indexOf(c))).replace(/\s+/g,'').replace(/[−–]/g,'-');
@@ -259,21 +287,37 @@ const rxq=x=>{let s=String(x),note='';const m=s.match(/^(.*?)\s+\(([^()]*\s[^()]
  return `<span class="qeq rx">${h}</span>${note?`<span class="rxnote">(${note})</span>`:''}`};
 const F=(a,b)=>`<span class="frac"><span class="nu">${a}</span><span class="fs">/</span><span class="de">${b}</span></span>`;
 const UFR={'½':2,'⅓':3,'¼':4,'⅕':5,'⅙':6};
-const TS_IT=/(t½|t₁\/₂)|(?<![A-Za-z’'])(Ea)(?![A-Za-z])|(?<![A-Za-z’'&#])(k)(?=[₀-₉₋]|[tT](?![A-Za-z])|[^A-Za-z]|$)|(?<![A-Za-z’'])(R)(?=T(?![A-Za-z])|[^A-Za-z]|$)|(?<![A-Za-z’'·])(?<![\d⁰¹²³⁴⁵⁶⁷⁸⁹] )(K)(?![A-Za-z⁻⁺])(?! = °C)|(?<![A-QS-Za-jl-z’'])(T)(?![A-Za-z])|(?<![A-Za-jl-z’'#&])(t)(?![A-Za-z½₁])|(?<=ln |factor )(A)(?![A-Za-z])|(?<![A-Za-z[])(A)(?=·e)|(ₜ)/g;
-function tsIt(s,svg){const I=x=>svg?`<tspan font-style="italic">${x}</tspan>`:`<i>${x}</i>`,SB=x=>svg?`<tspan baseline-shift="sub" font-size="72%">${x}</tspan>`:`<sub>${x}</sub>`;
- return s.replace(TS_IT,(m,half,ea)=>half?I('t')+SB('1/2'):ea?I('E')+SB('a'):m==='ₜ'?SB(I('t')):I(m))}
+/* No regex lookbehind anywhere (iOS Safari < 16.4 cannot parse one, and then the whole script fails; v1.7, same fix as
+   quantumchemistry and equilibrium). lbReplace(s, alts) acts like s.replace(/alt1|alt2|…/g, …) where alternatives had a
+   lookbehind: at each position the alternatives are tried in order; ok(s,i) is the lookbehind test on the text before i,
+   re is a sticky (y) regex holding the rest (lookaheads are fine), rep(m) gives the replacement. A failed test consumes
+   nothing, as with a lookbehind. Proved identical to the old lookbehind regexes on every game string + 150,000 random ones;
+   tools/check.js fails if a lookbehind comes back. */
+function lbReplace(s,alts){let out='',i=0;const n=s.length;
+ while(i<n){let m=null,a;for(a of alts){if(a.ok&&!a.ok(s,i))continue;a.re.lastIndex=i;m=a.re.exec(s);if(m)break}
+  if(m&&m[0]){out+=a.rep(m);i+=m[0].length}else{out+=s[i];i++}}return out}
+const lbNot=re=>(s,i)=>!(i>0&&re.test(s[i-1]));
+/* the old TS_IT, one alternative per entry (k: 'half' = t½, 'ea' = Ea, 'sub' = ₜ, else italic) */
+const TS_IT=[{re:/(t½|t₁\/₂)/y,k:'half'},{re:/Ea(?![A-Za-z])/y,ok:lbNot(/[A-Za-z’']/),k:'ea'},
+ {re:/k(?=[₀-₉₋]|[tT](?![A-Za-z])|[^A-Za-z]|$)/y,ok:lbNot(/[A-Za-z’'&#]/)},{re:/R(?=T(?![A-Za-z])|[^A-Za-z]|$)/y,ok:lbNot(/[A-Za-z’']/)},
+ {re:/K(?![A-Za-z⁻⁺])(?! = °C)/y,ok:(s,i)=>lbNot(/[A-Za-z’'·]/)(s,i)&&!(i>1&&s[i-1]===' '&&/[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(s[i-2]))},
+ {re:/T(?![A-Za-z])/y,ok:lbNot(/[A-QS-Za-jl-z’']/)},{re:/t(?![A-Za-z½₁])/y,ok:lbNot(/[A-Za-jl-z’'#&]/)},
+ {re:/A(?![A-Za-z])/y,ok:(s,i)=>s.slice(Math.max(0,i-3),i)==='ln '||s.slice(Math.max(0,i-7),i)==='factor '},{re:/A(?=·e)/y,ok:lbNot(/[A-Za-z[]/)},{re:/ₜ/y,k:'sub'}];
+const TS_ALTS=[false,true].map(svg=>{const I=x=>svg?`<tspan font-style="italic">${x}</tspan>`:`<i>${x}</i>`,SB=x=>svg?`<tspan baseline-shift="sub" font-size="72%">${x}</tspan>`:`<sub>${x}</sub>`;
+ return TS_IT.map(a=>({re:a.re,ok:a.ok,rep:m=>a.k==='half'?I('t')+SB('1/2'):a.k==='ea'?I('E')+SB('a'):a.k==='sub'?SB(I('t')):I(m[0])}))});
+function tsIt(s,svg){return lbReplace(s,TS_ALTS[svg?1:0])}
 const tsFrac=(a,b)=>`<span class="frac"><span class="nu">${tsIt(a)}</span><span class="fs">/</span><span class="de">${tsIt(b)}</span></span>`;
 const TS_RULES=[
  [/([½⅓¼⅕⅙])\s?(?=Δ\[)/g,(m,f)=>tsFrac('1',String(UFR[f]))+' '],
  [/\(1\/([a-c])\)\s?(?=Δ\[)/g,(m,a)=>tsFrac('1',a)+' '],
  [/Δ\[([^\]<]*)\]\/Δt/g,(m,x)=>tsFrac('Δ['+x+']','Δt')],
  [/\((−?Ea|1|k₂|k₁)\/(R|T[₁₂]?|k₁|k₂)\)/g,(m,a,b)=>'('+tsFrac(a,b)+')'],
- [/(?<![\d.])1\/(T[₁₂]|\[[^\]<]+\][ₜ₀])/g,(m,b)=>tsFrac('1',b)],
+ [/1\/(T[₁₂]|\[[^\]<]+\][ₜ₀])/y,(m,b)=>tsFrac('1',b),lbNot(/[\d.]/)],   /* third item = lookbehind test (lbReplace) */
  [/(0\.693|ln 2|\[[^\]<]+\]₀)\/(2k|k)(?![A-Za-z₀-₉\[])/g,(m,a,b)=>tsFrac(a,b)],
- [/(?<![\d.])1\/\((k\[[^\]<]+\]₀)\)/g,(m,b)=>tsFrac('1',b)],
+ [/1\/\((k\[[^\]<]+\]₀)\)/y,(m,b)=>tsFrac('1',b),lbNot(/[\d.]/)],
  [/(k₁)\/(k₋₁)/g,(m,a,b)=>tsFrac(a,b)],
  [/× (\d+)\/(\d+)(?![\d.])/g,(m,a,b)=>'× '+tsFrac(a,b)]];
-function tsText(s){s=s.replace(/(^|[\s(=×])-(?=\d)/g,'$1−');const keep=[];for(const [re,f] of TS_RULES)s=s.replace(re,(...a)=>{keep.push(f(...a));return '\u0001'+(keep.length-1)+'\u0002'});
+function tsText(s){s=s.replace(/(^|[\s(=×])-(?=\d)/g,'$1−');const keep=[];for(const [re,f,ok] of TS_RULES){const tok=a=>{keep.push(f(...a));return '\u0001'+(keep.length-1)+'\u0002'};s=ok?lbReplace(s,[{re,ok,rep:m=>tok([...m])}]):s.replace(re,(...a)=>tok(a))}
  return tsIt(s).replace(/\u0001(\d+)\u0002/g,(m,i)=>keep[i])}
 function ts(html){if(html==null)return html;let svg=0,skip=0;
  return String(html).split(/(<[^>]*>)/).map(p=>{if(p[0]==='<'){const t=p.match(/^<(\/?)\s*([a-zA-Z]+)/);if(t){const n=t[2].toLowerCase(),d=t[1]?-1:1;if(n==='svg')svg+=d;if(n==='style'||n==='script'||n==='title')skip+=d}return p}
@@ -601,14 +645,18 @@ const PLOTS=[
 
 /* ============ 🔥 ARRHENIUS HILL ============ */
 /* energy profile: levels = [reactants, (intermediates…), products], peaks = one per step. cat = catalyzed peak (one step). */
-function hillSVG(levels,peaks,opt={}){const W=360,H=230,xs=[],n=peaks.length,all=[...levels,...peaks,...(opt.cat!=null?[opt.cat]:[])],lo=Math.min(...all)-15,hi=Math.max(...all)+15,Y=e=>H-30-(e-lo)/(hi-lo)*(H-50),seg=(W-80)/n;
+function hillSVG(levels,peaks,opt={}){const W=360,H=230,xs=[],n=peaks.length,all=[...levels,...peaks,...(opt.cat!=null?[opt.cat]:[])],lo=opt.range?opt.range[0]:Math.min(...all)-15,hi=opt.range?opt.range[1]:Math.max(...all)+15,Y=e=>H-30-(e-lo)/(hi-lo)*(H-50),seg=(W-80)/n;
  let d=`M56 ${Y(levels[0]).toFixed(1)} h18`;for(let i=0;i<n;i++){const x0=74+i*seg,x1=x0+seg-18,xm=(x0+x1)/2;d+=` C${(x0+seg*0.2).toFixed(1)} ${Y(levels[i]).toFixed(1)} ${(xm-seg*0.18).toFixed(1)} ${Y(peaks[i]).toFixed(1)} ${xm.toFixed(1)} ${Y(peaks[i]).toFixed(1)} S${(x1-seg*0.2).toFixed(1)} ${Y(levels[i+1]).toFixed(1)} ${x1.toFixed(1)} ${Y(levels[i+1]).toFixed(1)} h18`}
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria||'Energy diagram'}">${grad('gH','#e0675a')}${plotBG(44,10,W-8,H-24)}${AXT(14,H/2,'Energy (kJ/mol)',1)}${AXT(W/2+20,H-5,'Reaction progress →')}`;
- if(opt.labels){const marks=[...new Set(all)];marks.forEach(e=>{s+=`<line x1="44" x2="${W-8}" y1="${Y(e).toFixed(1)}" y2="${Y(e).toFixed(1)}" stroke="#cfdbe5" stroke-dasharray="3 4"/><text x="40" y="${(Y(e)+4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="#22313b">${e}</text>`})}
+ if(opt.labels||opt.guides){const marks=[...new Set(all)];marks.forEach(e=>{s+=`<line x1="44" x2="${W-8}" y1="${Y(e).toFixed(1)}" y2="${Y(e).toFixed(1)}" stroke="#cfdbe5" stroke-dasharray="3 4"/>`+(opt.labels?`<text x="40" y="${(Y(e)+4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="800" fill="#22313b">${e}</text>`:'')})}   /* guides: the dashed level lines without numbers (CHEM 3A) */
  if(opt.cat!=null){const x0=74,x1=W-24,xm=(x0+x1)/2;s+=`<path d="M74 ${Y(levels[0]).toFixed(1)} C${x0+50} ${Y(levels[0]).toFixed(1)} ${xm-50} ${Y(opt.cat).toFixed(1)} ${xm} ${Y(opt.cat).toFixed(1)} S${x1-50} ${Y(levels[1]).toFixed(1)} ${x1} ${Y(levels[1]).toFixed(1)}" fill="none" stroke="#2fa595" stroke-width="3.2" stroke-dasharray="8 5" stroke-linecap="round"/><text x="${xm}" y="${(Y(opt.cat)+18).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#237a6f">with catalyst</text>`}
  s+=`<path d="${d} V${H-24} H56 Z" fill="url(#gH)"/>`+glow(d,'#e0675a',4);
- const lab=(x,e,t,c,anc)=>{const y=Y(e)+17>H-30?Y(e)-8:Y(e)+17;return `<text x="${x}" y="${y.toFixed(1)}" text-anchor="${anc}" font-size="12" font-weight="900" fill="${c}">${t}</text>`};
- if(opt.names!==false)s+=lab(50,levels[0],'reactants','#2f7fbf','start')+lab(W-10,levels[n],'products','#7b4fc0','end');
+ const lab=(x,e,t,c,anc,up)=>{const y=up||Y(e)+17>H-30?Y(e)-8:Y(e)+17;return `<text x="${x}" y="${y.toFixed(1)}" text-anchor="${anc}" font-size="12" font-weight="900" fill="${c}">${t}</text>`};
+ if(opt.names!==false)s+=lab(50,levels[0],'reactants','#2f7fbf','start')+lab(opt.arrows?W-26:W-10,levels[n],'products','#7b4fc0','end',opt.pAbove&&levels[n]>levels[0]);
+ /* arrows: [{a,b,x,t,side}] = a vertical arrow from energy a to energy b at x, labeled t (CHEM 3A "which arrow is Ea?"). x:'peak' = beside the first peak, 'end' = over the flat products line */
+ if(opt.arrows){const xp=74+(seg-18)/2;opt.arrows.forEach(r=>{const x=r.x==='peak'?xp+(r.side==='r'?12:-12):r.x==='end'?W-16:r.x,y1=Y(r.a),y2=Y(r.b),dn=y2>y1?1:-1,c=r.c||'#22313b';
+  s+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y1.toFixed(1)}" y2="${(y2-dn*7).toFixed(1)}" stroke="${c}" stroke-width="2.6"/><path d="M${(x-6).toFixed(1)} ${(y2-dn*9).toFixed(1)} L${x.toFixed(1)} ${y2.toFixed(1)} L${(x+6).toFixed(1)} ${(y2-dn*9).toFixed(1)}Z" fill="${c}"/>`
+   +`<text x="${(x+(r.side==='r'?9:-9)).toFixed(1)}" y="${((y1+y2)/2+6).toFixed(1)}" text-anchor="${r.side==='r'?'start':'end'}" font-size="17" font-weight="900" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke">${r.t}</text>`})}
  if(opt.steps)for(let i=0;i<n;i++){const xm=74+i*seg+(seg-18)/2;s+=`<text x="${xm.toFixed(1)}" y="${(Y(peaks[i])-8).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#22313b">step ${i+1}</text>`}
  return s+'</svg>'}
 function hillSet(){const R=rnd(2,10)*10,dH=pick([-1,1])*rnd(2,12)*10,P=R+dH,Ea=dH>0?dH+rnd(6,20)*5:rnd(6,24)*5,peak=R+Ea,catEa=Math.max(dH,0)+rnd(3,Math.max(3,Math.floor((Ea-Math.max(dH,0)-15)/5)))*5;return {R,P,dH,Ea,peak,cat:R+Math.min(catEa,Ea-15)}}
@@ -846,6 +894,273 @@ MECHQ.push(
 
 const GEN={track:()=>TRACK[pick([0,0,0,1,1,2,2,3,3,4,5,6])](),   /* the sim questions come up most; the no-sim factors question (6) least */rates:()=>RATES[pick([0,0,1,1,2,3,4,5,5,6,7,7,8,8])](),   /* 0–4 rate laws from data · 5–8 reaction rates (12.1) */
  plots:()=>pick(PLOTS)(),arr:()=>ARR[pick([0,0,1,2,3,4,5,5])](),mech:()=>MECHQ[pick([0,1,1,2,3,4,5,6,6,6,7,7,8,8,9,9,9])]()};
+/* ============ CHEM 3A view (v1.7, ruling 19, 2026-12-09): qualitative kinetics, no rate laws, k, orders or Arrhenius ============
+   Sources, in his words: YT "Equilibrium, Collision Theory and Rates Explained" (collide with enough energy in the right
+   orientation; more particles → more possible collisions; the five-year-old with sugar; the mountain; "the higher this barrier
+   is, the harder it is to happen, the slower it is"; an enzyme "will lower this barrier"; the electric-car battery in the cold),
+   YT "Le Châtelier's Principle" (a smaller container makes collisions more likely; catalysts "are not reactants", "not consumed";
+   the pass around the mountain), Lecture 28–29 slide 31 (a catalyst speeds both directions and does not shift equilibrium),
+   and the Ch 13 KEY Q1 (catalysts, select all) and Q2 (activation energy = "energy that needs to be added to initiate the
+   reaction"). Ruling 12: a catalyst lowers the activation energy; the collision count does not change.
+   Every question: one right answer, three wrong ones, each with its own reason (tools/check-3a.js proves it). */
+const Q3=o=>mc(o.a,o.w,{topic:o.topic,sec:o.sec||'13.1',video:o.video||'collide',prompt:o.p,hint:o.h,why:o.y,chk:o.chk||{kind:'idea3'},sim:o.sim||null,html:o.html});
+const TRACK3A=[
+ /* concentration (sim) */
+ ()=>{const up=Math.random()<0.6,s=pick(['A','B']),o=s==='A'?'B':'A',from=up?12:20,to=up?24:10,sim={nA:12,nB:12,T:300,cat:false};sim['n'+s]=from;
+  return Q3({topic:'Concentration and rate',sec:'13.1.1',sim,chk:{kind:'conc3',up,s,from,to},
+   p:`Let the meter run, then slide [${s}] from ${from} to ${to} particles and keep [${o}] the same. What happens to the rate?`,
+   a:up?'Faster: more particles, so more collisions every second':'Slower: fewer particles, so fewer collisions every second',
+   w:[[up?'Slower: fewer particles, so fewer collisions every second':'Faster: more particles, so more collisions every second',up?`You added ${s}. More particles means more chances for ${s} to find ${o}, so collisions go up, not down.`:`You took ${s} away. Fewer particles means fewer chances for ${s} to find ${o}, so collisions go down.`],
+    ['No change: only the temperature changes the rate','Concentration matters too. Watch 💥: the number of A–B collisions each second changes when you move the slider.'],
+    [up?'Faster, because each collision now has more energy':'Slower, because each collision now has less energy','How hard particles hit depends on the temperature, which did not change. Watch ⚡: the share with enough energy stays about the same. What changes is how many collisions happen.']],
+   h:'Think probability: the more particles there are, the more likely they are to run into each other. Watch 💥 before and after.',
+   y:`${up?'More':'Fewer'} ${s} particles means ${up?'more':'fewer'} chances for ${s} to run into ${o}, so there are <b>${up?'more':'fewer'} collisions every second</b> and the reaction goes <b>${up?'faster':'slower'}</b>. Each collision is just as energetic as before (same temperature).`})},
+ /* temperature (sim) */
+ ()=>{const up=Math.random()<0.6,T0=up?300:400,T1=up?400:300;
+  return Q3({topic:'Temperature and rate',sec:'13.1.1',sim:{nA:12,nB:12,T:T0,cat:false},chk:{kind:'temp3',up,T0,T1},
+   p:`Slide the temperature from ${T0} K to ${T1} K and watch the meter. What happens to the rate, and why?`,
+   a:up?'Faster: the particles move faster, so they collide more often and with more energy':'Slower: the particles move slower, so they collide less often and with less energy',
+   w:[[up?'Faster, because the activation energy gets smaller':'Slower, because the activation energy gets bigger','The activation energy (the height of the hill) is set by the reaction. Temperature changes how many particles have enough energy to get over it. Only a catalyst lowers the hill.'],
+    ['No change: the number of particles did not change','Same particles, but they move '+(up?'faster':'slower')+'. Watch ⚡: the share of collisions with enough energy changes a lot.'],
+    [up?'Slower: fast particles bounce off each other':'Faster: slow particles have more time to stick together',up?'Fast particles hit harder, so more of them get over the energy barrier. Hotter is faster.':'Slow particles hit softly, so fewer of them get over the energy barrier. Colder is slower.']],
+   h:'Think of a five-year-old after a ton of sugar: hot particles run around and bounce all over the place. Watch 💥 and ⚡.',
+   y:`${up?'Hotter':'Colder'} particles move ${up?'faster':'slower'}. They collide ${up?'more':'less'} often, and ${up?'harder':'more softly'}, so ${up?'more':'fewer'} collisions have enough energy to get over the activation-energy hill. The reaction is <b>${up?'faster':'slower'}</b>. (The ⚡ share changes the most.)`})},
+ /* catalyst: how it works (sim) */
+ ()=>Q3({topic:'Catalyst',sec:'13.1.1',video:'pes',sim:{nA:12,nB:12,T:300,cat:false},chk:{kind:'cat3'},
+   p:'Switch the 🧪 catalyst on and watch the meter. How does the catalyst speed up the reaction?',
+   a:'It lowers the activation energy, so more of the collisions have enough energy to react',
+   w:[['It makes more collisions happen each second','Watch 💥: the number of collisions stays about the same. What jumps is ⚡: the catalyst lowers the barrier, so more of those same collisions get over it.'],
+    ['It makes the particles move faster','How fast particles move is set by the temperature, and the temperature slider did not move.'],
+    ['It raises the temperature of the box','The temperature stays the same. A catalyst gives an easier path with a lower energy barrier.']],
+   h:'Which number jumps when you switch it on: 💥 collisions per second, or ⚡ the share with enough energy?',
+   y:'A catalyst <b>lowers the activation energy</b> (an easier path around the mountain). Collisions happen just as often, but many more of them now have enough energy to react, so the reaction is faster.'}),
+ /* catalyst: not used up (sim) */
+ ()=>Q3({topic:'Catalyst used up?',sec:'13.1.1',video:'pes',sim:{nA:12,nB:12,T:300,cat:true},chk:{kind:'catused3'},
+   p:'The catalyst is on and the reaction keeps going. Is the catalyst used up as the reaction runs?',
+   a:'No: it speeds up the reaction but is not consumed, so it keeps working',
+   w:[['Yes: one catalyst is used up for every reaction','A catalyst is not a reactant. It comes out of the reaction unchanged, ready to help again.'],
+    ['Yes: it turns into product','The product is AB. A catalyst is not in the balanced equation: it is neither a reactant nor a product.'],
+    ['Yes, so you must keep adding more','A small amount of catalyst keeps working over and over, because it is not consumed.']],
+   h:'Is a catalyst a reactant? Does it show up in the balanced equation?',
+   y:'Catalysts <b>are not reactants</b>. They just speed up the reaction and are <b>not consumed</b>, so the same catalyst keeps working.'}),
+ /* orientation (sim) */
+ ()=>Q3({topic:'Collision orientation',sim:{nA:15,nB:15,T:400,cat:true},chk:{kind:'orient3'},
+   p:'Watch closely: the dark half of each A is the side that reacts. Some collisions have enough energy (they flash ⚡) but still bounce apart. Why?',
+   a:'They hit on the wrong side: the orientation was wrong',
+   w:[['They did not have enough energy','The ⚡ flash means they did have enough energy. Something else stopped them.'],
+    ['The catalyst ran out','A catalyst is not used up, so it cannot run out.'],
+    ['The temperature is too high','A higher temperature only gives more collisions enough energy. It never stops a reaction here.']],
+   h:'Look at where B hits A in the ones that flash ⚡ and bounce.',
+   y:'A collision needs <b>enough energy</b> AND the <b>right orientation</b>. These had the energy but hit A on the wrong side, so they bounced apart. The particles have to line up the right way, like a sandwich.'}),
+ /* not enough energy (sim) */
+ ()=>Q3({topic:'Enough energy',sim:{nA:12,nB:12,T:250,cat:false},chk:{kind:'energy3'},
+   p:'At 250 K most A–B collisions bounce apart with no ⚡ flash. Why don’t they react?',
+   a:'They don’t have enough energy to get over the activation-energy barrier',
+   w:[['They all hit on the wrong side','Some do, but these did not even flash ⚡: they did not have enough energy. Energy comes first.'],
+    ['A reaction cannot happen without a catalyst','The ✅ rate is not zero, so some collisions do react with no catalyst. A catalyst only makes it faster.'],
+    ['There are too many particles in the box','More particles means more collisions, which helps. Particle count is not why a single collision fails.']],
+   h:'A ⚡ flash means a collision had enough energy. What does no flash mean?',
+   y:'Cold particles move slowly and hit softly. Most collisions do <b>not have enough energy</b> (the activation energy) to climb the hill, so they bounce apart. Try sliding the temperature up and watch ⚡ rise.'}),
+ /* collisions vs reactions (sim) */
+ ()=>Q3({topic:'Collisions vs reactions',sim:{nA:20,nB:20,T:300,cat:false},chk:{kind:'few3'},
+   p:'Compare 💥 collisions per second with ✅ reactions per second. Why is the rate so much smaller than the number of collisions?',
+   a:'Only collisions with enough energy AND the right orientation react',
+   w:[['Every collision reacts; the meter is just slow to count','The meter counts every collision. Most of them bounce apart without reacting.'],
+    ['Only collisions between two A particles react','The reaction is A + B → AB. A must hit B; A–A hits do nothing.'],
+    ['Only the collisions that happen near a wall react','Where the hit happens does not matter. How hard they hit and which side they hit on does.']],
+   h:'Collision theory has three requirements. How many do these collisions meet?',
+   y:'Collisions are not enough by themselves. A collision must have <b>enough energy</b> (the activation energy) and the <b>right orientation</b>. Most collisions miss one of these, so only a small share make product.'}),
+ /* fastest settings (sim) */
+ ()=>{const opts=[['More A and B, higher temperature, catalyst on',{nA:30,nB:30,T:450,cat:true}],['More A and B, lower temperature, catalyst off',{nA:30,nB:30,T:250,cat:false}],['Fewer A and B, higher temperature, catalyst on',{nA:5,nB:5,T:450,cat:true}],['Fewer A and B, lower temperature, catalyst on',{nA:5,nB:5,T:250,cat:true}]];
+  return Q3({topic:'Putting the factors together',sec:'13.1.1',sim:{nA:12,nB:12,T:300,cat:false},chk:{kind:'best3',opts},
+   p:'Which settings give the FASTEST rate? Try them with the sliders and the 🧪 catalyst.',a:opts[0][0],
+   w:[[opts[1][0],'More particles helps, but a low temperature and no catalyst mean very few collisions have enough energy.'],[opts[2][0],'Hot with a catalyst helps, but with fewer particles there are fewer collisions each second.'],[opts[3][0],'Fewer particles and a low temperature both slow the reaction. The catalyst cannot make up for both.']],
+   h:'Every factor that speeds things up: more particles (concentration), higher temperature, and a catalyst. Pick the choice that has all three.',
+   y:'Each change helps in its own way: <b>more particles</b> → more collisions; <b>higher temperature</b> → faster, harder collisions; <b>catalyst</b> → a lower activation energy. All three together give the fastest rate.'})}];
+
+const FACTORS3A=[
+ ()=>Q3({topic:'Collision theory',chk:{kind:'idea3'},p:'For two reactant particles to make products, what has to happen?',
+   a:'They must collide with enough energy and in the right orientation',
+   w:[['They only need to collide; every collision makes products','Most collisions bounce apart. A collision also needs enough energy (the activation energy) and the right orientation.'],
+    ['They need enough energy; the direction they hit from does not matter','Orientation matters too. Like N₂ and O₂, they have to line up the right way for the new bonds to form.'],
+    ['They need a catalyst to be there','A catalyst only speeds a reaction up. Plenty of reactions happen with no catalyst at all.']],
+   h:'Collision theory has three parts: hit, hard enough, the right way.',
+   y:'Particles must <b>collide</b>, with <b>enough energy</b> (the activation energy), in the <b>right orientation</b>. Miss any one and they just bounce apart.'}),
+ ()=>{const w=shuf([['Must be removed from the mixture','Energy is not taken out to start a reaction. The activation energy has to be added (put in).'],['Activates the catalyst','A catalyst does not need activating. It lowers the activation energy.'],['Is the energy difference between the reactants and products','That is ΔH. The activation energy is the climb from the reactants up to the top of the hill.'],['Is released from the reactants','Energy given off by a reaction is ΔH (exothermic). The activation energy is energy that must go in first.']]);
+  return Q3({topic:'Activation energy',video:'pes',chk:{kind:'idea3'},p:'The activation energy of a chemical reaction is the energy that:',a:'Needs to be added to initiate the reaction',w,
+   h:'Think of the mountain the reactants have to climb before anything happens.',
+   y:'The activation energy is the energy that <b>needs to be added to initiate the reaction</b>: the climb from the reactants to the top of the hill. The higher the barrier, the slower the reaction.'})},
+ ()=>{const T=[['Enzymes are catalysts for biological chemical reactions','This one is true: enzymes are the catalysts in your body.'],['Catalysts are substances that speed up a chemical reaction','This one is true: that is what a catalyst does.']],
+   Fs=[['A catalyst is a reactant in a chemical reaction','Catalysts are not reactants. They speed up the reaction and come out unchanged.'],['Catalysts are used up (consumed) during a chemical reaction','Catalysts are not consumed. The same catalyst keeps working over and over.'],['Catalysts lower the energy difference between the reactants and products','That energy difference is ΔH, and a catalyst does not change it. A catalyst lowers the activation energy (the hill), not ΔH.']];
+  const r=pick(T);return Q3({topic:'Catalysts: true or false',video:'pes',sec:'13.1.1',chk:{kind:'idea3'},p:'Which statement about catalysts is TRUE?',a:r[0],w:Fs,
+   h:'A catalyst speeds up a reaction, is not used up, and only lowers the hill (activation energy).',
+   y:`True: <b>${r[0].toLowerCase()}</b>. Catalysts (and enzymes, the catalysts in living things) speed up a reaction by lowering the activation energy. They are not reactants, are not used up, and do not change ΔH.`})},
+ ()=>{const F=pick([['Catalysts are used up (consumed) during a chemical reaction','consumed'],['A catalyst is a reactant in a chemical reaction','reactant'],['Catalysts lower the energy difference between the reactants and products','dh']]);
+  return Q3({topic:'Catalysts: true or false',video:'pes',sec:'13.1.1',chk:{kind:'idea3'},p:'Which statement about catalysts is FALSE?',a:F[0],
+   w:[['Enzymes are catalysts for biological chemical reactions','This one is true (enzymes are biological catalysts), so it is not the false one.'],['Catalysts are substances that speed up a chemical reaction','This one is true (that is what a catalyst does), so it is not the false one.'],['A catalyst lowers the activation energy of a reaction','This one is true (that is how a catalyst works), so it is not the false one.']],
+   h:'Three of these describe catalysts correctly. Which one would mean the catalyst changes the reaction itself?',
+   y:`False: <b>${F[0].toLowerCase()}</b>. ${F[1]==='consumed'?'Catalysts are not consumed: the same catalyst keeps working.':F[1]==='reactant'?'Catalysts are not reactants: they speed the reaction up and come out unchanged.':'The energy difference between reactants and products is ΔH, and a catalyst leaves it alone. It lowers only the activation energy.'}`})},
+ ()=>Q3({topic:'Enzymes',video:'pes',sec:'13.1.1',chk:{kind:'idea3'},p:'Enzymes keep your body’s reactions going. How does an enzyme speed up a reaction?',
+   a:'It lowers the activation energy, like taking an easier pass around the mountain instead of climbing over the top',
+   w:[['It heats up the cell so the particles move faster','Your body stays at about 37 °C. An enzyme lowers the barrier; it does not heat anything.'],
+    ['It is used up as a reactant','Enzymes are catalysts: they are not reactants and are not consumed.'],
+    ['It makes the reaction give off more energy (a bigger ΔH)','A catalyst does not change ΔH. The reactants and products are the same; only the hill is lower.']],
+   h:'An enzyme is a catalyst. What does every catalyst do to the energy hill?',
+   y:'Enzymes are <b>catalysts</b> for biological reactions. They <b>lower the activation-energy barrier</b>, offering an easier way around the peak, so the reaction goes faster at body temperature.'}),
+ ()=>Q3({topic:'Catalyst and equilibrium',sec:'13.4',chk:{kind:'idea3'},p:'A catalyst is added to a reversible reaction. Which is true?',
+   a:'Equilibrium is reached faster, but the amounts at equilibrium do not change',
+   w:[['The equilibrium shifts toward the products','A catalyst speeds up the forward AND reverse reactions, so there is no shift.'],
+    ['The equilibrium shifts toward the reactants','A catalyst speeds up both directions equally, so it does not push the reaction either way.'],
+    ['Only the forward reaction speeds up','The catalyst lowers the hill for both directions, so the reverse reaction speeds up too.']],
+   h:'A catalyst lowers the same hill whether you go forward or backward.',
+   y:'A catalyst speeds up <b>both</b> the forward and reverse reactions, so the system <b>reaches equilibrium more quickly</b>. It does <b>not</b> change the equilibrium amounts or the value of K. No prediction of left or right needed.'}),
+ ()=>Q3({topic:'Concentration and rate',sec:'13.1.1',chk:{kind:'idea3'},p:'Why does adding more of a reactant speed up a reaction?',
+   a:'More particles means more collisions every second',
+   w:[['Each collision has more energy','How hard particles hit depends on the temperature, not on how many particles there are.'],
+    ['It lowers the activation energy','Only a catalyst lowers the activation energy.'],
+    ['The particles move faster','How fast particles move is set by the temperature.']],
+   h:'The more particles there are, the more likely they are to run into each other.',
+   y:'More reactant particles in the same space means more chances to run into each other, so <b>more collisions every second</b> and a faster reaction.'}),
+ ()=>Q3({topic:'Temperature and rate',sec:'13.1.1',chk:{kind:'idea3'},p:'Why does raising the temperature speed up a reaction?',
+   a:'The particles move faster, so they collide more often and with more energy',
+   w:[['It lowers the activation energy','The barrier stays the same. Hotter particles have more energy to get over it. Only a catalyst lowers the barrier.'],
+    ['It adds more reactant particles','Heating does not change how many particles there are.'],
+    ['The particles get bigger, so they hit each other more','Particles do not grow when heated. They move faster.']],
+   h:'Picture a five-year-old after a ton of sugar.',
+   y:'Hotter particles <b>move faster</b>: they <b>collide more often</b> and <b>with more energy</b>, so more collisions get over the activation-energy hill.'}),
+ ()=>Q3({topic:'Temperature in real life',sec:'13.1.1',chk:{kind:'idea3'},p:'An electric car’s battery runs on chemical reactions. On a very cold day, its driving range drops. Why?',
+   a:'The cold slows the battery’s reactions: particles move slower, so fewer collisions have enough energy',
+   w:[['The cold adds more reactant to the battery','Temperature does not add or remove reactant. It changes how fast the particles move.'],
+    ['The cold lowers the activation energy, which slows the reaction','A lower barrier would make it faster, not slower. Temperature does not change the barrier at all.'],
+    ['The battery’s catalyst gets used up in the cold','Catalysts are not used up, hot or cold.']],
+   h:'Batteries work by chemical reactions, and reactions depend on collisions.',
+   y:'Car makers say it themselves: the speed of the battery’s reaction <b>decreases as the temperature drops</b>. Colder particles move slower, collide less often and less hard, so fewer collisions have enough energy.'}),
+ ()=>Q3({topic:'Temperature in real life',sec:'13.1.1',chk:{kind:'idea3'},p:'Why does milk spoil more slowly in the refrigerator?',
+   a:'The spoiling reactions slow down: cold particles move slower and collide less often and with less energy',
+   w:[['The cold removes the reactants from the milk','The milk is the same milk. Only the temperature changed.'],
+    ['The cold raises the activation energy','The barrier does not change with temperature. Fewer particles have enough energy to get over it.'],
+    ['The refrigerator acts as a catalyst','A catalyst speeds reactions up, and the fridge is not part of the reaction.']],
+   h:'Lower temperature: what happens to how fast particles move?',
+   y:'At a lower temperature, particles <b>move slower</b>, so they collide less often and with less energy. Fewer collisions get over the activation-energy hill, so the spoiling reactions are <b>slower</b>.'}),
+ ()=>Q3({topic:'Surface area',sec:'13.1.1',chk:{kind:'idea3'},p:'You add 1 g of zinc to the same acid two ways: one lump, or a fine powder. Which reacts faster?',
+   a:'The powder: more surface area, so more particles can be hit',
+   w:[['The lump: it has more mass in one place','Only the atoms on the surface can be hit. A lump hides most of its atoms inside.'],
+    ['Both the same: same mass of zinc','Same mass, but very different surface area. More exposed surface means more collisions.'],
+    ['The lump: bigger pieces react harder','Bigger pieces have less surface for their mass, so fewer collisions every second.']],
+   h:'Acid particles can only hit the zinc atoms on the outside.',
+   y:'Grinding a solid into a powder exposes far more <b>surface area</b>, so many more acid particles collide with zinc every second.'}),
+ ()=>Q3({topic:'Surface area',sec:'13.1.1',chk:{kind:'idea3'},p:'A whole antacid tablet and a crushed one are dropped into the same acid. Which one stops fizzing first?',
+   a:'The crushed tablet: more surface area, so it reacts faster',
+   w:[['The whole tablet: it has more mass in one piece','Both have the same mass. Only the outside of the whole tablet can be hit by acid.'],
+    ['Both at the same time: same tablet, same acid','Same amount, but crushing exposes much more surface for the acid to hit.'],
+    ['The whole tablet: bigger pieces hit the acid harder','How hard particles hit depends on temperature, not on piece size.']],
+   h:'Which one has more of its particles on the outside, where the acid can reach them?',
+   y:'Crushing the tablet gives it more <b>surface area</b>. More acid particles collide with it every second, so it reacts faster and finishes first.'}),
+ ()=>Q3({topic:'What slows a reaction',sec:'13.1.1',chk:{kind:'idea3'},p:'Which change will SLOW DOWN a reaction?',a:'Cooling the reaction mixture',
+   w:[['Adding a catalyst','A catalyst lowers the activation energy, which speeds the reaction up.'],['Grinding a solid reactant into a powder','More surface area means more collisions, which speeds it up.'],['Adding more of a reactant','More particles means more collisions, which speeds it up.']],
+   h:'Three of these speed a reaction up. Which one makes particles move slower?',
+   y:'<b>Cooling</b> makes the particles move slower, so they collide less often and with less energy. The other three all speed a reaction up.'}),
+ ()=>Q3({topic:'What sets the rate',sec:'13.1.1',chk:{kind:'idea3'},p:'Which of these does NOT change how fast a reaction goes?',a:'How much heat the reaction gives off (ΔH)',
+   w:[['Temperature','A higher temperature gives more collisions with enough energy.'],['Concentration of the reactants','More particles in the same space means more collisions each second.'],['A catalyst','A catalyst lowers the activation energy and speeds the reaction up.']],
+   h:'The rate depends on how often particles collide and how many collisions get over the hill. Which choice changes neither?',
+   y:'Concentration, temperature, surface area and a catalyst change the rate. <b>ΔH</b> tells how much energy is released or absorbed, not how fast. Wood burning gives off a lot of heat, yet wood sits in air without reacting: its activation energy is high, so it needs a flame to get started.'}),
+ ()=>{const hi=pick([1,2]),lo=3-hi;
+  return Q3({topic:'Barrier height and rate',video:'pes',chk:{kind:'barrier3',hi,lo},p:`Reaction ${hi} has a higher activation energy than Reaction ${lo}. Same temperature, same concentrations. Which reaction is faster?`,
+   a:`Reaction ${lo}: its barrier is lower, so more collisions have enough energy`,
+   w:[[`Reaction ${hi}: a bigger barrier gives off more energy`,'The barrier height is not the energy given off (that is ΔH). A bigger barrier is harder to get over.'],
+    ['They are the same: same temperature and concentrations','Same collisions, but different hills. Fewer collisions can get over the higher one.'],
+    [`Reaction ${hi}: a higher activation energy makes the particles move faster`,'How fast particles move depends on the temperature, which is the same for both.']],
+   h:'The higher the barrier is, the harder it is to happen.',
+   y:`The higher the barrier, the harder the reaction is to happen, and the slower it is. Reaction ${lo} has the <b>lower activation energy</b>, so more of its collisions get over the hill: it is <b>faster</b>.`})},
+ ()=>Q3({topic:'Gas in a smaller container',sec:'13.1.1',chk:{kind:'idea3'},p:'A gas reaction is squeezed into a smaller container at the same temperature. What happens to the rate?',
+   a:'It speeds up: the particles are closer together, so they collide more often',
+   w:[['It slows down: the particles have less room to move','Less room means they run into each other more often, not less.'],
+    ['No change: the number of particles is the same','Same number, but in less space: they are more crowded (more concentrated), so collisions happen more often.'],
+    ['It speeds up because the activation energy is lower','The container does not change the barrier. Only a catalyst does.']],
+   h:'In a small container, how likely are the reactants to run into each other?',
+   y:'A smaller container packs the same particles closer together, like more concentration. The <b>likelihood of collisions goes up</b>, so the reaction is <b>faster</b>.'}),
+ ()=>Q3({topic:'Collision orientation',chk:{kind:'idea3'},p:'An N₂ molecule and an O₂ molecule collide with plenty of energy, but they hit at the wrong angle. What happens?',
+   a:'They bounce apart: no NO forms, because the orientation was wrong',
+   w:[['NO forms, because they had enough energy','Energy is only one requirement. They also have to line up the right way.'],
+    ['NO forms, but more slowly','A single collision either works or it does not. Hitting the wrong way means no product from this collision.'],
+    ['The molecules break apart into atoms and stay that way','A wrong-way hit just makes the molecules bounce off each other unchanged.']],
+   h:'Two requirements: enough energy, and the right orientation. Which one is missing?',
+   y:'To make NO, N₂ and O₂ have to line up side by side, like a sandwich, when they hit. Enough energy but the <b>wrong orientation</b> means they <b>bounce apart</b> unchanged.'}),
+ ()=>Q3({topic:'Collisions vs reactions',chk:{kind:'idea3'},p:'Billions of collisions happen in a flask every second, but the reaction is still slow. Why?',
+   a:'Most collisions don’t have enough energy or the right orientation, so they bounce apart',
+   w:[['Every collision reacts, so the flask must be empty','If every collision reacted, billions of collisions would make the reaction very fast.'],
+    ['Collisions have nothing to do with the rate','Reactions happen through collisions. The rate depends on how many collisions work.'],
+    ['The products are slowing down the collisions','Products do not stop reactant particles from colliding. The problem is energy and orientation.']],
+   h:'A collision has to pass two tests to make product.',
+   y:'Only collisions with <b>enough energy</b> AND the <b>right orientation</b> make products. Most collisions fail one of these tests, so only a small share react.'})];
+
+/* ⛰️ Energy Hill (3A): read the diagram. hillSVG with guides (no numbers) and labeled arrows; energies only set the drawing. */
+function hill3(){for(;;){const D=hillSet();if(Math.abs(D.dH)>=30&&D.Ea>=40&&D.peak-Math.max(D.R,D.P)>=30)return D}}
+const pn3=['①','②','③'];
+const ENERGY3A=[
+ /* which arrow is Ea / ΔH */
+ ()=>{const D=hill3(),ask=pick(['ea','dh']),kinds=shuf(['ea','dh','rev']),arr={ea:{a:D.R,b:D.peak,x:'peak',side:'l'},dh:{a:D.R,b:D.P,x:'end',side:'l'},rev:{a:D.P,b:D.peak,x:'peak',side:'r'}},
+   name=k=>'Arrow '+pn3[kinds.indexOf(k)],what={ea:'goes from the reactants up to the top of the hill: that is the activation energy (Ea)',dh:'goes from the reactants to the products: that is ΔH',rev:'goes from the products up to the top of the hill: the climb for the reverse reaction, not the forward one'};
+  const svg=hillSVG([D.R,D.P],[D.peak],{guides:true,pAbove:true,arrows:kinds.map((k,i)=>Object.assign({t:pn3[i],c:['#c2410c','#1d6fb8','#6b3fa0'][i]},arr[k])),aria:'Energy diagram with three numbered arrows'});
+  return Q3({topic:ask==='ea'?'Find Ea on the diagram':'Find ΔH on the diagram',video:'pes',html:svg,chk:{kind:'arrow3',ask,R:D.R,P:D.P,peak:D.peak,arrows:kinds.map((k,i)=>({t:pn3[i],a:arr[k].a,b:arr[k].b}))},
+   p:ask==='ea'?'Which arrow shows the activation energy (Ea), the energy that needs to be added to start the reaction?':'Which arrow shows ΔH, the energy difference between the reactants and the products?',
+   a:name(ask),w:['ea','dh','rev'].filter(k=>k!==ask).map(k=>[name(k),`${name(k)} ${what[k]}.`]).concat([['None of the arrows','One of the arrows does show it. Start at the reactants (left) and follow each arrow.']]),
+   h:ask==='ea'?'Ea starts at the reactants and goes up to the very top of the hill.':'ΔH starts at the reactants and ends at the products. The hill does not matter for ΔH.',
+   y:`${name(ask)} ${what[ask]}.`})},
+ /* exothermic or endothermic */
+ ()=>{const D=hill3(),ex=D.P<D.R,svg=hillSVG([D.R,D.P],[D.peak],{guides:true});
+  const EX='Exothermic: the products are lower than the reactants, so heat is released (ΔH negative)',EN='Endothermic: the products are higher than the reactants, so heat is absorbed (ΔH positive)';
+  return Q3({topic:'Exothermic or endothermic',video:'pes',html:svg,chk:{kind:'exo3',R:D.R,P:D.P},p:'Is this reaction exothermic or endothermic?',a:ex?EX:EN,
+   w:[[ex?EN:EX,'Compare the two flat ends: where do the products sit compared with the reactants?'],['Endothermic, because it needs activation energy to start','Every reaction has an activation energy, even exothermic ones. Exo or endo depends only on products vs reactants.'],['Exothermic, because the curve goes up and then comes back down','Every energy diagram goes up and down over the hill. Look only at the two flat ends.']],
+   h:'Ignore the hill. Compare the products (right) with the reactants (left).',
+   y:`The products are <b>${ex?'lower':'higher'}</b> than the reactants, so energy is ${ex?'released':'absorbed'}: <b>${ex?'exothermic':'endothermic'}</b>, ΔH is ${ex?'negative':'positive'}.`})},
+ /* heat as a reactant or a product (his Le Châtelier labels) */
+ ()=>{const D=hill3(),ex=D.P<D.R,svg=hillSVG([D.R,D.P],[D.peak],{guides:true});
+  const PR='On the products side: heat is given off (exothermic)',RE='On the reactants side: heat is taken in (endothermic)';
+  return Q3({topic:'Heat as a reactant or product',video:'pes',html:svg,chk:{kind:'heat3',R:D.R,P:D.P},p:'If you wrote “heat” into the equation for this reaction, which side would it go on?',a:ex?PR:RE,
+   w:[[ex?RE:PR,`Look again: the products are ${ex?'lower':'higher'} than the reactants, so heat is ${ex?'released':'absorbed'}.`],['Neither side: heat is never written in an equation','For Le Châtelier problems we write heat in: as a reactant (endothermic) or a product (exothermic).'],['On both sides, because of the hill','The hill is the activation energy. It is not written in the equation.']],
+   h:'Exothermic: heat is a product. Endothermic: heat is a reactant. Which is this one?',
+   y:`The products are ${ex?'lower':'higher'} than the reactants, so the reaction is <b>${ex?'exothermic':'endothermic'}</b>: heat is written as a <b>${ex?'product':'reactant'}</b>.`})},
+ /* top of the hill */
+ ()=>{const D=hill3(),svg=hillSVG([D.R,D.P],[D.peak],{guides:true});
+  return Q3({topic:'Top of the hill',video:'pes',html:svg,chk:{kind:'idea3'},p:'What is at the very top of the hill?',a:'The transition state: the highest-energy point on the way from reactants to products',
+   w:[['The products','The products are the flat level at the right end.'],['The catalyst','A catalyst is not a point on this curve. It gives a different path with a lower hill.'],['The reactants','The reactants are the flat level at the left end, where the climb starts.']],
+   h:'The reactants have to climb up here before they can come back down as products.',
+   y:'The top of the hill is the <b>transition state</b>: the reactants need this much energy, and then they come back down as products.'})},
+ /* what the dashed path is */
+ ()=>{const D=hill3(),svg=hillSVG([D.R,D.P],[D.peak],{guides:true,cat:D.cat});
+  return Q3({topic:'The catalyzed path',video:'pes',html:svg,chk:{kind:'cat3d',R:D.R,P:D.P,peak:D.peak,cat:D.cat},p:'Compare the solid path with the dashed path. What did the catalyst change?',
+   a:'Only the height of the hill (the activation energy). ΔH stays the same',
+   w:[['Only ΔH','Both paths start at the same reactants and end at the same products, so ΔH is the same.'],['Both the activation energy and ΔH','The ends of the two paths are at the same energies. Only the top of the hill moved.'],['Nothing; it only adds more collisions','The dashed hill is clearly lower. The catalyst lowers the activation energy; the collision count stays about the same.']],
+   h:'Look at the two ends of each path, then at the two hilltops.',
+   y:'The catalyst gives a path with a <b>lower hill</b> (lower activation energy), so the reaction is faster. The reactants and products are the same, so <b>ΔH does not change</b>.'})},
+ /* which hill is the catalyzed one, without the label */
+ ()=>{const D=hill3(),svg=hillSVG([D.R,D.P],[D.peak],{guides:true,cat:D.cat}).replace(/<text[^>]*>with catalyst<\/text>/,'');
+  return Q3({topic:'The catalyzed path',video:'pes',html:svg,chk:{kind:'catwhich3',peak:D.peak,cat:D.cat},p:'One path is the reaction with a catalyst. Which one, and why?',
+   a:'The dashed path: a catalyst lowers the hill (activation energy)',
+   w:[['The solid path: a catalyst makes the hill taller','A catalyst makes the reaction easier, so its hill is lower, not taller.'],['The dashed path: a catalyst changes the products','Both paths end at the same products. A catalyst does not change what is made.'],['You can’t tell: both paths have the same ΔH','Same ΔH, yes, but the hills are different heights. The lower hill is the catalyzed one.']],
+   h:'A catalyst offers an easier way: a pass instead of the mountaintop.',
+   y:'A catalyst <b>lowers the activation energy</b>, so its path has the <b>lower hill</b>: the dashed one. Both paths start and end at the same energies (same ΔH).'})},
+ /* compare two reactions, drawn on the same scale */
+ ()=>{let A,B;do{A=hill3();B=hill3()}while(Math.abs(A.Ea-B.Ea)<25);
+  const all=[A.R,A.P,A.peak,B.R,B.P,B.peak],range=[Math.min(...all)-15,Math.max(...all)+15],fast=A.Ea<B.Ea?1:2;
+  const svg=[A,B].map((D,i)=>`<figure class="hill3"><figcaption>Reaction ${i+1}</figcaption>${hillSVG([D.R,D.P],[D.peak],{guides:true,range,aria:'Energy diagram for reaction '+(i+1)})}</figure>`).join('');
+  return Q3({topic:'Barrier height and rate',video:'pes',html:`<div class="hill3s">${svg}</div>`,chk:{kind:'cmp3',Ea:[A.Ea,B.Ea],dH:[A.dH,B.dH],lv:[[A.R,A.P,A.peak],[B.R,B.P,B.peak]]},p:'Both reactions run at the same temperature. Which one is faster?',
+   a:`Reaction ${fast}: its hill (activation energy) is lower`,
+   w:[[`Reaction ${3-fast}: its hill (activation energy) is higher`,'A higher hill is harder to get over, so fewer collisions have enough energy. Higher barrier = slower.'],
+    ['You can’t tell without knowing ΔH','ΔH (reactants to products) tells about heat, not speed. The height of the hill above the reactants sets the speed, and you can see it.'],
+    ['They are the same speed: same temperature','Same temperature, but different barriers. Measure each climb from its own reactants to its own hilltop.']],
+   h:'Measure each climb from the reactants (left) to the top of the hill. The higher the barrier, the slower.',
+   y:`Measure each climb from its reactants to its hilltop: Reaction ${fast} has the <b>lower activation energy</b>, so more collisions get over it and it is <b>faster</b>. The higher this barrier is, the harder it is to happen, the slower it is.`})},
+ /* does the hill show speed or heat? */
+ ()=>{const D=hill3(),ex=D.P<D.R,svg=hillSVG([D.R,D.P],[D.peak],{guides:true});
+  return Q3({topic:'Ea vs ΔH',video:'pes',html:svg,chk:{kind:'idea3'},p:'On this diagram, which part tells you how fast the reaction goes?',
+   a:'The height of the hill above the reactants (the activation energy)',
+   w:[['How far the products are from the reactants (ΔH)','That is ΔH: how much heat is released or absorbed. It does not set the speed.'],['How long the curve is from left to right','The left-to-right axis is just the reaction’s progress. Its length means nothing about speed.'],['How high the products are','The products’ level (with the reactants’) gives ΔH, not the speed.']],
+   h:'The higher this barrier is, the harder it is to happen.',
+   y:`The <b>activation energy</b> (the climb from the reactants to the top of the hill) sets the speed: a higher hill means a slower reaction. ΔH (${ex?'products lower: exothermic':'products higher: endothermic'}) only tells about heat.`})}];
+/* GEN3A: modes of the 3A view. The sim questions come up most in Collision Track. */
+const GEN3A={track:()=>TRACK3A[pick([0,0,1,1,2,2,3,4,5,6,7])](),factors:()=>pick(FACTORS3A)(),energy:()=>ENERGY3A[pick([0,0,1,1,2,3,4,5,6,6,7])]()};
 /*CORE-END*/
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#e0675a','#f7c968','#43b6a8','#3d8fd0','#263840'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
@@ -853,12 +1168,13 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,modes:{},badges:{},quizBest:0});let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
 const BADGES=[['first','🌱 First Answer','Answer a question',j=>j.correct>=1],['ten','🔟 Ten Correct','10 on your own',j=>j.correct>=10],['fifty','🏅 Fifty Correct','50 on your own',j=>j.correct>=50],
  ['s5','🔥 Hot Streak','5 in a row',j=>j.best>=5],['s10','⚡ On Fire','10 in a row',j=>j.best>=10],['racer','🏁 Track Star','10 in Collision Track',j=>(j.modes.track||0)>=10],
- ['rates','📊 Rate Detective','10 in Rates & Rate Laws',j=>(j.modes.rates||0)>=10],['plots','📈 Straight Shooter','10 in Straight-Line Plots',j=>(j.modes.plots||0)>=10],
- ['hill','🔥 Hill Climber','10 in Arrhenius Hill',j=>(j.modes.arr||0)>=10],['mech','🧩 Master Mechanic','10 in Mechanism Builder',j=>(j.modes.mech||0)>=10],
- ['skill','🎯 Skill Check 8+','8 or more of 10',j=>j.quizBest>=8],['all','🧭 Explorer','Every practice mode',j=>MODES.filter(m=>m.id!=='quiz').every(m=>j.modes[m.id])]];
+ ['rates','📊 Rate Detective','10 in Rates & Rate Laws',j=>(j.modes.rates||0)>=10,'1B'],['plots','📈 Straight Shooter','10 in Straight-Line Plots',j=>(j.modes.plots||0)>=10,'1B'],
+ ['hill','🔥 Hill Climber','10 in Arrhenius Hill',j=>(j.modes.arr||0)>=10,'1B'],['mech','🧩 Master Mechanic','10 in Mechanism Builder',j=>(j.modes.mech||0)>=10,'1B'],
+ ['factors','⚡ Factor Finder','10 in Rate Factors',j=>(j.modes.factors||0)>=10,'3A'],['energy','⛰️ Hill Reader','10 in Energy Hill',j=>(j.modes.energy||0)>=10,'3A'],
+ ['skill','🎯 Skill Check 8+','8 or more of 10',j=>j.quizBest>=8],['all','🧭 Explorer','Every practice mode',j=>CMODES.filter(m=>m.id!=='quiz').every(m=>j.modes[m.id])]].filter(b=>!b[4]||b[4]===COURSE);   /* a 5th item marks a one-course badge: the 3A view hides the 1B mode badges and vice versa */
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
- $('badges').innerHTML=BADGES.map(([id,t,d])=>{const e=t.split(' ')[0],n=t.slice(e.length+1);return `<div class="bdg ${J.badges[id]?'got':''}"><img src="assets/ach-${id}.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'e',textContent:'${e}'}))"><span><b>${n}</b>${d}</span></div>`}).join('')}
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>{const e=t.split(' ')[0],n=t.slice(e.length+1);return `<div class="bdg ${J.badges[id]?'got':''}">${id==='factors'||id==='energy'?`<span class="e">${e}</span>`:`<img src="assets/ach-${id}.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'e',textContent:'${e}'}))">`}<span><b>${n}</b>${d}</span></div>`}).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}})}
 function award(assisted){const before=Math.floor(J.xp/100),m=state.mode==='quiz'?(state.q.from||'quiz'):state.mode;if(assisted)J.xp+=2;else{J.xp+=10+Math.min(state.streak,5)*2;J.correct++;J.best=Math.max(J.best,state.streak);J.modes[m]=(J.modes[m]||0)+1}
  badgeCheck();if(Math.floor(J.xp/100)>before)toast('Level up!');saveJ();renderJ()}
@@ -869,8 +1185,8 @@ function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=ts(h)}
 function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=1;if(!window.ddTrack)return;const m=MODES.find(x=>x.id===state.mode);
  window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
 function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
-const MODE_GROUPS=[['Learn',['track']],['Practice',['rates','plots','arr','mech']],['Test yourself',['quiz']]];/* learning order (button standard 2026-12-08); ids and ?mode= links unchanged */
-function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}${fresh&&m.id==='track'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')).join('');
+const MODE_GROUPS=state.course==='3A'?[['Learn',['track']],['Practice',['factors','energy']],['Test yourself',['quiz']]]:[['Learn',['track']],['Practice',['rates','plots','arr','mech']],['Test yourself',['quiz']]];/* learning order (button standard 2026-12-08); ids and ?mode= links unchanged */
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">${m.art===''?`<span class="ic" aria-hidden="true">${m.icon}</span>`:`<span class="ic art" aria-hidden="true"><img src="assets/mode-${m.art||m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span>`}<b>${m.title}${fresh&&m.id==='track'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()})}
 /* Scrolling: only through ddView (embed.js), never scrollIntoView */
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
@@ -911,9 +1227,10 @@ function simDraw(st,cv){const ctx=fitCanvas(cv,SIM.W,SIM.H),r=SIM.r;ctx.clearRec
   if(p.miss&&st.t-p.miss<0.3){ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('⚡',p.x,p.y-r-3)}}}
 
 /* Skill Check: 10 questions from the five practice modes, then a study plan */
-const QUIZ_PLAN=['track','track','rates','rates','plots','plots','arr','arr','mech','mech'];
+const QUIZ_PLAN=state.course==='3A'?['track','track','track','factors','factors','factors','factors','energy','energy','energy']:['track','track','rates','rates','plots','plots','arr','arr','mech','mech'];
+const GENC=state.course==='3A'?GEN3A:GEN;   /* question makers for this course */
 function startQuiz(){state.quiz={i:0,n:10,plan:shuf(QUIZ_PLAN.slice()),res:[]}}
-function makeQ(){if(state.mode!=='quiz'){let q=GEN[state.mode]();for(let k=0;k<8&&state.q&&q.topic===state.q.topic;k++)q=GEN[state.mode]();for(let k=0;k<20&&state.mode==='track'&&!state.q&&!q.sim;k++)q=GEN.track();/* open Collision Track on a sim question */return q}if(!state.quiz)startQuiz();const from=state.quiz.plan[state.quiz.i],used=state.quiz.res.map(r=>r.topic);let q=GEN[from]();for(let k=0;k<30&&used.includes(q.topic);k++)q=GEN[from]();q.from=from;q.qi=state.quiz.i;return q}
+function makeQ(){if(state.mode!=='quiz'){let q=GENC[state.mode]();for(let k=0;k<8&&state.q&&q.topic===state.q.topic;k++)q=GENC[state.mode]();for(let k=0;k<20&&state.mode==='track'&&!state.q&&!q.sim;k++)q=GENC.track();/* open Collision Track on a sim question */return q}if(!state.quiz)startQuiz();const from=state.quiz.plan[state.quiz.i],used=state.quiz.res.map(r=>r.topic);let q=GENC[from]();for(let k=0;k<30&&used.includes(q.topic);k++)q=GENC[from]();q.from=from;q.qi=state.quiz.i;return q}
 function next(){simStop();if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n)return results();
  const q=makeQ();state.q=q;state.sel=null;state.tap=new Set();state.done=false;state.missed=false;state.t0=Date.now();$('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title;
  $('hintBox').className='hintbox';fb('','');$('nextBottom').classList.add('hidden');
@@ -931,7 +1248,7 @@ function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEa
  $('qArea').querySelectorAll('.chip').forEach(b=>{b.disabled=true;b.classList.remove('sel','wrong');if(q.answerSet.includes(b.dataset.k))b.classList.add('right')});
  if($('numIn'))$('numIn').disabled=true;
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i){state.quiz.res.push({topic:q.topic,from:q.from,ok:!revealed&&!state.missed});state.quiz.i++}
- if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<small class="asst">Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read OpenStax ${q.sec}</a>`}</small>`);award(true)}
+ if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<small class="asst">Assisted: no point this time. ${VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read ${bookOf(q.sec)} ${q.sec}</a>`}</small>`);award(true)}
  else{state.correct++;state.streak++;confetti();fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why);award(state.missed)}
  stats();const last=state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n;
  /* one filled button at a time (button standard 2026-12-08): Check, Hint, Show answer and Skip hide; Next question → shows under the explanation */
@@ -965,16 +1282,16 @@ function results(){const z=state.quiz,s=z.res.filter(r=>r.ok).length;state.done=
  $('again').onclick=()=>{startQuiz();next();goTop()};$('newBtn').hidden=true;
  if(s>J.quizBest){J.quizBest=s;badgeCheck();saveJ();renderJ()}
  if(s>=8){if(window.ddParty&&ddParty.big)ddParty.big();confetti()}}
-function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+ts(state.q.hint)+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 OpenStax ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
+function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+ts(state.q.hint)+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 ${bookOf(state.q.sec)} ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
 /* matched video, or the OpenStax section when Dr. Dan has no matching video */
 const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 function video(){const q=state.q;if(!q)return;const v=VIDEO_FOR[q.video],r=READ[q.sec];
- $('vidCard').innerHTML=(v?`<small>🎯 Matched to this question</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:`<small>📖 No Dr. Dan video for this one yet</small>`)+`<div class="tip"><a href="${r[1]}" target="_blank" rel="noopener">Read OpenStax ${esc(r[0])}</a></div>`;
+ $('vidCard').innerHTML=(v?`<small>🎯 Matched to this question</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:`<small>📖 No Dr. Dan video for this one yet</small>`)+`<div class="tip"><a href="${r[1]}" target="_blank" rel="noopener">Read ${bookOf(q.sec)} ${esc(r[0])}</a></div>`;
  $('vwrap').classList.toggle('hidden',!v);const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:'';
  $('player').dataset.want=src;if(v&&$('videoPanel').open&&$('player').src!==src)$('player').src=src}
 function openVideo(){$('videoPanel').open=true;if($('player').dataset.want)$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src&&$('player').dataset.want)$('player').src=$('player').dataset.want});
-$('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${ts(d)}</div></div>`).join('');
+$('refBody').innerHTML=(state.course==='3A'?REFERENCE_3A:REFERENCE).map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${ts(d)}</div></div>`).join('');
 function revealFb(){if(!window.ddView||!$('fb').innerHTML)return;const nb=$('nextBottom');ddView.reveal(nb.classList.contains('hidden')?$('fb'):nb,{keep:$('qArea').querySelector('.prompt')||$('practice')})}/* show Next too, so it is not hidden under a phone's browser bar */
 function checkShow(){check();revealFb()}
 $('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;
@@ -990,19 +1307,19 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();state.done?(state.q?$('nextBottom').click():null):checkShow()}});
 /* Self-audit: run audit() in the console (tools/check.js does much more) */
 function audit(n=200){const bad=[],note=m=>{if(bad.length<40)bad.push(m)};
- for(const m of MODES){if(m.id==='quiz')continue;for(let i=0;i<n;i++){let q;try{q=GEN[m.id]()}catch(e){note(m.id+': throws '+e.message);break}
+ for(const m of CMODES){if(m.id==='quiz')continue;for(let i=0;i<n;i++){let q;try{q=GENC[m.id]()}catch(e){note(m.id+': throws '+e.message);break}
    if(!q.prompt||!q.hint||!q.why)note(m.id+': missing prompt/hint/why');if(q.video&&!VIDEO_FOR[q.video])note(m.id+': unknown video '+q.video);if(!READ[q.sec])note(m.id+': no section');
    if(q.type==='mc'){if(!q.options.includes(q.answer))note(m.id+': answer not in options ('+q.answer+')');if(new Set(q.options).size!==q.options.length)note(m.id+': duplicate options');if(q.options.length<3)note(m.id+': too few options');
     q.options.forEach(o=>{if(o!==q.answer&&!(q.whyNot&&q.whyNot[o]))note(m.id+': no why-not for '+o)})}
    else if(q.type==='num'){if(!Number.isFinite(q.answer))note(m.id+': non-finite answer');else if(q.sf){const sh=fmt(q.answer,q.sf);if(sfCount(sh)!==q.sf||Math.abs(parseNum(sh)-q.answer)>Math.abs(q.answer)*(q.tol??0.01))note(m.id+': displayed answer '+sh+' would not pass')}}
    else if(q.type!=='tap')note(m.id+': unknown type '+q.type)}}
- return bad.length?bad:'OK · '+(MODES.length-1)+' modes × '+n+' questions'}
+ return bad.length?bad:'OK · '+(CMODES.length-1)+' modes × '+n+' questions'}
 buildModes();renderJ();if(state.mode==='quiz')startQuiz();next();
-if(window.ddTour)ddTour.init({id:'kinetics',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!deep});
+if(window.ddTour)ddTour.init({id:'kinetics'+(state.course==='3A'?'-3A':''),button:'#tourSlot',steps:state.course==='3A'?TOUR_STEPS_3A:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!deep});
 /* 📺 Present to class (present.js): ?present or Shift+P sends multiple-choice questions to the Final Boss Class Game.
    Collision Track questions are left out: they need the live simulation on each student's screen. */
-function cgpMake(n){const out=[],seen=new Set(),mc=MODES.filter(m=>m.id!=='quiz'&&m.id!=='track');
- for(let k=0;k<n*25&&out.length<n;k++){const m=mc[k%mc.length];let q;try{q=GEN[m.id]()}catch(e){continue}if(!q||q.type!=='mc'||!Array.isArray(q.options)||q.sim)continue;
+function cgpMake(n){const out=[],seen=new Set(),mc=CMODES.filter(m=>m.id!=='quiz'&&m.id!=='track');
+ for(let k=0;k<n*25&&out.length<n;k++){const m=mc[k%mc.length];let q;try{q=GENC[m.id]()}catch(e){continue}if(!q||q.type!=='mc'||!Array.isArray(q.options)||q.sim)continue;
   const wrong=q.options.filter(o=>o!==q.answer);if(wrong.length<3||seen.has(q.prompt+q.answer))continue;seen.add(q.prompt+q.answer);const w3=shuf(wrong).slice(0,3);
   out.push({t:q.topic||m.title,q:ts(q.prompt)+(q.html?`<div>${ts(q.html)}</div>`:''),c:[q.answer,...w3],x:['',...w3.map(o=>(q.whyNot&&q.whyNot[o])||'')],h:ts(q.hint),w:ts(q.why)})}
  return out}
