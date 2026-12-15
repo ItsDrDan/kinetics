@@ -135,7 +135,23 @@ ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-siz
  .fb .qeq,.hintbox .qeq,.dstep .qeq{font-size:.88em;padding:.15em .35em}.qeq .nw{margin:0} ol.mech{font-size:16px;padding-left:22px}.meter b{font-size:18px}.meter small{font-size:11px}.sim{padding:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* button + directions standard (2026-12-08): mode groups span the grid; Skip sits by the title */
-.modes>.dd-group{grid-column:1/-1;margin:6px 0 0}.modes>.dd-group:first-child{margin-top:0}.toprow h2{flex:1 1 auto}
+.modes .dd-group{grid-column:1/-1;margin:6px 0 0}.modes .mgroup:first-child>.dd-group{margin-top:0}.toprow h2{flex:1 1 auto}
+
+/* Desktop layout (1100 px and wider). Phones and tablets are unchanged: .mgroup is display:contents there. */
+.mgroup{display:contents}
+@media(min-width:1100px){
+.modes{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:stretch}
+.modes>.mgroup{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px 10px;flex:var(--n) 1 calc(var(--n)*180px);align-content:start;min-width:0}
+.modes .mgroup>.dd-group{margin:0}
+.main:has(#practice #sim:not(:empty)){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"card card card" "ref jour vid"}
+#practice:has(#sim:not(:empty)){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:20px;align-items:start}
+#practice:has(#sim:not(:empty))>*{grid-column:2;min-width:0}
+#practice:has(#sim:not(:empty))>.toprow{grid-column:1/-1;grid-row:1}
+#practice:has(#sim:not(:empty))>#qArea{display:contents}
+#practice:has(#sim:not(:empty))>#qArea>*{grid-column:2;min-width:0}
+#practice:has(#sim:not(:empty))>#qArea>#sim{grid-column:1;grid-row:2/16;margin-top:0}
+#practice:has(#sim:not(:empty)) .options{grid-template-columns:1fr}
+}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css"></head><body>
 <div class="toast" id="toast" role="status"></div>
@@ -220,7 +236,7 @@ const REFERENCE=[
 const TOUR_STEPS=[
  ['#modes','The modes go in order: <b>Learn</b> (Collision Track), then <b>Practice</b> (Rates & Rate Laws, Straight-Line Plots, Arrhenius Hill, Mechanism Builder), then <b>Test yourself</b> (a 10-question Skill Check with a study plan).'],
  ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. The meter then measures the new rate and compares it with your last setting.'],
- ['#qArea','Answer here: tap a choice or type a number (6.02E23 works). In 🧩 Mechanism Builder you sometimes tap the species instead.'],
+ ['#qArea:not(:has(#sim:not(:empty))), #qArea .options','Answer here: tap a choice or type a number (6.02E23 works). In 🧩 Mechanism Builder you sometimes tap the species instead.'],
  ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). Concept answers (catalysts, collisions, energy diagrams) also get <b>📋 How we solve it in class</b>: Dr. Dan\'s class steps. After you check, <b>Next question →</b> shows up right under the explanation.'],
  ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','Open the Reference for reaction rates, rate laws, units of k, fast equilibria, catalysts, integrated rate laws, half-lives and the Arrhenius equation.'],
@@ -236,7 +252,7 @@ const REFERENCE_3A=[
 const TOUR_STEPS_3A=[
  ['#modes','The modes go in order: <b>Learn</b> (🏁 Collision Track), then <b>Practice</b> (⚡ Rate Factors and ⛰️ Energy Hill), then <b>Test yourself</b> (a 10-question Skill Check with a study plan).'],
  ['#sim','🏁 Collision Track: slide [A], [B] or the temperature, or switch on the 🧪 catalyst. Watch 💥 collisions, ⚡ the share with enough energy, and ✅ the rate. Then answer: faster, slower or no change, and why.'],
- ['#qArea','Tap the answer you think is right. In ⛰️ Energy Hill, read the diagram first: reactants on the left, products on the right, the hill in between.'],
+ ['#qArea:not(:has(#sim:not(:empty))), #qArea .options','Tap the answer you think is right. In ⛰️ Energy Hill, read the diagram first: reactants on the left, products on the right, the hill in between.'],
  ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). Under the answer, <b>📋 How we solve it in class</b> lists the steps the way Dr. Dan does them in class. After you check, <b>Next question →</b> shows up right under the explanation.'],
  ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. It costs nothing.'],
  ['#refPanel','Open the Reference for collision theory, activation energy, what changes the rate, energy diagrams, and catalysts and enzymes.'],
@@ -1187,7 +1203,8 @@ function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=
  window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
 function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
 const MODE_GROUPS=state.course==='3A'?[['Learn',['track']],['Practice',['factors','energy']],['Test yourself',['quiz']]]:[['Learn',['track']],['Practice',['rates','plots','arr','mech']],['Test yourself',['quiz']]];/* learning order (button standard 2026-12-08); ids and ?mode= links unchanged */
-function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">${m.art===''?`<span class="ic" aria-hidden="true">${m.icon}</span>`:`<span class="ic art" aria-hidden="true"><img src="assets/mode-${m.art||m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span>`}<b>${m.title}${fresh&&m.id==='track'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')).join('');
+function mgroup(h){return '<div class="mgroup" style="--n:'+(h.split('<button').length-1)+'">'+h+'</div>'}
+function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>mgroup(`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">${m.art===''?`<span class="ic" aria-hidden="true">${m.icon}</span>`:`<span class="ic art" aria-hidden="true"><img src="assets/mode-${m.art||m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span>`}<b>${m.title}${fresh&&m.id==='track'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join(''))).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()})}
 /* Scrolling: only through ddView (embed.js), never scrollIntoView */
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
