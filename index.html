@@ -140,18 +140,11 @@ ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-siz
 /* Desktop layout (1100 px and wider). Phones and tablets are unchanged: .mgroup is display:contents there. */
 .mgroup{display:contents}
 @media(min-width:1100px){
-.modes{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:stretch}
-.modes>.mgroup{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px 10px;flex:var(--n) 1 calc(var(--n)*180px);align-content:start;min-width:0}
-.modes .mgroup>.dd-group{margin:0}
+/* desktop: the play card uses the shared .dd-split rules and the mode picker .dd-modes-wide (itsdrdan.css). Only page-level bits stay here. */
 .main:has(#practice #sim:not(:empty)){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"card card card" "ref jour vid"}
-#practice:has(#sim:not(:empty)){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(360px,1fr);grid-template-rows:repeat(14,auto) 1fr;column-gap:20px;align-items:start}
-#practice:has(#sim:not(:empty))>*{grid-column:2;min-width:0}
-#practice:has(#sim:not(:empty))>.toprow{grid-column:1/-1;grid-row:1}
-#practice:has(#sim:not(:empty))>#qArea{display:contents}
-#practice:has(#sim:not(:empty))>#qArea>*{grid-column:2;min-width:0}
-#practice:has(#sim:not(:empty))>#qArea>#sim{grid-column:1;grid-row:2/16;margin-top:0}
 #practice:has(#sim:not(:empty)) .options{grid-template-columns:1fr}
 }
+
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css"></head><body>
 <div class="toast" id="toast" role="status"></div>
@@ -171,12 +164,12 @@ ol.mech{text-align:left;margin:0 auto;max-width:520px;padding-left:28px;font-siz
  <li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point.</li>
  <li><b>Skip ↻</b> gives you a different question (not in the Skill Check).</li>
  <li><b>🎯 Skill Check</b> gives you a study plan.</li></ul></details></div>
-<nav class="modes" id="modes" aria-label="Choose a mode"></nav>
+<nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
-<section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
+<section class="card dd-split" id="practice" style="--dd-cols:minmax(0,1.4fr) minmax(360px,1fr)">
+ <div class="toprow dd-split-full"><h2 id="modeTitle">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
   <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span></div></div>
- <div id="qArea"></div>
+ <div id="qArea" class="dd-split-pass"></div>
  <div class="btnrow dd-answer"><button class="btn check dd-btn" id="checkBtn">Check Answer</button><button class="btn hint dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn show dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
  <button class="btn dd-btn dd-wide hidden" id="nextBottom">Next question →</button>
@@ -1203,7 +1196,7 @@ function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=
  window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
 function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
 const MODE_GROUPS=state.course==='3A'?[['Learn',['track']],['Practice',['factors','energy']],['Test yourself',['quiz']]]:[['Learn',['track']],['Practice',['rates','plots','arr','mech']],['Test yourself',['quiz']]];/* learning order (button standard 2026-12-08); ids and ?mode= links unchanged */
-function mgroup(h){return '<div class="mgroup" style="--n:'+(h.split('<button').length-1)+'">'+h+'</div>'}
+function mgroup(h){return '<div class="mgroup dd-mgroup" style="--n:'+(h.split('<button').length-1)+'">'+h+'</div>'}
 function buildModes(){const fresh=!J.xp&&!J.correct;$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>mgroup(`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}">${m.art===''?`<span class="ic" aria-hidden="true">${m.icon}</span>`:`<span class="ic art" aria-hidden="true"><img src="assets/mode-${m.art||m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span>`}<b>${m.title}${fresh&&m.id==='track'?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join(''))).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()})}
 /* Scrolling: only through ddView (embed.js), never scrollIntoView */
@@ -1213,7 +1206,7 @@ function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'au
 let SV=null;
 function fitCanvas(cv,w,h){const dpr=window.devicePixelRatio||1,cw=cv.clientWidth||w,want=Math.round(cw*dpr);if(cv.width!==want){cv.width=want;cv.height=Math.round(want*h/w)}const ctx=cv.getContext('2d');ctx.setTransform(cv.width/w,0,0,cv.height/h,0,0);return ctx}
 function simHTML(){const r=(id,min,max,step,lab)=>`<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" aria-label="${lab}">`;
- return `<div class="sim" id="sim"><canvas id="simCv" width="600" height="300" role="img" aria-label="Collision box: blue A and orange B particles bounce around; a green AB pair appears when a collision reacts"></canvas>
+ return `<div class="sim dd-split-left" id="sim"><canvas id="simCv" width="600" height="300" role="img" aria-label="Collision box: blue A and orange B particles bounce around; a green AB pair appears when a collision reacts"></canvas>
  <div class="legend"><span><i style="background:linear-gradient(90deg,#1f5f92 50%,#9fcdf0 50%)"></i>A (dark half reacts)</span><span><i style="background:#f6b25c"></i>B</span><span><i style="background:#4fae5b"></i>AB product</span><span>⚡ enough energy, wrong side</span></div>
  <div class="meter"><div><b id="mC">0</b><small>💥 A–B hits per s</small></div><div><b id="mH">–</b><small>⚡ with enough energy</small></div><div class="rate"><b id="mX">–</b><small>✅ Rate (reactions per s)</small></div></div>
  <div class="ctl" id="simCtl"><label><span>[A] particles <b id="vA"></b></span>${r('inA',SIM.nMin,SIM.nMax,1,'Number of A particles')}</label><label><span>[B] particles <b id="vB"></b></span>${r('inB',SIM.nMin,SIM.nMax,1,'Number of B particles')}</label>
