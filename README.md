@@ -2,7 +2,8 @@
 
 Study game for CHEM 1B, matched to OpenStax *Chemistry 2e* Chapter 12 (12.1–12.7: rates, factors, rate laws, integrated rate laws, collision theory, mechanisms, catalysis). Live at https://itsdrdan.github.io/kinetics/ (after it is published).
 
-Current version: 1.10.1
+Current version: 1.10.2
+- v1.10.2 (review fixes, 2026-12-18): average rate from data also accepts the answer from Δ[A] rounded by the subtraction rule (1.00 − 0.447 = 0.55); on multi-hill diagrams the slow step is now also the one with the biggest climb from its own valley; the "added the coefficients" trap is always among the overall-order choices when it differs from the answer; rounded rate ratios use ≈.
 - v1.10.1 (phone turned sideways, 2026-12-18): viewport-fit=cover with notch and home-bar padding; on a short landscape screen the Collision Track box shrinks so its sliders fit on the same screen; 100dvh fallback and text-size-adjust. No gameplay or wording changes.
 - v1.10 (shared desktop rules, 2026-12-15): the desktop layout now uses the shared .dd-split play card (and the .dd-modes-wide mode row) from itsdrdan.css instead of its own copy. It looks the same; the simulation now also stays in view while you scroll the answers. Phones unchanged. At 1100 px the three mode groups now stay in one row.
 - v1.9 (desktop layout, 2026-12-15): a wide-screen layout (1100 px and wider). Mode groups in one row; in Collision Track the simulation is on the left with the question and answer choices beside it, side panels under the card. Card starts at about 410 px instead of 695; Check is about 500 px below the card top instead of 1,060. The tour step "Answer here" points at the answer choices while the simulation is showing (the question area is split into two columns there). Phones and tablets are unchanged.

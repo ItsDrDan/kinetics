@@ -479,7 +479,7 @@ function rateSet(){for(let tries=0;tries<200;tries++){const rx=pick(RATE_RX),a=p
   return {rx,k,n,f,g,trials,pairA:[order.indexOf(0),order.indexOf(1)],pairB:[order.indexOf(0),order.indexOf(2)]}}}
 function rateTable(D,extra){const [A,B]=D.rx.sp;return tbl(['Trial',`[${A}] (M)`,`[${B}] (M)`,'Initial rate (M/s)'],D.trials.map((t,i)=>[i+1,fmt(t[0],3),fmt(t[1],3),fmt(t[2],3)]).concat(extra||[]))}
 function orderWhy(D,which){const [i,j]=which===0?D.pairA:D.pairB,ti=D.trials[i],tj=D.trials[j],cr=tj[which]/ti[which],rr=tj[2]/ti[2],n=D.rx.o[which],s=D.rx.sp[which];
- return {i,j,cr,rr,n,s,text:`Compare trials ${i+1} and ${j+1}: only [${s}] changes, ×${ratio(cr)}.${ceq(`${F(`rate<sub>${j+1}</sub>`,`rate<sub>${i+1}</sub>`)} = ${F(fmt(tj[2],3)+' M/s',fmt(ti[2],3)+' M/s')} = ${ratio(rr)} = (${ratio(cr)})<sup>n</sup>`)}so n = <b>${n}</b>: ${ord[n]} order in ${s}.`}}
+ return {i,j,cr,rr,n,s,text:`Compare trials ${i+1} and ${j+1}: only [${s}] changes, ×${ratio(cr)}.${ceq(`${F(`rate<sub>${j+1}</sub>`,`rate<sub>${i+1}</sub>`)} = ${F(fmt(tj[2],3)+' M/s',fmt(ti[2],3)+' M/s')} = ${ratio(rr)} ${Math.abs(rr-cr**n)<=Math.abs(rr)*1e-9?'=':'≈'} (${ratio(cr)})<sup>n</sup>`)}so n = <b>${n}</b>: ${ord[n]} order in ${s}.`}}
 const RATES=[
  ()=>{const D=rateSet(),w=pick([0,1]),W=orderWhy(D,w);
   return mc(ORD_OPT(W.n),[0,1,2,3].filter(x=>x!==W.n).map(x=>[ORD_OPT(x),`If it were ${ord[x]} order, ×${ratio(W.cr)} in [${W.s}] would change the rate ×${ratio(W.cr**x)}. The data show ×${ratio(W.rr)}.`]),
@@ -506,7 +506,7 @@ const RATES=[
   if(asK)return mc(kUnit(n),[0,1,2,3].filter(x=>x!==n).map(x=>[kUnit(x),`Those are the units for an overall ${ord[x]}-order reaction. Add the exponents: this one is overall ${ord[n]} order.`]),
    {topic:'Units of k',sec:'12.3',chk:{kind:'units',n},prompt:`For the rate law <b>${law}</b>, what are the units of k? (rate in M/s)`,
     hint:'k = rate ÷ [concentrations]ⁿ, where n is the overall order (the sum of the exponents).',why:`Overall order = ${rx.o.join(' + ')} = ${n}. k = (M/s) ÷ M${n>1?sup(n):n===0?'⁰':''} = <b>${kUnit(n)}</b>.`});
-  return mc(ORD_OPT(n),[0,1,2,3,4].filter(x=>x!==n).map(x=>[ORD_OPT(x),x===rx.c[0]+rx.c[1]?'That adds the coefficients from the balanced equation. Add the exponents in the rate law instead.':'Add every exponent in the rate law (a reactant with no exponent written is first order).']),
+  return mc(ORD_OPT(n),[0,1,2,3,4].filter(x=>x!==n).sort((x,y)=>(y===rx.c[0]+rx.c[1])-(x===rx.c[0]+rx.c[1])).map(x=>[ORD_OPT(x),x===rx.c[0]+rx.c[1]?'That adds the coefficients from the balanced equation. Add the exponents in the rate law instead.':'Add every exponent in the rate law (a reactant with no exponent written is first order).']),
    {topic:'Overall order',sec:'12.3',chk:{kind:'overall',n},prompt:`${rxq(rx.eq)}Experiments show <b>${law}</b>. What is the overall order?`,
     hint:'Overall order = the sum of the exponents in the rate law, not the coefficients in the equation.',why:`${rx.o.filter(x=>x).join(' + ')||'0'} = <b>${n}</b>, so the reaction is ${ord[n]} order overall.`})}];
 
@@ -580,7 +580,9 @@ RATES.push(
   const ans=ask==='A'?r:ask==='P'?r*cP/cA:r/cA,u=`M/${D.rx.u}`,sa=spU(A),sp=spU(P),span=`${a[0]} and ${b[0]} ${D.rx.u}`;
   const prompt=ask==='A'?`What is the average rate at which ${sa} is used up between ${span}?`:ask==='P'?`What is the average rate at which ${sp} forms between ${span}?`:`What is the average rate of reaction between ${span}? (rate = −${FR[cA]}Δ[${sa}]/Δt)`;
   const traps=[[dA,'That is just the change in concentration. Divide it by the time: rate = Δ[ ]/Δt.']];if(ask!=='A')traps.push([r,`That is the rate for ${sa}. Use the coefficients (${cA} ${sa}${ask==='P'?` : ${cP} ${sp}`:''}).`]);if(ask==='P')traps.push([r*cA/cP,`The ratio is upside down: ${cP} ${sp} form for every ${cA} ${sa} used up.`]);
-  return {type:'num',answer:ans,tol:0.01,sf:SF,sfAlso:SF<3?[3]:[],...(SF<3?{abs:0.51*10**(Math.floor(Math.log10(ans))-1)}:{}),unit:u,topic:'Average rate from data',sec:'12.1',chk:{kind:'avg',i,j,ask,A,P,eq:D.rx.eq},
+  /* a student who rounds Δ[A] by the subtraction rule first (1.00 − 0.447 = 0.55) also gets it right */
+  const dAr=dpm<0?dA:Number(Math.abs(a[1]-b[1]).toFixed(dpm)),rr=dAr/dT,alt=ask==='A'?rr:ask==='P'?rr*cP/cA:rr/cA;
+  return {type:'num',answer:ans,alts:[alt],tol:0.01,sf:SF,sfAlso:SF<3?[3]:[],...(SF<3?{abs:0.51*10**(Math.floor(Math.log10(ans))-1)}:{}),unit:u,topic:'Average rate from data',sec:'12.1',chk:{kind:'avg',i,j,ask,A,P,eq:D.rx.eq},
    prompt:`${rxq(eqStr(D.E))}${prompt}`,html:avgTable(D)+curveSVG(D,{sec:[i,j],tri:true,aria:`Graph of [${D.rx.sp}] falling over time, with a dashed line between t = ${a[0]} and t = ${b[0]}`}),
    hint:`Average rate = −Δ[${sa}]/Δt: read [${sa}] at both times in the table, find the change, and divide by the time between them.${ask==='P'?` Then use the coefficients to switch from ${sa} to ${sp}.`:ask==='rxn'?` Then divide by the coefficient of ${sa}.`:''} Subtraction keeps decimal places, not sig figs.`,
    why:`The dashed line's slope is the average rate. ${sa} drops from ${fmt(a[1],3)} M to ${fmt(b[1],3)} M:${ceq(`−${F(`Δ[${sa}]`,'Δt')} = −${F(`${fmt(b[1],3)} M − ${fmt(a[1],3)} M`,`${b[0]} ${D.rx.u} − ${a[0]} ${D.rx.u}`)} = ${ask==='A'?`<b>${fmt(r,SF)} ${u}</b>`:`${fmt(r,SF)} ${u}`}`)}${ask==='P'?`${sp} forms ${cP} for every ${cA} ${sa} used up:${ceq(`rate of ${sp} = (${fmt(r,SF)} ${u})(${F(`${cP} ${sp}`,`${cA} ${sa}`)}) = <b>${fmt(ans,SF)} ${u}</b>`)}`:ask==='rxn'?`Divide by the coefficient of ${sa}:${ceq(`rate = ${F(1,cA)}(${fmt(r,SF)} ${u}) = <b>${fmt(ans,SF)} ${u}</b>`)}`:''}${SF<3?`<span class="asst">📝 Subtraction keeps ${dpm} decimal places: ${fmt(a[1],3)} − ${fmt(b[1],3)} = ${(a[1]-b[1]).toFixed(dpm)} M has ${SF} sig figs, so the rate has ${SF}. (3 sig figs also counts here.)</span>`:''}`,traps}},
@@ -806,6 +808,8 @@ const MECHQ=[
   const slow=rnd(0,n-1);for(let i=0;i<n;i++){const base=Math.max(levels[i],levels[i+1]);peaks.push(base+(i===slow?rnd(9,13)*10:rnd(2,4)*10))}
   /* the slow step's peak must stand clearly above every other peak (≥ 20) so the key is never a near-tie */
   while(peaks.some((p,i)=>i!==slow&&p>peaks[slow]-20))peaks[slow]+=10;
+  /* …and its own climb (from the valley before it) must also be the biggest, so either way of reading the diagram gives the same slow step */
+  while(peaks.some((p,i)=>i!==slow&&p-levels[i]>peaks[slow]-levels[slow]-10))peaks[slow]+=10;
   const ask=pick(['slow','inter']),svg=hillSVG(levels,peaks,{steps:true,aria:`Energy diagram with ${n} hills`});
   if(ask==='inter')return mc(String(n-1),[...[0,1,2,3].filter(x=>x!==n-1).map(x=>[String(x),x===n?'That counts the hills (steps). Intermediates sit in the valleys BETWEEN hills.':'Count the valleys between the hills: each one is an intermediate.'])],
    {topic:'Reading a mechanism diagram',sec:'12.6',chk:{kind:'valleys',n},html:svg,prompt:'How many intermediates does this mechanism have?',hint:'Each valley between two hills is an intermediate that lives for a short time.',why:`${n} hills = ${n} steps, with <b>${n-1}</b> valley${n>2?'s':''} between them, so ${n-1} intermediate${n>2?'s':''}.`});
@@ -1295,7 +1299,9 @@ function check(){if(state.done)return;const q=state.q;
  const raw=$('numIn').value,v=parseNum(raw);
  if(isNaN(v))return fb('bad',CP?CP.notNumberMsg(raw,'2.45 or 6.02E23'):'Type a number, e.g. 2.45 or 6.02E23.');
  const target=q.sf&&q.answer!==0?Number(q.answer.toPrecision(q.sf)):q.answer;
- if(Math.abs(v-q.answer)>Math.max(Math.abs(q.answer)*(q.tol??0.01),q.abs??1e-9)&&Math.abs(v-target)>Math.abs(target)*1e-9){
+ /* q.alts: answers reached by a fair route (e.g. rounding a middle step the way the worked answer shows it) also count */
+ const near=x=>Math.abs(v-x)<=Math.max(Math.abs(x)*(q.tol??0.01),q.abs??1e-9)||(q.sf&&x!==0&&Math.abs(v-Number(x.toPrecision(q.sf)))<=Math.abs(x)*1e-9);
+ if(Math.abs(v-q.answer)>Math.max(Math.abs(q.answer)*(q.tol??0.01),q.abs??1e-9)&&Math.abs(v-target)>Math.abs(target)*1e-9&&!(q.alts||[]).some(near)){
   if(q.trap&&Number.isInteger(v)&&q.trap[v])return miss('trap','🔎 '+q.trap[v]);
   if(q.traps)for(const [tv,msg] of q.traps)if(Math.abs(v-tv)<=Math.abs(tv)*0.02)return miss('trap','🔎 '+msg);
   if(Math.abs(v+q.answer)<=Math.max(Math.abs(q.answer)*(q.tol??0.01),q.abs??1e-9))return miss('sign','🔎 Check the sign. 💡 '+q.hint);
